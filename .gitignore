@@ -47,3 +47,8 @@ node_modules/
 /content/videos/old-beats/project/assets/
 /content/videos/old-beats-h2/project/assets/
 /content/videos/old-beats-h3/project/assets/
+
+# protect-music: assets que genera tools/prepare.py (frames de la grabacion del propietario, portadas, fuentes). Los emojis MIT y el sonido propio si se versionan.
+/content/videos/protect-music/project/assets/*
+!/content/videos/protect-music/project/assets/emoji/
+!/content/videos/protect-music/project/assets/sfx/

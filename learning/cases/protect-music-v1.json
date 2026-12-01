@@ -1,0 +1,26 @@
+{
+  "account": "content",
+  "artifact": "protect-music B-C1-H1 v1 (16.2 s, 486 frames; MP4 limpio y copia con contador de frames)",
+  "artifact_location": "MP4 entregados al propietario en la sesion; no versionados. Fuente reproducible: content/videos/protect-music/ (commit de esta entrega).",
+  "checks": [
+    {
+      "evidence": "SHA-256 de B-hooks.mp3, B-C1-C2.mp3 y B-C3-CTA.mp3 iguales a los de content/assets/voiceovers/B/CUTS.md; cortes B-H1 0-3.805, B-C1 0-8.842, B-CTA 15.389-18.609 pegados sin silencios; palabras alineadas con shared/transcription/align_words.py.",
+      "id": "voiceover-cuts-verified",
+      "status": "pass"
+    },
+    {
+      "evidence": "Corte de musica y congelado en 0.948 s (F28, 'died'); error en 1.26 s (F38). La primera frase termina en 1.998 s. Verificado por el agente en frames; sin feedback del propietario.",
+      "id": "failure-inside-first-phrase",
+      "status": "pass"
+    },
+    {
+      "evidence": "ffprobe: 16.200 s, 486 frames, h264 + aac. ebur128: -11.6 LUFS integrado. La voz termina en 15.86 s.",
+      "id": "duration-and-loudness",
+      "status": "pass"
+    }
+  ],
+  "feedback_source": "sesion Claude https://claude.ai/code/session_015kcBBw7fgmNkCbcpakhzWD, 2026-12-01, hora America/Mexico_City; entrega de la v1, feedback pendiente. La instrumental aparte que anuncio el propietario no llego: la v1 usa el audio de la grabacion de FL.",
+  "human_approved": false,
+  "id": "protect-music-v1",
+  "project": "protect-music"
+}
