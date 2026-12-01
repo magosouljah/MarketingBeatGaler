@@ -13,14 +13,17 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--
 #world { background: var(--ground); }
 #world::before { content: ""; position: absolute; left: 0; top: -900px; width: 1080px; height: 901px; background: linear-gradient(to top, var(--ground) 0%, rgba(243,241,236,.55) 40%, rgba(243,241,236,0) 100%); }
 #wcam { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
-#laptop, #drum { position: absolute; left: 0; top: 0; width: 1024px; height: 1024px; transform-origin: 512px 512px; }
-#laptop > img, #drum > img { position: absolute; inset: 0; width: 1024px; height: 1024px; filter: drop-shadow(0 46px 50px rgba(40,30,60,.26)); }
-#drum { opacity: 0; }
-#scr { position: absolute; left: 161px; top: 97px; width: 702px; height: 509px; overflow: hidden; border-radius: 5px; }
-#scrc { position: absolute; left: 1px; top: 1px; width: 2652px; height: 1920px; transform-origin: 0 0; transform: scale(.26395); overflow: hidden; }
-#flimg { position: absolute; left: -280px; top: 0; width: 3504px; height: 1920px; display: block; }
+#laptop { position: absolute; left: 0; top: 0; width: 1073px; height: 653px; transform-origin: 536.5px 326.5px; }
+#laptop > img { position: absolute; inset: 0; width: 1073px; height: 653px; filter: drop-shadow(0 40px 46px rgba(30,30,40,.30)); }
+#drum { position: absolute; left: 0; top: 0; width: 1024px; height: 1024px; transform-origin: 512px 512px; opacity: 0; }
+#drum > img { position: absolute; left: 112px; top: 60px; width: 800px; height: 648px; filter: drop-shadow(0 40px 44px rgba(20,60,120,.28)); }
+#drum > span { position: absolute; left: 0; top: 742px; width: 1024px; text-align: center; font: 600 132px/1 var(--font); letter-spacing: -.02em; color: #111; }
+#scr { position: absolute; left: 112px; top: 17px; width: 847px; height: 552px; overflow: hidden; border-radius: 9px 9px 0 0; }
+#scrc { position: absolute; left: 1px; top: 1px; width: 2950px; height: 1920px; transform-origin: 0 0; transform: scale(.28644); overflow: hidden; }
+#notch { position: absolute; left: 372px; top: 0; width: 103px; height: 21px; background: #000; border-radius: 0 0 9px 9px; }
+#flimg { position: absolute; left: -131px; top: 0; width: 3504px; height: 1920px; display: block; }
 #bands { position: absolute; inset: 0; visibility: hidden; }
-.band { position: absolute; left: 0; width: 2652px; background-size: 3504px 1920px; background-repeat: no-repeat; }
+.band { position: absolute; left: 0; width: 2950px; background-size: 3504px 1920px; background-repeat: no-repeat; }
 #veil, #scrflash { position: absolute; inset: 0; background: #fff; opacity: 0; }
 #scrflash { background: linear-gradient(135deg, #e8fbff, #ffffff 55%, #bff2ff); }
 .dlg { position: absolute; width: 880px; border-radius: 22px; overflow: hidden; background: #2c2c2e; box-shadow: 0 0 0 2px #4a4a4d, 0 40px 90px rgba(0,0,0,.75), 0 10px 24px rgba(0,0,0,.5); opacity: 0; transform-origin: 50% 60%; font-family: var(--font); }
@@ -34,8 +37,10 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--
 .dlg .dm p.s { font: 400 29px/1.2 var(--font); color: #9c9c9f; }
 .dlg .df { height: 104px; background: #232325; display: flex; align-items: center; justify-content: flex-end; padding: 0 30px; }
 .dlg .df span { width: 196px; height: 62px; border-radius: 12px; background: #3d3d40; box-shadow: 0 0 0 1.5px #5a5a5e; font: 600 30px/62px var(--font); color: #fff; text-align: center; }
-#hooktxt { position: absolute; left: 786px; top: 372px; width: 1080px; text-align: center; }
-#hooktxt span { display: block; font: 900 128px/.95 var(--disp); letter-spacing: -.045em; color: #fff; opacity: 0; transform-origin: 50% 60%; text-shadow: 0 7px 0 rgba(0,0,0,.6), 0 0 40px rgba(0,0,0,.95), 0 0 10px rgba(0,0,0,.9); }
+#hooktxt { position: absolute; left: 935px; top: 312px; width: 1080px; text-align: center; }
+#hooktxt > div { position: absolute; left: 0; top: 0; width: 1080px; transform-origin: 50% 40%; }
+#hooktxt span.red { color: #ff453a; }
+#hooktxt span { display: block; font: 900 124px/.95 var(--disp); letter-spacing: -.045em; color: #fff; opacity: 0; transform-origin: 50% 60%; text-shadow: 0 7px 0 rgba(0,0,0,.6), 0 0 40px rgba(0,0,0,.95), 0 0 10px rgba(0,0,0,.9); }
 .spk { position: absolute; width: 130px; height: 130px; margin: -65px 0 0 -65px; opacity: 0; overflow: visible; filter: drop-shadow(0 6px 10px rgba(180,120,0,.35)); }
 #wwords { position: absolute; left: 0; top: 0; }
 .ww { position: absolute; left: 0; width: 1080px; text-align: center; font-family: var(--disp); font-weight: 900; letter-spacing: -.045em; color: var(--ink); white-space: nowrap; opacity: 0; transform-origin: 50% 60%; }
@@ -80,8 +85,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--
 #s4txt span { display: block; font: 900 196px/.92 var(--disp); letter-spacing: -.05em; color: #fff; opacity: 0; transform-origin: 50% 60%; text-shadow: 0 8px 0 rgba(0,0,0,.55), 0 0 44px rgba(0,0,0,.9); }
 /* ---------- candado ---------- */
 #lock { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; }
-#lock img { position: absolute; left: -512px; top: -512px; width: 1024px; height: 1024px; }
-#lbody { filter: drop-shadow(0 50px 60px rgba(0,0,0,.6)); }
+#lock img { position: absolute; left: -140px; top: -190px; width: 280px; height: 344px; filter: drop-shadow(0 26px 30px rgba(0,0,0,.6)); }
 #lring { position: absolute; left: -330px; top: -330px; width: 660px; height: 660px; border-radius: 50%; border: 16px solid rgba(255,236,170,.95); opacity: 0; }
 #lglow { position: absolute; left: -1100px; top: -1100px; width: 2200px; height: 2200px; opacity: 0; background: radial-gradient(closest-side, rgba(255,214,110,.75) 0%, rgba(255,190,80,.28) 38%, rgba(255,190,80,0) 100%); }
 /* ---------- rueda + cierre (tema oscuro) ---------- */

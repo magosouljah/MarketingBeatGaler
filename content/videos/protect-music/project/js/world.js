@@ -3,8 +3,8 @@
 const WORLD=(function(){
   const cam=$("wcam"), lap=$("laptop"), drum=$("drum"), hole=$("hole"), fall=$("fall"), spk=[...document.querySelectorAll(".spk")], wshadow=$("holeglow");
   /* ---- camara: dentro de la pantalla del laptop (escena 1) -> retroceso -> inclinacion hacia el agujero */
-  const LB={x:540,y:930,W:980}, LS={x:290,y:470,W:420}, DB={x:540,y:1090,W:800}, DS={x:790,y:478,W:400};
-  const sL=LB.W/1024, Z1=1.03/(0.26395*sL), C1={x:540,y:LB.y-512*sL+351.5*sL};
+  const LB={x:540,y:900,W:960}, LS={x:292,y:470,W:400}, DB={x:540,y:1060,W:820}, DS={x:794,y:486,W:380};
+  const MW=1073, MH=653, sL=LB.W/MW, Z1=1.03/(0.28644*sL), C1={x:540,y:LB.y+(293-MH/2)*sL};   // la camara arranca dentro de la pantalla del MacBook
   function camAt(t){
     if(t<T.PB0){ const z=Z1*(1+.045*E.ioS(seg(t,0,T.PB0))+pulse(t,HOOK.FREEZE,.012,10,34)); return {cx:C1.x+pulse(t,HOOK.FREEZE,5,9,40),cy:C1.y+10*seg(t,0,HOOK.FREEZE),z}; }
     if(t<T.PB1){ const u=seg(t,T.PB0,T.PB1), e=lerp(E.inC(u),E.ioC(u),.5), z=Math.exp(lerp(Math.log(Z1*1.045),0,e)); return {cx:540,cy:lerp(C1.y+10,960,E.ioC(u)),z}; }
@@ -18,7 +18,7 @@ const WORLD=(function(){
   function drumAt(t){ const a=E.outB(seg(t,T.DRUM,T.DRUM+.17)), u=E.ioC(seg(t,T.DM0,T.DM1)), p=arc(DB,DS,u,170), sh=pulse(t,T.HOLE+.14,1,7,30);
     p.y+=5*Math.sin(t*2.6+2)*seg(t,T.DM1,T.DM1+.4); return {...p, r:lerp(-16,0,a)+10*Math.sin(Math.PI*u)+pulse(t,T.DRUM+.14,4,9,30)+pulse(t,T.DM1-.04,-2.6,9,22)-1.4*sh+1.4*Math.sin(t*2.1+1)*seg(t,T.DM1,T.DM1+.4), s:a*(1+pulse(t,T.DM1-.04,.045,10,26)), sy:1+pulse(t,T.DRUM+.12,-.09,13,36), on:t>=T.DRUM}; }
   /* ---- palabras del mundo: [inicio, fin, texto, y, tamano]. Una a la vez, grandes, sin detenerse del todo */
-  const WD=[[T.PB1-.02,T.LM0+.02,"NEW",372,180],[T.AGAIN,T.ITEMS-.02,"AGAIN",1500,170],[T.NOBK,T.HOLE-.01,"NO BACKUP",782,128],[T.HOLE,T.GONE-.02,"YOUR BEATS",782,128],[T.GONE,T.FOREVER-.01,"GONE",776,180],[T.FOREVER,T.WHIP1,"FOREVER",780,150]];
+  const WD=[[T.PB1-.02,T.LM0+.02,"NEW",410,180],[T.NOBK,T.HOLE-.01,"NO BACKUP",782,128],[T.HOLE,T.GONE-.02,"YOUR BEATS",782,128],[T.GONE,T.FOREVER-.01,"GONE",776,180],[T.FOREVER,T.WHIP1,"FOREVER",780,150]];
   const wl=$("wwords"), we=WD.map(([a,b,s,y,z])=>{ const e=document.createElement("div"); e.className="ww"; e.textContent=s; e.style.top=(y-z/2)+"px"; e.style.fontSize=z+"px"; e.style.lineHeight=z+"px"; wl.appendChild(e); return e; });
   /* ---- beats: 9 portadas + 3 archivos de proyecto, en rejilla 4x3 */
   const COV=["023","011","041","017","034","045","006","026","055"], IT=[], g=mulberry(4242), S=170;
@@ -40,7 +40,7 @@ const WORLD=(function(){
   function frame(t){
     const wOn=t<T.WHIP1+.05; $("world").style.visibility=wOn?"visible":"hidden"; if(!wOn) return;
     const c=camAt(t); cam.style.transform=`translate(540px,960px) scale(${c.z.toFixed(5)}) translate(${(-c.cx).toFixed(2)}px,${(-c.cy).toFixed(2)}px)`;
-    const L=lapAt(t); lap.style.transform=`translate(${(L.x-512).toFixed(2)}px,${(L.y-512).toFixed(2)}px) rotate(${L.r.toFixed(2)}deg) scale(${(L.W/1024*L.s).toFixed(5)})`;
+    const L=lapAt(t); lap.style.transform=`translate(${(L.x-MW/2).toFixed(2)}px,${(L.y-MH/2).toFixed(2)}px) rotate(${L.r.toFixed(2)}deg) scale(${(L.W/MW*L.s).toFixed(5)})`;
     const Dm=drumAt(t); drum.style.opacity=Dm.on?1:0; drum.style.transform=`translate(${(Dm.x-512).toFixed(2)}px,${(Dm.y-512).toFixed(2)}px) rotate(${Dm.r.toFixed(2)}deg) scale(${(Dm.W/1024*Dm.s).toFixed(5)},${(Dm.W/1024*Dm.s*Dm.sy).toFixed(5)})`;
     spk.forEach((e,k)=>{ const a=T.SLAM+.03+k*.07, u=seg(t,a,a+.42); e.style.opacity=u>0&&u<1?1:0; e.style.transform=`scale(${(Math.sin(Math.PI*u)*(1.25-k*.2)).toFixed(4)}) rotate(${(u*70).toFixed(1)}deg)`; });
     we.forEach((e,k)=>{ const [a,b]=WD[k]; if(t<a||t>b){ e.style.opacity=0; return; } const u=E.outB(seg(t,a,a+.14)), d=Math.sin(Math.PI/2*seg(t,a+.14,b+.3)), x=E.inC(seg(t,b-.07,b));

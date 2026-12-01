@@ -1,0 +1,16 @@
+{
+  "account": "content",
+  "artifact": "protect-music B-C1-H1 v2 (15.53 s, 466 frames; iconos de las capturas del propietario, texto en la primera frase, errores centrados, silencios entre frases recortados)",
+  "artifact_location": "MP4 entregados al propietario en la sesion; no versionados. Fuente reproducible: content/videos/protect-music/ (commit de esta entrega); los recortes de Apple quedan fuera de Git.",
+  "checks": [
+    {
+      "evidence": "ffprobe: 15.533 s, h264 + aac. ebur128: -11.5 LUFS integrado. Mezcla no escuchada por el agente.",
+      "id": "duration-and-loudness",
+      "status": "pass"
+    }
+  ],
+  "feedback_source": "sesion Claude https://claude.ai/code/session_015kcBBw7fgmNkCbcpakhzWD, 2026-12-01, hora America/Mexico_City; entrega de la v2, feedback pendiente.",
+  "human_approved": false,
+  "id": "protect-music-v2",
+  "project": "protect-music"
+}

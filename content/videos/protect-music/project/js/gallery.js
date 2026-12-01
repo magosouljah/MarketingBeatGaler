@@ -19,7 +19,7 @@ const GAL=(function(){
     el.innerHTML=`<div class="tile"><img src="assets/gcovers/cover-${COV[i]}.jpg" alt=""></div><div class="meta"><div class="title"><span>${NAME[i]}</span><i>···</i></div><div class="detail"><div class="stars">${"★".repeat(st)}<s>${"★".repeat(5-st)}</s></div><div class="bk">${bk}</div></div><div class="tags">${tg.map(t=>`<span class="tag" style="color:${TAGC[t]};background:color-mix(in srgb,${TAGC[t]} 10%,transparent);border-color:color-mix(in srgb,${TAGC[t]} 32%,#2c2c2c)">${t}</span>`).join("")}</div></div>`;
     $("gents").appendChild(el); const r=Math.floor(i/3), c=i%3;
     /* aterrizaje: fila de arriba primero; las dos de abajo esperan a que salga el texto */
-    const land=r===0?T.WHIP1+.10+c*.055:r===1?T.COPY+.74+c*.045:r===2?T.COPY+.84+c*.045:0;
+    const land=r===0?T.WHIP1+.10+c*.055:r===1?T.COPY+.62+c*.045:r===2?T.COPY+.70+c*.045:0;
     ents.push({el,tile:el.firstChild,meta:el.children[1],i,r,c,x:colX[c],y:ROW0+r*PITCH,land,rz:(g2()-.5)*46,sx:(c-1)*-90+(g2()-.5)*120,cov:COV[i]}); }
   /* orden de despegue hacia la rueda: la lider es la tarjeta del centro; despues, por cercania y hacia abajo */
   const LEAD=4, order=[LEAD,...ents.map(e=>e.i).filter(i=>i!==LEAD).sort((a,b)=>{ const A=ents[a],B=ents[b]; return (A.r*3+Math.abs(A.c-1)*.5+(A.r<2?-1:0))-(B.r*3+Math.abs(B.c-1)*.5+(B.r<2?-1:0)); })];
@@ -29,7 +29,7 @@ const GAL=(function(){
   const SC0=T.LKX+.12, scroll=t=>{ const u=seg(t,SC0,T.WH+1.25); return 3330*(.3*u+.7*u*u); };
   const src=(j,t)=>{ const e=ents[order[j]]; return {x:e.x,y:e.y-scroll(t),size:304}; };
   const back=u=>{ const c=1.05; return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2); };
-  const SW=[["KEEP",T.KEEP],["A COPY",T.COPY]], sw=SW.map(([s])=>{ const e=document.createElement("span"); e.textContent=s; txt.appendChild(e); return e; }), TX=T.COPY+.36;
+  const SW=[["KEEP",T.KEEP],["A COPY",T.COPY]], sw=SW.map(([s])=>{ const e=document.createElement("span"); e.textContent=s; txt.appendChild(e); return e; }), TX=T.COPY+.34;
   function frame(t){
     const u=whip(t), v=(whip(t+1/60)-whip(t-1/60))*30*D;       // px/s del barrido
     world.style.transform=u>0?`translateY(${(D*u).toFixed(2)}px)`:"none";
@@ -61,13 +61,13 @@ const GAL=(function(){
     sw.forEach((e,k)=>{ const a=SW[k][1], q=E.outB(seg(t,a,a+.15)), d=Math.sin(Math.PI/2*seg(t,a+.15,TX+.3)), x=E.inC(seg(t,TX-.1+k*.02,TX+.04+k*.02));
       e.style.opacity=t>=a&&x<1?1:0; e.style.transform=`translateY(${(lerp(50,0,q)-10*d).toFixed(2)}px) rotate(${lerp(k?3:-3,0,q).toFixed(2)}deg) scale(${((lerp(.6,1,q)+.05*d)*(1-x)).toFixed(4)})`; });
     txt.style.opacity=t>=T.KEEP&&t<TX+.1?1:0;
-    /* candado: cae abierto, se cierra de golpe en LKC (onda, destello y pulso en las tarjetas) y se encoge */
-    if(t<T.LK0||t>T.LKX+.2){ lock.style.opacity=0; } else { const q=seg(t,T.LK0,T.LK0+.26), b=back(q), cl=E.inC(seg(t,T.LKC-.075,T.LKC)), x=E.inC(seg(t,T.LKX,T.LKX+.2)), ant=Math.sin(Math.PI*seg(t,T.LKX-.1,T.LKX+.06));
+    /* candado (emoji de Apple a tamano real, sin ampliar): cae abierto, en LKC pasa a cerrado de golpe (onda, destello y pulso en las tarjetas) y se va */
+    if(t<T.LK0||t>T.LKX+.2){ lock.style.opacity=0; } else { const q=seg(t,T.LK0,T.LK0+.26), b=back(q), cl=t>=T.LKC, pre=E.inC(seg(t,T.LKC-.07,T.LKC)), x=E.inC(seg(t,T.LKX,T.LKX+.2));
       const hov=6*Math.sin((t-T.LK0)*5), wob=lerp(-14,0,E.outC(q))+pulse(t,T.LK0+.2,5,8,24);
-      lock.style.opacity=1; lock.style.transform=`translate(540px,${(lerp(-360,900,b)+hov*(1-cl)+250*x).toFixed(2)}px) rotate(${(wob+pulse(t,T.LKC,-2.4,10,30)).toFixed(2)}deg) scale(${((.44+pulse(t,T.LKC,.075,10,27)+.05*ant)*(1-x)).toFixed(5)},${((.44+pulse(t,T.LKC,-.05,12,33)+.05*ant)*(1-x)).toFixed(5)})`;
-      shk.style.transform=`translateY(${(-128*(1-cl)+pulse(t,T.LKC,10,14,40)).toFixed(2)}px)`;
-      const r=seg(t,T.LKC,T.LKC+.5); ring.style.opacity=(t>=T.LKC?(1-r)*.9:0).toFixed(3); ring.style.transform=`scale(${(.5+E.outC(r)*4.2).toFixed(4)})`;
-      glow.style.opacity=(t>=T.LKC?.85*(1-seg(t,T.LKC,T.LKC+.32)):0).toFixed(3); }
+      lock.style.opacity=1; lock.style.transform=`translate(540px,${(lerp(-360,900,b)+hov*(cl?0:1-pre)+pre*(cl?0:7)+pulse(t,T.LKC,9,13,36)+200*x).toFixed(2)}px) rotate(${(wob+pulse(t,T.LKC,-2.4,10,30)).toFixed(2)}deg) scale(${((1+pulse(t,T.LKC,.04,10,27))*(1-x)).toFixed(5)},${((1+pulse(t,T.LKC,-.05,12,33))*(1-x)).toFixed(5)})`;
+      shk.style.opacity=cl?0:1; $("lbody").style.opacity=cl?1:0;
+      const r=seg(t,T.LKC,T.LKC+.5); ring.style.opacity=(t>=T.LKC?(1-r)*.9:0).toFixed(3); ring.style.transform=`scale(${(.4+E.outC(r)*3.4).toFixed(4)})`;
+      glow.style.opacity=(t>=T.LKC?.8*(1-seg(t,T.LKC,T.LKC+.32)):0).toFixed(3); }
     const s=seg(t,T.LKC+.02,T.LKC+.52); sheen.style.opacity=s>0&&s<1?.6*Math.sin(Math.PI*s):0; sheen.style.transform=`translateX(${lerp(-1500,1500,E.ioS(s)).toFixed(1)}px) skewX(-20deg)`;
   }
   return {frame,ents,order,src,flyStart,flyEnd,setFly(a){FE=a;},setLeadStart(t){FS0=t;},LEAD};

@@ -2,7 +2,7 @@
 
 **Estado:** los tres MP3 originales (sin recodificar, SHA-256 verificados el 2026-12-01) y `CUTS.json` están en esta carpeta por petición del propietario; reutilizarlos en todas las variantes del concepto B. No regenerar la voz.
 
-Tiempos relativos a cada archivo, no al video. Límites acústicos medidos con FFmpeg silencedetect (-48 dB), redondeados a milisegundos; verificar fonemas al oído antes de cortar. No son alineación palabra por palabra. Usar un hook + un cuerpo + B-CTA. Conservar pausas internas de cada bloque. B-H3 y B-C3 requieren verificación factual antes de publicar.
+Tiempos relativos a cada archivo, no al video. Límites acústicos medidos con FFmpeg silencedetect (-48 dB), redondeados a milisegundos; verificar fonemas al oído antes de cortar. No son alineación palabra por palabra. Usar un hook + un cuerpo + B-CTA. Conservar pausas internas de cada bloque (excepción pedida por el propietario el 2026-12-01 para B-C1-H1 v2: se recortan silencios entre frases; ver content/videos/protect-music/tools/mix.py). B-H3 y B-C3 requieren verificación factual antes de publicar.
 
 ## Bloques de corte (incluyen margen de silencio)
 
