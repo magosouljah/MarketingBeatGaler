@@ -1,0 +1,205 @@
+{
+  "concept": "B",
+  "method": "FFmpeg silencedetect -48 dB; timestamps rounded to milliseconds, matched to the supplied script and audio order. Acoustic silence boundaries, not forced alignment. Verify by listening before final cuts. Cut windows include short silence handles.",
+  "warning": "B-H3 and B-C3 factual claims pending verification before publication.",
+  "assembly": "One B-H1/H2/H3 + one B-C1/C2/C3 + B-CTA. Never use the full generation as one video. Internal pauses are preserved when using a complete block.",
+  "files": [
+    {
+      "file": "B-hooks.mp3",
+      "original": "ElevenLabs_2026-12-01T20_15_58_Brady J - Engaging E-Learning Tutor_pvc_s93_sim74_v4.mp3",
+      "duration_ms": 13558,
+      "sha256": "d45cd99b90567aee0143dd4311dee2294f92b0d679f6baad2a0b6424a40fa96b",
+      "phrases": [
+        {
+          "id": "B-H1.1",
+          "text": "If your hard drive died right now,",
+          "speech_start_ms": 0,
+          "speech_end_ms": 1998,
+          "cut_start_ms": 0,
+          "cut_end_ms": 2058
+        },
+        {
+          "id": "B-H1.2",
+          "text": "how much music would you lose?",
+          "speech_start_ms": 2317,
+          "speech_end_ms": 3745,
+          "cut_start_ms": 2267,
+          "cut_end_ms": 3805
+        },
+        {
+          "id": "B-H2",
+          "text": "You've spent years making music that could disappear in seconds.",
+          "speech_start_ms": 4169,
+          "speech_end_ms": 7841,
+          "cut_start_ms": 4119,
+          "cut_end_ms": 7901
+        },
+        {
+          "id": "B-H3.1",
+          "text": "Some of the biggest artists have lost years of music overnight.",
+          "speech_start_ms": 8186,
+          "speech_end_ms": 11757,
+          "cut_start_ms": 8136,
+          "cut_end_ms": 11817
+        },
+        {
+          "id": "B-H3.2",
+          "text": "Don't make the same mistake.",
+          "speech_start_ms": 12109,
+          "speech_end_ms": 13413,
+          "cut_start_ms": 12059,
+          "cut_end_ms": 13473
+        }
+      ]
+    },
+    {
+      "file": "B-C1-C2.mp3",
+      "original": "ElevenLabs_2026-12-01T20_16_37_Brady J - Engaging E-Learning Tutor_pvc_s93_sim74_v4.mp3",
+      "duration_ms": 18834,
+      "sha256": "5001c0e0526f69ea9f2e5ccef667d814e97ab00f70e3140ebac7477ad24ddebd",
+      "phrases": [
+        {
+          "id": "B-C1.1",
+          "text": "You can buy a new computer and download drum kits again.",
+          "speech_start_ms": 0,
+          "speech_end_ms": 2878,
+          "cut_start_ms": 0,
+          "cut_end_ms": 2938
+        },
+        {
+          "id": "B-C1.2",
+          "text": "But without a backup, your beats could be gone forever.",
+          "speech_start_ms": 3310,
+          "speech_end_ms": 6284,
+          "cut_start_ms": 3260,
+          "cut_end_ms": 6344
+        },
+        {
+          "id": "B-C1.3",
+          "text": "Keep a copy of your music in the cloud.",
+          "speech_start_ms": 6783,
+          "speech_end_ms": 8782,
+          "cut_start_ms": 6733,
+          "cut_end_ms": 8842
+        },
+        {
+          "id": "B-C2.1",
+          "text": "Think about how many hours of work are sitting in that one folder.",
+          "speech_start_ms": 9234,
+          "speech_end_ms": 12724,
+          "cut_start_ms": 9184,
+          "cut_end_ms": 12784
+        },
+        {
+          "id": "B-C2.2",
+          "text": "Every time you finish a beat, your catalog becomes a little more valuable.",
+          "speech_start_ms": 13118,
+          "speech_end_ms": 16864,
+          "cut_start_ms": 13068,
+          "cut_end_ms": 16924
+        },
+        {
+          "id": "B-C2.3",
+          "text": "Protect it in the cloud.",
+          "speech_start_ms": 17301,
+          "speech_end_ms": 18607,
+          "cut_start_ms": 17251,
+          "cut_end_ms": 18667
+        }
+      ]
+    },
+    {
+      "file": "B-C3-CTA.mp3",
+      "original": "ElevenLabs_2026-12-01T20_17_48_Brady J - Engaging E-Learning Tutor_pvc_s93_sim74_v4.mp3",
+      "duration_ms": 18678,
+      "sha256": "c44e5a7518aa71ad42839fb17f04c7ce1ad06bd13af96cb0b11b5d460fa93b93",
+      "phrases": [
+        {
+          "id": "B-C3.1",
+          "text": "Kendrick Lamar lost access to around 500 songs.",
+          "speech_start_ms": 0,
+          "speech_end_ms": 3653,
+          "cut_start_ms": 0,
+          "cut_end_ms": 3713
+        },
+        {
+          "id": "B-C3.2",
+          "text": "RZA lost hundreds of beats.",
+          "speech_start_ms": 3998,
+          "speech_end_ms": 6159,
+          "cut_start_ms": 3948,
+          "cut_end_ms": 6219
+        },
+        {
+          "id": "B-C3.3",
+          "text": "Mike WiLL Made-It had both of his hard drives stolen.",
+          "speech_start_ms": 6493,
+          "speech_end_ms": 9163,
+          "cut_start_ms": 6443,
+          "cut_end_ms": 9223
+        },
+        {
+          "id": "B-C3.4",
+          "text": "Don't put years of your work in the hands of a hard drive.",
+          "speech_start_ms": 9614,
+          "speech_end_ms": 12303,
+          "cut_start_ms": 9564,
+          "cut_end_ms": 12363
+        },
+        {
+          "id": "B-C3.5",
+          "text": "If you love your music, protect it in the cloud.",
+          "speech_start_ms": 12640,
+          "speech_end_ms": 15156,
+          "cut_start_ms": 12590,
+          "cut_end_ms": 15216
+        },
+        {
+          "id": "B-CTA",
+          "text": "Comment gah-LERR to store all your beat history online.",
+          "speech_start_ms": 15439,
+          "speech_end_ms": 18549,
+          "cut_start_ms": 15389,
+          "cut_end_ms": 18609
+        }
+      ]
+    }
+  ],
+  "blocks": {
+    "B-H1": {
+      "file": "B-hooks.mp3",
+      "start_ms": 0,
+      "end_ms": 3805
+    },
+    "B-H2": {
+      "file": "B-hooks.mp3",
+      "start_ms": 4119,
+      "end_ms": 7901
+    },
+    "B-H3": {
+      "file": "B-hooks.mp3",
+      "start_ms": 8136,
+      "end_ms": 13473
+    },
+    "B-C1": {
+      "file": "B-C1-C2.mp3",
+      "start_ms": 0,
+      "end_ms": 8842
+    },
+    "B-C2": {
+      "file": "B-C1-C2.mp3",
+      "start_ms": 9184,
+      "end_ms": 18667
+    },
+    "B-C3": {
+      "file": "B-C3-CTA.mp3",
+      "start_ms": 0,
+      "end_ms": 15216
+    },
+    "B-CTA": {
+      "file": "B-C3-CTA.mp3",
+      "start_ms": 15389,
+      "end_ms": 18609
+    }
+  }
+}
