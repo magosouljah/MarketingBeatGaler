@@ -1,5 +1,7 @@
 # Instrucciones para agentes que trabajan en MarketingBeatGaler
 
+**Campaña de audiencia activa (2026-12-04):** leer [Misión 30 días](pipeline/campana-30-dias/MISION.md) antes de planificar contenido. El agente dirige la estrategia de 3 piezas diarias; el feedback humano informa el juicio, no valida eficacia. El mandato no altera DIRECCION.md ni la aprobación final de publicación/ejecución. Los límites de finalistas se aplican por lote, no por día.
+
 1. Leer primero `DIRECCION.md`, `PLAN.md`, `FASE-0.md`, y las reglas validadas de `learning/lessons/` (los nombres de cuenta existentes son procedencia histórica).
 2. **NUNCA editar `DIRECCION.md` sin autorización explícita del propietario para ese archivo**, aunque tenga permiso general para modificar el repositorio. No modificar el hash para esquivar el control.
 3. No proclamar que una propuesta es un aprendizaje validado. Registrar evidencia y crear un caso nuevo para comprobarla; promover solo con aprobación creativa explícita, real y trazable.

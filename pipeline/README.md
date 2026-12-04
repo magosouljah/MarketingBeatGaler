@@ -1,5 +1,7 @@
 # Pipeline V1.3 — seis módulos
 
+**Campaña activa:** [Misión 30 días — descubrimiento y viralidad cualificada](campana-30-dias/MISION.md). Usar los seis módulos como soporte del aprendizaje, sin convertirlos en fricción para publicar tres piezas al día. El descubrimiento precede al hook; la estrategia se adapta a la evidencia.
+
 Convierte lo que sabemos del productor musical en videos, mide qué pasa y devuelve lo aprendido. Todo son archivos de texto y CSV unidos por identificadores; no hay base de datos ni servicios.
 
 ```
