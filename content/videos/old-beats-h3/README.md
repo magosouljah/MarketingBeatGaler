@@ -1,6 +1,6 @@
 # old-beats-h3 — «Go listen to the beats you were making two years ago.» (C-C1-H3)
 
-Variante de [old-beats](../old-beats/README.md): mismo cuerpo de locución y mismo CTA, proyecto independiente. 1080×1920, 30 fps, 26.57 s. Brief del cuerpo: [old-beats/BRIEF.md](../old-beats/BRIEF.md). Técnicas: [pipeline/video](../../../pipeline/video/TECNICAS.md).
+Variante de [old-beats](../old-beats/README.md): mismo cuerpo de locución y mismo CTA, proyecto independiente. 1080×1920, 30 fps, 26.57 s. Brief del cuerpo: [old-beats/BRIEF.md](../old-beats/BRIEF.md). Técnicas: [pipeline/video](../../../pipeline/4-produccion/video/TECNICAS.md).
 
 Todo lo que distingue a esta versión está en [`project/js/variant.js`](project/js/variant.js); el resto de módulos es idéntico al de [old-beats-h2](../old-beats-h2/).
 

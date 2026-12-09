@@ -2,7 +2,7 @@
 
 Video vertical 1080×1920, 30 fps, 28.75 s. Línea del tiempo de 2022 a 2027 → portada de `bosque` → Gallery → clic derecho «Open project» → arranque de FL → grabación real del beat viejo → drag & drop del clip de la melodía al proyecto nuevo → grabación real del beat nuevo → las portadas de la línea del tiempo forman la rueda → CTA «Comment GALER to store all your beat history online».
 
-Brief original: [BRIEF.md](BRIEF.md). Decisiones y feedback: [LEARNINGS.md](LEARNINGS.md). Técnicas de animación que salieron de aquí: [pipeline/video](../../../pipeline/video/TECNICAS.md).
+Brief original: [BRIEF.md](BRIEF.md). Decisiones y feedback: [LEARNINGS.md](LEARNINGS.md). Técnicas de animación que salieron de aquí: [pipeline/video](../../../pipeline/4-produccion/video/TECNICAS.md).
 
 ## Cómo se produce
 

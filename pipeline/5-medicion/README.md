@@ -7,6 +7,13 @@
 | Entra | Números que el propietario lee en Instagram y TikTok |
 | Sale | `resultados.csv`: una fila por pieza, plataforma y lectura |
 
+## Contrato
+
+- Lee ids de pieza (`P-…`) del bloque 4.
+- Entrega `resultados.csv` (`pieza,plataforma,fecha_publicacion,fecha_lectura,horas_desde_publicacion,vistas,retencion_3s_pct,skip_rate_pct,tiempo_medio_s,completo_pct,likes,comentarios,comentarios_galer,guardados,envios,visitas_perfil,visitas_web,fuente_dato,origen`).
+
+**Se puede cambiar sin tocar otros bloques:** de dónde salen los números (a mano, exportaciones, API) y cada cuánto se leen, siempre que las columnas se mantengan.
+
 Reglas del registro manual:
 
 - Una fila nueva por cada lectura; no se sobrescribe la anterior. Lecturas recomendadas: 48 horas y 7 días.

@@ -4,8 +4,15 @@
 
 | | |
 | --- | --- |
-| Entra | Fuentes de [`research/`](../../research/), referencias de [`content/research/`](../../content/research/), testimonios del propietario, comentarios reales, resultados del módulo 5, preguntas del módulo 6 |
+| Entra | Fuentes de [`fuentes/`](fuentes/) (biblioteca, psicología, producto, historia del propietario), referencias de [`content/research/`](../../content/research/), testimonios del propietario, comentarios reales, resultados del módulo 5, preguntas del módulo 6 |
 | Sale | `evidencia.csv` y `preguntas.csv` |
+
+## Contrato
+
+- Entrega `evidencia.csv` (`id,tipo,solidez,origen,referencia,fecha,contenido`, ids `EV-0001`) y `preguntas.csv` (`id,pregunta,origen,mecanismo,estado,respuesta`, ids `Q-001`).
+- Recibe preguntas nuevas del bloque 6 y resultados del bloque 5.
+
+**Se puede cambiar sin tocar otros bloques:** las fuentes de `fuentes/`, la guía de exploración, las preguntas guía y la forma de investigar.
 
 ## `evidencia.csv`
 

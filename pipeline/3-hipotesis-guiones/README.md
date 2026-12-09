@@ -1,8 +1,30 @@
-# Módulo 3 — Selección y guiones V1.3
+# 3. Ideas, hooks y guiones
+
+**Responsabilidad:** decidir qué merece contarse y escribirlo: idea, hook, guion y guion gráfico.
+
+## Contrato
+
+- Lee mecanismos y nodos (`M-…`, `N-…`) del bloque 2.
+- Entrega `hipotesis.csv` (`id,mecanismo,nodos,enunciado,prediccion,refutacion,estado,seleccion`, ids `H-001`), `guiones.csv` (`id,hipotesis,archivo,hook,aprobado_por_propietario`, ids `G-001`) y `experimentos.csv` (`id,hipotesis,contraste,que_cambia,que_se_mantiene,estado`, ids `X-001`).
+
+**Se puede cambiar sin tocar otros bloques:** todo lo de abajo.
+
+| Carpeta | Para qué |
+|---|---|
+| [hooks/](hooks/SKILL.md) | Sistema creativo de hooks, sin fórmula |
+| [escritura/](escritura/SKILL.md) | Cómo escribir guiones |
+| [storyboard/](storyboard/SKILL.md) | Guion gráfico: imagen, voz, sonido y montaje |
+| [revision/](revision/REVISAR-V13.md) | Revisión independiente de un lote de ideas |
+| [formatos/](formatos/FORMAT_LIBRARY.md) | Formatos documentados y experimento de 100 formatos |
+| [guiones/](guiones/) | Guiones escritos (G-001/G-002 descartados, lote 01 de 27) |
+
+Cada sistema creativo (`hooks/`, `escritura/`, `storyboard/`) aprende del feedback del propietario con su propio `APRENDIZAJE.md`.
+
+## Método V1.3
 
 **Prioridad:** que el espectador tenga una razón concreta e importante para prestar atención, antes de exigir originalidad o variedad.
 
-**Operación:** [GENERAR-V13.md](GENERAR-V13.md) → `python pipeline/ideacion.py comprobar inputs/<lote>.json` → [REVISAR-V13.md](../evaluacion/REVISAR-V13.md) en contexto independiente → solo entonces guiones.
+**Operación:** [GENERAR-V13.md](GENERAR-V13.md) → `python pipeline/3-hipotesis-guiones/ideacion.py comprobar inputs/<lote>.json` → [REVISAR-V13.md](revision/REVISAR-V13.md) en contexto independiente → solo entonces guiones.
 
 1. **Explorar libremente** situaciones del productor desde la investigación. No hay cuotas de 15–20 ideas ni de cinco territorios.
 2. **Profundizar** las que tengan relevancia potencial: deseo del productor, consecuencia importante, estímulo visible o audible, explicación causal («¿por qué?»), desarrollo que cumple la promesa y una objeción seria.

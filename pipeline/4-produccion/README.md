@@ -7,6 +7,13 @@
 | Entra | Guiones aprobados del módulo 3 |
 | Sale | `piezas.csv`: una fila por pieza, con su guion, experimento, rol, cuerpo y estado |
 
+## Contrato
+
+- Lee guiones aprobados (`G-…`) y experimentos (`X-…`) del bloque 3.
+- Entrega `piezas.csv` (`id,guion,experimento,rol,cuerpo,estado,archivo,ejecucion`, ids `P-0001`).
+
+**Se puede cambiar sin tocar otros bloques:** cómo se anima y se renderiza ([video/](video/SKILL.md)), la plantilla de arranques, los proyectos de `content/`, las herramientas de `shared/` y las lecciones de `learning/`.
+
 Este módulo no duplica nada: usa lo que ya existe.
 
 | Qué | Dónde |
@@ -14,7 +21,8 @@ Este módulo no duplica nada: usa lo que ya existe.
 | Cuerpos | [`content/videos/`](../../content/videos/) |
 | Herramientas | [`shared/`](../../shared/) |
 | Lecciones visuales y evaluación | [`learning/`](../../learning/) |
-| Features que se pueden mostrar | [`research/product/FEATURES-V1-V2.md`](../../research/product/FEATURES-V1-V2.md) |
+| Técnica de animación | [`video/`](video/SKILL.md) |
+| Features que se pueden mostrar | [`FEATURES-V1-V2.md`](../1-investigacion/fuentes/product/FEATURES-V1-V2.md) |
 
 `estado`: `planificada`, `producida`, `aprobada`, `publicada`, `descartada`. `ejecucion` se llena solo si algo quedó mal hecho; si empieza por «mal», la pieza queda fuera de las comparaciones del módulo 6.
 

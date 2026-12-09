@@ -1,6 +1,6 @@
 # old-beats-h2 — «Before buying another melody pack, listen to some of your old beats.» (C-C1-H2)
 
-Variante de [old-beats](../old-beats/README.md): mismo cuerpo de locución y mismo CTA, proyecto independiente. 1080×1920, 30 fps, 29.23 s. Brief del cuerpo: [old-beats/BRIEF.md](../old-beats/BRIEF.md). Técnicas: [pipeline/video](../../../pipeline/video/TECNICAS.md).
+Variante de [old-beats](../old-beats/README.md): mismo cuerpo de locución y mismo CTA, proyecto independiente. 1080×1920, 30 fps, 29.23 s. Brief del cuerpo: [old-beats/BRIEF.md](../old-beats/BRIEF.md). Técnicas: [pipeline/video](../../../pipeline/4-produccion/video/TECNICAS.md).
 
 Todo lo que distingue a esta versión está en [`project/js/variant.js`](project/js/variant.js); el resto de módulos es idéntico al de [old-beats-h3](../old-beats-h3/) y sale del proyecto original parametrizado (que no se tocó).
 

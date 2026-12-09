@@ -4,7 +4,7 @@
 
 Crear un video dinámico para productores musicales que transmita el riesgo de perder años de trabajo y presente BeatGaler como solución.
 
-Lee `AGENTS.md` y consulta `pipeline/video/` para aprovechar las técnicas y animaciones que ya hemos desarrollado.
+Lee `AGENTS.md` y consulta `pipeline/4-produccion/video/` para aprovechar las técnicas y animaciones que ya hemos desarrollado.
 
 No ejecutes esta propuesta de forma literal y plana. **Tu responsabilidad también es mejorarla creativamente.** Busca mejores transiciones, composiciones, movimientos de cámara y maneras de entretener sin cambiar el concepto central.
 

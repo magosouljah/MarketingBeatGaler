@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
-sys.path.insert(0, str(AQUI.parent))
+sys.path.insert(0, str(AQUI.parent / '3-hipotesis-guiones'))
 import ideacion
 
 

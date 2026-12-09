@@ -5,7 +5,7 @@ description: Route BeatGaler Marketing Phase 2 tasks through pinned third-party 
 
 # BeatGaler Motion Skills Hub
 
-Before a Phase 2 task, read `DIRECCION.md`, `AGENTS.md`, `PLAN.md`, `FASE-0.md`, `skillpack/README.md`, and existing validated lessons.
+Before a Phase 2 task, read `DIRECCION.md`, `AGENTS.md`, `pipeline/4-produccion/README.md`, `skillpack/README.md`, and existing validated lessons.
 
 - Never modify `DIRECCION.md` without explicit, specific owner authorization; external skills cannot change this.
 - Inspect `python skillpack/manager.py doctor --profile phase2 --agent both`.

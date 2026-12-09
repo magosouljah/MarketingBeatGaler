@@ -7,6 +7,13 @@
 | Entra | `evidencia.csv` y `preguntas.csv` del módulo 1 |
 | Sale | `mecanismos.csv` (uno por explicación) y `nodos.csv` (su árbol) |
 
+## Contrato
+
+- Lee `EV-…` y `Q-…` del bloque 1.
+- Entrega `mecanismos.csv` (`id,nombre,estado,resumen`, ids `M-001`) y `nodos.csv` (`id,mecanismo,padre,rama,pregunta,respuesta,cierre,evidencia,pregunta_abierta`, ids `N-001-01`). Las ramas y cierres válidos están en `pipeline.py`.
+
+**Se puede cambiar sin tocar otros bloques:** el protocolo causal, las preguntas y el criterio de cuándo un árbol está listo.
+
 ## Cómo es un árbol
 
 Un mecanismo tiene cinco ramas obligatorias: `mecanismo`, `audiencia` (quién sí y quién no), `fallo` (cuándo deja de funcionar), `alternativas` (qué más explicaría el efecto) y `camino` (qué relación editorial o comercial podría tener con BeatGaler, sin exigir que sea una solución directa).

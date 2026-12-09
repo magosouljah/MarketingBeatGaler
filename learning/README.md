@@ -19,7 +19,7 @@ python learning/engine.py promote orbit-initial-rejection--orbit-depth nombre-de
 
 ## Para cada nueva iteración
 
-1. El agente lee `DIRECCION.md`, `PLAN.md`, `FASE-0.md`, el brief, las referencias originales y las lecciones de la cuenta correspondiente.
+1. El agente lee `DIRECCION.md`, `AGENTS.md`, el brief, las referencias originales y las lecciones de la cuenta correspondiente.
 2. Produce **una prueba pequeña** y conserva MP4, proyecto editable, logs y frames (o links verificables). Nunca afirmar que un video fue analizado si no existe el archivo.
 3. Crea `learning/cases/<id>.json`, con checks `pass`/`fail`, evidencia específica y, para fallos, hipótesis, regla candidata y prueba de aceptación.
 4. Ejecuta `review <id>` para generar una propuesta por fallo, implementa la corrección en una skill/código, y crea una **prueba nueva**, no modifica retroactivamente el caso rechazado.
@@ -39,7 +39,7 @@ Al cerrar cada video el propietario evalúa la calidad técnica y artística de 
 - [llama](../content/videos/llama/) (2026-11-12, registrado el 2026-11-16): video hecho fuera del repositorio y antes de add-finder. 5 casos, 3 propuestas sin aprobar (`live-insert-shortest-readable`, `speed-ramp-needs-frame-blending`, `partial-change-keeps-the-rest`) y ninguna lección: el propietario no aprobó de forma explícita ninguna versión final.
 - [fuck](../content/videos/fuck/) (2026-11-16): 5 casos, 8 lecciones validadas por la aprobación de la final («perfecto ok quedo bien») y 2 propuestas abiertas que ninguna entrega aprobada puso a prueba (`prop-treatment-chosen-from-options`, `word-frames-asked-when-no-alignment`).
 - La órbita 3D de portadas quedó archivada sin aprobar; sus dos propuestas siguen abiertas. `DIRECCION.md` aún la nombra como prioridad: cambiarlo requiere autorización explícita del propietario.
-- HyperFrames es la elección según `FASE-0.md`; herramientas 3D complementarias requieren justificación, no sustitución silenciosa.
+- HyperFrames es la elección según `historial/FASE-0.md`; herramientas 3D complementarias requieren justificación, no sustitución silenciosa.
 
 ## Reference Analysis integration
 

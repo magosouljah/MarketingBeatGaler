@@ -2,7 +2,7 @@
 
 Video vertical 1080×1920, 30 fps, 15.53 s (466 frames, v2). FL Studio real se congela con un error de archivo corrupto → la cámara retrocede y FL resulta estar en la pantalla de un MacBook → MacBook nuevo y carpeta «drum kits» (lo reemplazable) → los beats caen a un agujero con física → la cámara sube a través de las nubes a la Gallery de BeatGaler, donde bajan las copias → candado → las mismas portadas despegan hacia la rueda → «Comment GALER to store all your beat history online».
 
-Brief: [BRIEF.md](BRIEF.md). Decisiones: [LEARNINGS.md](LEARNINGS.md). Técnicas reutilizadas: [pipeline/video](../../../pipeline/video/TECNICAS.md), rig de la rueda y vuelo por homografía de [old-beats](../old-beats/).
+Brief: [BRIEF.md](BRIEF.md). Decisiones: [LEARNINGS.md](LEARNINGS.md). Técnicas reutilizadas: [pipeline/video](../../../pipeline/4-produccion/video/TECNICAS.md), rig de la rueda y vuelo por homografía de [old-beats](../old-beats/).
 
 ## Cómo se produce
 

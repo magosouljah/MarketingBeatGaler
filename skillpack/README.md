@@ -57,4 +57,4 @@ No hay motivo para invocar todas las skills simultáneamente: elige la mínima c
 
 Ejecutar la skill propia `shared.reference_analysis` sobre el MP4 original de Apple Music (solo local, no se comitea); después **comparar una pequeña escena original de BeatGaler** con órbita rígida, objetos independientes y objetos + cámara. Para cada variante conservar proyecto editable, versiones de skills, frames, video, diagnóstico y feedback. No aprobar reglas visuales sin revisión humana.
 
-[Referencia real documentada](../content/research/reference-analysis/apple-music-orbit-v1/ANALYSIS.md) · [Plan del proyecto](../PLAN.md) · [Learning Engine](../learning/README.md)
+[Referencia real documentada](../content/research/reference-analysis/apple-music-orbit-v1/ANALYSIS.md) · [Plan del proyecto](../historial/PLAN.md) · [Learning Engine](../learning/README.md)

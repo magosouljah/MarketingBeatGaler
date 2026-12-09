@@ -4,7 +4,7 @@
 
 ## Fuentes del generador (sin contaminación)
 
-Leer `DIRECCION.md` (solo lectura), `AGENTS.md`, `PLAN.md`, `FASE-0.md`, `pipeline/1-investigacion/EXPLORACION-V13.md`, Mapa V3, evidencia relevante y `pipeline/2-razonamiento/README.md` (protocolo causal). **No leer** `pipeline/evaluacion/`, `pipeline/3-hipotesis-guiones/guiones/`, `guiones.csv` ni videos/guiones favoritos antes de cerrar el lote.
+Leer `DIRECCION.md` (solo lectura), `AGENTS.md`, `pipeline/1-investigacion/EXPLORACION-V13.md`, Mapa V3, evidencia relevante y `pipeline/2-razonamiento/README.md` (protocolo causal). **No leer** `pipeline/evaluacion/`, `pipeline/3-hipotesis-guiones/guiones/`, `guiones.csv` ni videos/guiones favoritos antes de cerrar el lote.
 
 ## Paso 1: exploración libre
 
@@ -30,9 +30,9 @@ Seleccionar **de cero a tres finalistas** por fortaleza del razonamiento, sin ex
 
 ## Paso 3: guardar, verificar, revisar, escribir
 
-Guardar un JSON local en `inputs/ideacion-01.json`. Ejecutar `python pipeline/ideacion.py comprobar inputs/ideacion-01.json`. Esta verificación solo encuentra datos incompletos, referencias inexistentes y duplicados exactos.
+Guardar un JSON local en `inputs/ideacion-01.json`. Ejecutar `python pipeline/3-hipotesis-guiones/ideacion.py comprobar inputs/ideacion-01.json`. Esta verificación solo encuentra datos incompletos, referencias inexistentes y duplicados exactos.
 
-**Detenerse** y enviar el lote a un revisor independiente (nuevo contexto) que lea `pipeline/evaluacion/REVISAR-V13.md` y compare historial. El generador no debe leer esa revisión mientras crea el primer lote.
+**Detenerse** y enviar el lote a un revisor independiente (nuevo contexto) que lea `pipeline/3-hipotesis-guiones/revision/REVISAR-V13.md` y compare historial. El generador no debe leer esa revisión mientras crea el primer lote.
 
 Tras la revisión, **solo si sobreviven finalistas**, formalizar nuevos mecanismos y nodos (cinco ramas), registrar hipótesis/guiones sin aprobar, y ejecutar `python pipeline/pipeline.py comprobar`. Si no sobrevive ninguno, investigar o iterar: no producir un video mediocre.
 

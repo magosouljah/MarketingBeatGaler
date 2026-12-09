@@ -1,6 +1,6 @@
 # old-beats — decisiones y feedback
 
-Versión final entregada el 2026-11-26 (C-C1-H1). Sin evaluación del propietario ni caso registrado en `learning/` todavía. Las reglas reutilizables están en [pipeline/video/TECNICAS.md](../../../pipeline/video/TECNICAS.md) y la tabla crítica → causa en [pipeline/video/APRENDIZAJE.md](../../../pipeline/video/APRENDIZAJE.md); aquí queda lo específico de este video.
+Versión final entregada el 2026-11-26 (C-C1-H1). Sin evaluación del propietario ni caso registrado en `learning/` todavía. Las reglas reutilizables están en [pipeline/video/TECNICAS.md](../../../pipeline/4-produccion/video/TECNICAS.md) y la tabla crítica → causa en [pipeline/video/APRENDIZAJE.md](../../../pipeline/4-produccion/video/APRENDIZAJE.md); aquí queda lo específico de este video.
 
 ## Cómo fue
 

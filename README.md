@@ -1,31 +1,32 @@
 # MarketingBeatGaler
 
-**Sistema único de marketing de BeatGaler:** investigación → razonamiento → hooks/guiones → producción → medición → aprendizaje. El objetivo es obtener alcance entre productores musicales y visitas a BeatGaler. Los registros históricos no son resultados reales de audiencia.
+Sistema de marketing de BeatGaler: conseguir alcance entre productores musicales y visitas a BeatGaler con videos cortos.
 
-## Mapa vigente
+**Ahora mismo:** [campaña de 30 días](campana/MISION.md) · [estado](campana/ESTADO.md).
 
-| Carpeta | Responsabilidad |
+## Seis bloques
+
+Cada bloque vive en su carpeta, tiene su README y se mejora por separado. Lo único que comparte con los demás es su **contrato**: los archivos que entrega y los identificadores que otros leen.
+
+| # | Bloque | Hace | Entrega |
+|---|---|---|---|
+| 1 | [Investigación](pipeline/1-investigacion/README.md) | Reúne lo que se sabe del productor, con su fuente | `evidencia.csv`, `preguntas.csv` |
+| 2 | [Razonamiento](pipeline/2-razonamiento/README.md) | Explica por qué algo captaría la atención | `mecanismos.csv`, `nodos.csv` |
+| 3 | [Ideas, hooks y guiones](pipeline/3-hipotesis-guiones/README.md) | Elige qué decir y lo escribe | `hipotesis.csv`, `guiones.csv`, `experimentos.csv` |
+| 4 | [Producción](pipeline/4-produccion/README.md) | Convierte un guion en un video | `piezas.csv` |
+| 5 | [Medición](pipeline/5-medicion/README.md) | Anota los números reales de cada plataforma | `resultados.csv` |
+| 6 | [Aprendizaje](pipeline/6-aprendizaje/README.md) | Compara lo predicho con lo ocurrido | `informes.csv`, preguntas nuevas al bloque 1 |
+
+Más detalle y órdenes: [pipeline/README.md](pipeline/README.md).
+
+## Resto del repositorio
+
+| Carpeta | Para qué |
 |---|---|
-| [content/](content/README.md) | **Todos los videos, hooks, guiones, referencias y recursos creativos**, sin dividir por cuentas |
-| [research/](research/psychology/README.md) | Fuentes originales, psicología, producto y Mapa de Deseos V3. Desde 2026-11-24 incluye la [biblioteca de conocimiento](research/biblioteca/README.md): mapa bibliográfico, fichas de fuentes leídas y principios sintetizados (comunicación y sabiduría para productores) |
-| [pipeline/](pipeline/README.md) | Seis módulos de investigación a aprendizaje; [BeatGaler Hooks](pipeline/hooks/SKILL.md) es la skill creativa activa; [Formula Hooks](pipeline/formula-hooks/README.md) queda como laboratorio histórico |
-| [learning/](learning/README.md) | Evaluaciones, casos, propuestas y lecciones de ejecución de producción |
-| [shared/](shared/README.md) | Utilidades de edición, HyperFrames, FFmpeg, análisis de referencias y render |
-| [skillpack/](skillpack/README.md) y [skills/](skills/reference-analysis/SKILL.md) | Skills reutilizables y dependencias externas verificadas |
+| [content/](content/README.md) | Material de producción del bloque 4: proyectos de video, portadas, voces y referencias visuales |
+| [shared/](shared/README.md) | Herramientas técnicas (FFmpeg, transcripción, golpes del beat, QA de encuadre) |
+| [learning/](learning/README.md) | Calidad de ejecución de los videos: casos, lecciones y nota del propietario |
+| [skillpack/](skillpack/README.md), [skills/](skills/reference-analysis/SKILL.md) | Skills externas de motion graphics y análisis de referencias |
+| [historial/](historial/README.md) | Planes y decisiones antiguas; solo consulta |
 
-## Videos y proyectos existentes
-
-[add-finder](content/videos/add-finder/README.md) · [fuck](content/videos/fuck/README.md) · [llama](content/videos/llama/README.md) · [wheel](content/videos/wheel/README.md) · [orbit](content/videos/orbit/README.md). Los trabajos históricos y su evidencia siguen en `content/`; no son resultados nuevos ni aprobaciones adicionales.
-
-## Instrucciones
-
-- [AGENTS.md](AGENTS.md) es obligatorio para agentes. Leer reglas de producción de `learning/`; para hooks, usar [BeatGaler Hooks](pipeline/hooks/SKILL.md) (sin fórmula obligatoria). El [método B](pipeline/formula-hooks/REGLA.md) se consulta solo para experimentos históricos explícitos.
-- [DIRECCION.md](DIRECCION.md) es un archivo rector **protegido**. No editarlo sin autorización específica. [PLAN.md](PLAN.md) y [FASE-0.md](FASE-0.md) conservan la historia del diseño de dos cuentas; la **estructura operativa actual** es `content/`, unificada por decisión del propietario del 2026-11-22.
-- **No crear ramas ni PR.** Trabajar y versionar únicamente en `main`. No modificar producción de BeatGaler.
-- Antes de commitear ejecutar el audit y los tests pertinentes. No presentar tests no ejecutados como aprobados.
-
-## Evidencia y privacidad
-
-`learning/` conserva identificadores históricos de cuenta para no alterar aprobaciones. En `content/research/reference-analysis/` los bytes de evidencia y sus hashes son intocables. No subir material privado del propietario ni MP4s no autorizados. La carpeta temporal `pipeline/formula-hooks/temporal-diagnostico-3-pasos/` se conserva hasta que el propietario solicite borrarla.
-
-[Historial de la unificación](content/history/PRE-UNIFICACION.md).
+[DIRECCION.md](DIRECCION.md) está protegido. Las reglas de trabajo están en [AGENTS.md](AGENTS.md).
