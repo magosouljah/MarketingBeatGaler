@@ -52,3 +52,7 @@ node_modules/
 /content/videos/protect-music/project/assets/*
 !/content/videos/protect-music/project/assets/emoji/
 !/content/videos/protect-music/project/assets/sfx/
+
+# Boceto: entorno, caché (índice de beats privado) y trabajo de render
+/pipeline/4-produccion/boceto/.venv/
+/pipeline/4-produccion/boceto/.cache/

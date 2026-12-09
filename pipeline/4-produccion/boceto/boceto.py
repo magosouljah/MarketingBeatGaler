@@ -1,0 +1,115 @@
+"""Boceto barato de un video: ritmo exacto, animación simple, voz gratuita.
+
+    .venv/Scripts/python boceto.py ejemplos/ejemplo.json [--semilla N] [--salida DIR]
+
+Entrada: un guion JSON (ver README.md). Salida, por día:
+    E:/777/marketing-videos/bocetos/AAAA-MM-DD/<id>.mp4   el boceto
+    E:/777/marketing-videos/bocetos/AAAA-MM-DD/<id>.txt   guion y beat usado
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import beats
+import voz
+
+AQUI = Path(__file__).resolve().parent
+PLANTILLA = AQUI / 'plantilla'
+SALIDA = Path(r'E:\777\marketing-videos\bocetos')
+PAUSA = 0.15        # silencio tras cada frase
+INICIO = 0.10       # la primera palabra no empieza en el frame 0
+COLA = 0.50         # margen al final
+HYPERFRAMES = 'hyperframes@0.9.44'
+BEAT_DB = -17       # volumen del beat bajo la voz
+
+
+def ejecutar(cmd, **kw):
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', **kw)
+    if r.returncode:
+        sys.exit(f'Falló: {" ".join(map(str, cmd))[:200]}\n{r.stdout[-1500:]}\n{r.stderr[-1500:]}')
+    return r
+
+
+def preparar(guion, trabajo):
+    escenas = list(guion['escenas'])
+    if guion.get('cta'):
+        escenas.append(guion['cta'])
+    t, salida = INICIO, []
+    for i, e in enumerate(escenas):
+        mp3 = trabajo / f'voz_{i}.mp3'
+        seg, palabras = voz.sintetizar(e['voz'], mp3, guion.get('voz', voz.VOZ), guion.get('velocidad', voz.VELOCIDAD))
+        imagen = None
+        if e.get('imagen'):
+            origen = Path(e['imagen'])
+            imagen = f'assets/img_{i}{origen.suffix}'
+            shutil.copy(origen, trabajo / imagen)
+        salida.append({'ini': round(t, 3), 'voz': e['voz'], 'texto': e.get('texto', ''),
+                       'visual': e.get('visual', ''), 'imagen': imagen, 'palabras': palabras,
+                       'mp3': mp3.name})
+        t += seg + PAUSA
+    return salida, round(t + COLA, 3)
+
+
+def mezclar(trabajo, escenas, duracion, beat, destino):
+    entradas, filtros = [], []
+    for k, e in enumerate(escenas):
+        entradas += ['-i', str(trabajo / e['mp3'])]
+        ms = int(e['ini'] * 1000)
+        filtros.append(f'[{k}:a]adelay={ms}|{ms},aformat=channel_layouts=stereo[v{k}]')
+    n = len(escenas)
+    inicio_beat = round(beat['segundos'] * 0.25, 2)
+    entradas += ['-ss', str(inicio_beat), '-t', str(duracion), '-i', beat['ruta']]
+    filtros.append(''.join(f'[v{k}]' for k in range(n)) + f'amix=inputs={n}:normalize=0,apad,atrim=0:{duracion},asplit=2[voz][llave]')
+    filtros.append(f'[{n}:a]aformat=channel_layouts=stereo,volume={BEAT_DB}dB,'
+                   f'afade=t=out:st={max(0, duracion - 1)}:d=1[beat]')
+    filtros.append('[beat][llave]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=300[bajo]')
+    filtros.append('[voz][bajo]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5[out]')
+    ejecutar(['ffmpeg', '-v', 'error', '-y', *entradas, '-filter_complex', ';'.join(filtros),
+              '-map', '[out]', '-t', str(duracion), '-c:a', 'aac', '-b:a', '160k', str(destino)])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('guion')
+    ap.add_argument('--semilla', type=int)
+    ap.add_argument('--salida', type=Path, default=SALIDA)
+    a = ap.parse_args()
+    guion = json.loads(Path(a.guion).read_text(encoding='utf-8'))
+    vid = guion['id']
+
+    trabajo = AQUI / '.cache' / 'trabajo' / vid
+    shutil.rmtree(trabajo, ignore_errors=True)
+    shutil.copytree(PLANTILLA, trabajo)
+
+    escenas, duracion = preparar(guion, trabajo)
+    datos = {'duracion': duracion, 'escenas': [{k: v for k, v in e.items() if k != 'mp3'} for e in escenas]}
+    (trabajo / 'boceto.js').write_text('window.BOCETO = ' + json.dumps(datos, ensure_ascii=False) + ';\n', encoding='utf-8')
+    html = trabajo / 'index.html'
+    html.write_text(html.read_text(encoding='utf-8').replace('__DURACION__', str(duracion)), encoding='utf-8')
+
+    env = dict(os.environ, HYPERFRAMES_SKIP_SKILLS='1', HYPERFRAMES_NO_UPDATE_CHECK='1')
+    npx = shutil.which('npx') or 'npx'
+    ejecutar([npx, '--yes', HYPERFRAMES, 'render', '--fps', '15', '-o', 'video.mp4', '--quiet'], cwd=trabajo, env=env)
+
+    beat = beats.elegir(a.semilla)
+    mezclar(trabajo, escenas, duracion, beat, trabajo / 'audio.m4a')
+
+    dia = a.salida / dt.date.today().isoformat()
+    dia.mkdir(parents=True, exist_ok=True)
+    final = dia / f'{vid}.mp4'
+    ejecutar(['ffmpeg', '-v', 'error', '-y', '-i', str(trabajo / 'video.mp4'), '-i', str(trabajo / 'audio.m4a'),
+              '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'copy', '-shortest',
+              '-movflags', '+faststart', str(final)])
+    texto = [f'{vid} · {duracion:.1f} s · beat: {Path(beat["ruta"]).name}', '']
+    texto += [f'[{e["ini"]:5.2f}s] {e["voz"]}' + (f'   (pantalla: {e["visual"]})' if e['visual'] else '') for e in escenas]
+    final.with_suffix('.txt').write_text('\n'.join(texto) + '\n', encoding='utf-8')
+    print(final)
+
+
+if __name__ == '__main__':
+    main()

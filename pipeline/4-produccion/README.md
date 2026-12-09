@@ -21,6 +21,7 @@ Este módulo no duplica nada: usa lo que ya existe.
 | Cuerpos | [`content/videos/`](../../content/videos/) |
 | Herramientas | [`shared/`](../../shared/) |
 | Lecciones visuales y evaluación | [`learning/`](../../learning/) |
+| Boceto barato (voz gratuita, beat, ritmo exacto) | [`boceto/`](boceto/README.md) |
 | Técnica de animación | [`video/`](video/SKILL.md) |
 | Features que se pueden mostrar | [`FEATURES-V1-V2.md`](../1-investigacion/fuentes/product/FEATURES-V1-V2.md) |
 

@@ -1,0 +1,10 @@
+{
+  "id": "EJEMPLO-001",
+  "escenas": [
+    {"voz": "You have three hundred beats on your laptop.", "texto": "300 beats", "visual": "Carpeta de Windows llena de archivos sin nombre"},
+    {"voz": "An artist asks for a dark trap beat. Right now.", "texto": "\"send me something dark\"", "visual": "Notificación de DM de un artista"},
+    {"voz": "And you spend twenty minutes clicking through folders.", "visual": "Cursor abriendo carpetas una tras otra, reloj avanzando"},
+    {"voz": "Or you type dark, and they are all there.", "texto": "search: dark", "visual": "Gallery de BeatGaler filtrando por el tag dark"}
+  ],
+  "cta": {"voz": "Comment galer and I'll send you the link.", "texto": "Comment \"galer\""}
+}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=540, height=960" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="boceto.js"></script>
+    <style>
+      @font-face { font-family: "BG Display"; src: url("assets/fonts/InterDisplay-Black.otf") format("opentype"); font-weight: 900; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 540px; height: 960px; overflow: hidden; background: #0a0a0a; }
+      #root { position: relative; width: 540px; height: 960px; overflow: hidden; font-family: "BG Display", system-ui, sans-serif; color: #fff; }
+      #fondo { position: absolute; inset: 0; }
+      #visual { position: absolute; left: 40px; top: 150px; width: 460px; height: 420px; border-radius: 22px;
+        border: 3px dashed rgba(255,255,255,.35); background: rgba(255,255,255,.06); overflow: hidden;
+        display: flex; align-items: center; justify-content: center; text-align: center; padding: 28px; }
+      #visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      #visual-txt { font: 600 24px/1.3 system-ui, sans-serif; color: rgba(255,255,255,.8); }
+      #titulo { position: absolute; left: 30px; right: 30px; top: 60px; text-align: center; font-weight: 900; font-size: 44px; line-height: 1.05; letter-spacing: -.02em; }
+      #subs { position: absolute; left: 30px; right: 30px; top: 620px; text-align: center; font-weight: 900; font-size: 38px; line-height: 1.15; }
+      #subs span { display: inline-block; margin: 0 6px; }
+      #barra { position: absolute; left: 0; bottom: 0; height: 6px; background: #fff; }
+      #etiqueta { position: absolute; right: 14px; top: 14px; font: 700 13px/1 system-ui; color: rgba(255,255,255,.45); letter-spacing: .08em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DURACION__" data-width="540" data-height="960" data-fps="15">
+      <div id="fondo" class="clip" data-start="0" data-duration="__DURACION__" data-track-index="0"></div>
+      <div id="visual"><img id="img" alt="" /><div id="visual-txt"></div></div>
+      <div id="titulo"></div>
+      <div id="subs"></div>
+      <div id="barra"></div>
+      <div id="etiqueta">BOCETO</div>
+    </div>
+    <script>
+      /* Boceto: animación simple, ritmo exacto. Todo se calcula desde t (sin estado). */
+      const B = window.BOCETO, DUR = B.duracion;
+      const $ = (id) => document.getElementById(id);
+      const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+      const ease = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+      const COLORES = [[24, 28, 60], [60, 20, 40], [18, 50, 44], [52, 40, 16], [36, 22, 62]];
+      let escenaPintada = -1;
+
+      function escenaEn(t) {
+        for (let i = B.escenas.length - 1; i >= 0; i--) if (t >= B.escenas[i].ini) return i;
+        return 0;
+      }
+
+      function pintarEscena(i) {
+        const e = B.escenas[i];
+        $('titulo').textContent = e.texto || '';
+        $('visual-txt').textContent = e.imagen ? '' : (e.visual || '');
+        $('img').style.display = e.imagen ? 'block' : 'none';
+        if (e.imagen) $('img').src = e.imagen;
+        $('visual').style.display = (e.visual || e.imagen) ? 'flex' : 'none';
+        $('subs').innerHTML = e.palabras.map((p) => `<span>${p.texto}</span>`).join('');
+        escenaPintada = i;
+      }
+
+      function frame(t) {
+        const i = escenaEn(t), e = B.escenas[i], local = t - e.ini;
+        if (i !== escenaPintada) pintarEscena(i);
+        const c = COLORES[i % COLORES.length];
+        $('fondo').style.background = `radial-gradient(ellipse 90% 70% at 50% 35%, rgb(${c[0] * 1.8},${c[1] * 1.8},${c[2] * 1.8}) 0%, rgb(${c}) 60%, #070707 100%)`;
+        const entra = ease(local / 0.35);
+        $('titulo').style.transform = `translateY(${(1 - entra) * 30}px) scale(${0.9 + 0.1 * entra})`;
+        $('titulo').style.opacity = entra;
+        $('visual').style.transform = `scale(${0.94 + 0.06 * entra + local * 0.01})`;
+        $('visual').style.opacity = entra;
+        const spans = $('subs').children;
+        e.palabras.forEach((p, k) => {
+          const dicha = local >= p.ini, s = spans[k];
+          const pop = dicha ? 1 + 0.18 * Math.max(0, 1 - (local - p.ini) / 0.15) : 1;
+          s.style.opacity = dicha ? 1 : 0.28;
+          s.style.color = dicha && local < p.fin + 0.05 ? '#ffd84a' : '#fff';
+          s.style.transform = `scale(${pop})`;
+        });
+        $('barra').style.width = `${(t / DUR) * 540}px`;
+      }
+
+      window.__timelines = window.__timelines || {};
+      const driver = { _t: 0, get t() { return this._t; }, set t(v) { this._t = v; frame(v); } };
+      const tl = gsap.timeline({ paused: true });
+      tl.to(driver, { t: DUR, duration: DUR, ease: 'none' });
+      window.__timelines['main'] = tl;
+      frame(0);
+    </script>
+  </body>
+</html>
