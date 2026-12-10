@@ -1,0 +1,64 @@
+{
+  "id": "I-20261209-006",
+  "escenas": [
+    {
+      "voz": "Beat block isn't your fault.",
+      "pieza": "texto",
+      "datos": {
+        "texto": "BLOCK",
+        "alinear": "centro",
+        "fondo": "#E5142B"
+      }
+    },
+    {
+      "voz": "Your best melodies are just buried.",
+      "pieza": "finder",
+      "datos": {
+        "titulo": "Old Projects",
+        "items": 612,
+        "vuelan": "buried"
+      }
+    },
+    {
+      "voz": "So tap melody.",
+      "pieza": "gallery",
+      "datos": {
+        "filtrar": [
+          "melody"
+        ],
+        "seleccionar": 1
+      }
+    },
+    {
+      "voz": "There. An idea from 2023.",
+      "pieza": "portada",
+      "datos": {
+        "texto": "2023",
+        "tag": "melody",
+        "n": 3
+      }
+    },
+    {
+      "voz": "Add new drums. Fire.",
+      "pieza": "portada",
+      "datos": {
+        "texto": "FIRE",
+        "tag": "new drums",
+        "n": 3
+      }
+    },
+    {
+      "voz": "Block gone. New beat.",
+      "pieza": "portada",
+      "datos": {
+        "texto": "NEW BEAT",
+        "tag": "melody",
+        "n": 5
+      }
+    }
+  ],
+  "cta": {
+    "voz": "Comment galer to find your old melodies.",
+    "pieza": "cta"
+  }
+}

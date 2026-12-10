@@ -1,0 +1,86 @@
+{
+  "id": "I-20261209-009",
+  "escenas": [
+    {
+      "voz": "Artists skip your beats.",
+      "pieza": "chat",
+      "datos": {
+        "nombre": "artist",
+        "mensajes": [
+          {
+            "de": "yo",
+            "texto": "here's my beat 🔥",
+            "palabra": "Artists"
+          },
+          {
+            "de": "ellos",
+            "texto": "**already found one**, thanks",
+            "palabra": "skip"
+          }
+        ]
+      }
+    },
+    {
+      "voz": "Not because they're bad.",
+      "pieza": "texto",
+      "datos": {
+        "texto": "NOT BAD"
+      }
+    },
+    {
+      "voz": "Because you're late.",
+      "pieza": "texto",
+      "datos": {
+        "texto": "LATE"
+      }
+    },
+    {
+      "voz": "You dig through folders for two hours.",
+      "pieza": "finder",
+      "datos": {
+        "titulo": "Beats",
+        "items": 847,
+        "vuelan": "folders"
+      }
+    },
+    {
+      "voz": "Another producer taps trap, then dark.",
+      "pieza": "gallery",
+      "datos": {
+        "filtrar": [
+          "trap",
+          "dark"
+        ],
+        "seleccionar": 1
+      }
+    },
+    {
+      "voz": "Sends first. Gets the fire.",
+      "pieza": "chat",
+      "datos": {
+        "nombre": "artist",
+        "mensajes": [
+          {
+            "de": "ellos",
+            "texto": "need **dark trap** asap",
+            "palabra": "Sends"
+          },
+          {
+            "de": "yo",
+            "texto": "got you, here",
+            "palabra": "first"
+          },
+          {
+            "de": "ellos",
+            "texto": "**FIRE** 🔥",
+            "palabra": "fire"
+          }
+        ]
+      }
+    }
+  ],
+  "cta": {
+    "voz": "Comment galer and be first next time.",
+    "pieza": "cta"
+  }
+}

@@ -49,6 +49,8 @@ def describir(e):
         return s
     if pz == 'imagen':
         return 'B-roll: ' + (Path(d['archivo']).name if d.get('archivo') else f"(pendiente) {d.get('pedido', '')}")
+    if pz == 'portada':
+        return 'Portada a pantalla completa' + (f" con «{d['texto']}»" if d.get('texto') else '') + (f" y el tag {d['tag']}" if d.get('tag') else '')
     if pz == 'cta':
         return 'COMMENT GALER' + (f" + {d['extra']}" if d.get('extra') else '')
     return 'Palabras grandes: ' + (d.get('texto') or e.get('texto') or e['voz']).upper()

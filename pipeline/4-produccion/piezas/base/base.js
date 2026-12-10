@@ -42,8 +42,9 @@ function KW(parent, text, fit, opt = {}) {
   const el = document.createElement("div"); el.className = "kw" + (opt.ink ? " ink" : ""); el.textContent = text;
   parent.appendChild(el);
   const o = {el, text, fit, fs: 100, w: fit, h: 86, opt,
-    measure() { el.style.fontSize = "100px"; const w100 = el.offsetWidth || fit; this.fs = Math.min(opt.max || 999, 100 * fit / w100); el.style.fontSize = this.fs.toFixed(2) + "px"; this.w = w100 * this.fs / 100; this.h = this.fs * .86; },
+    measure() { el.style.fontSize = "100px"; this.ok = el.offsetWidth > 0; const w100 = el.offsetWidth || fit; this.fs = Math.min(opt.max || 999, 100 * fit / w100); el.style.fontSize = this.fs.toFixed(2) + "px"; this.w = w100 * this.fs / 100; this.h = this.fs * .86; },
     put(x, y, p = {}) {
+      if (!this.ok && el.offsetWidth > 0) this.measure();   // medida hecha con la escena oculta: rehacerla al verse
       const s = p.s == null ? 1 : p.s, op = p.o == null ? 1 : p.o;
       if (op <= .001) { el.style.opacity = 0; return; }
       el.style.opacity = op.toFixed(3);

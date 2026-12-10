@@ -24,6 +24,7 @@ Las acciones caen solas en el instante en que la voz dice la palabra (el clic en
 | `chat` | `nombre`, `avatar` (imagen), `mensajes: [{de: "yo"/"ellos", texto, palabra}]`; `**negrita**` |
 | `finder` | `titulo`, `items`, `vuelan` (palabra o segundo en que los archivos despegan) |
 | `gallery` | `filtrar: [tags]`, `seleccionar: N`, `pack: true` (barra «Create pack», función V2) |
+| `portada` | `texto` (palabra o número que golpea), `tag` (píldora de color), `n` (qué portada); portada real a pantalla completa con ola que late |
 | `imagen` | `archivo` (B-roll) o `pedido` (descripción de la imagen que falta) |
 | `cta` | `extra` (texto opcional bajo GALER) |
 

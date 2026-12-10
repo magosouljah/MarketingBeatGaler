@@ -4,6 +4,7 @@ Se usa en el boceto: lo que importa es el ritmo de las palabras, no el timbre.
 El video final puede cambiar a otra voz manteniendo el mismo guion.
 """
 import asyncio
+import time
 import subprocess
 from pathlib import Path
 
@@ -37,5 +38,12 @@ def duracion(ruta):
 def sintetizar(texto, destino, voz=VOZ, velocidad=VELOCIDAD):
     """Escribe `destino` (mp3) y devuelve (segundos, palabras con ini/fin relativos)."""
     destino = Path(destino)
-    palabras = asyncio.run(_sintetizar(texto, destino, voz, velocidad))
+    for espera in (3, 8, 20, None):   # el servicio gratuito corta a veces (límite de ritmo): reintentar con espera
+        try:
+            palabras = asyncio.run(_sintetizar(texto, destino, voz, velocidad))
+            break
+        except Exception:  # noqa: BLE001
+            if espera is None:
+                raise
+            time.sleep(espera)
     return duracion(destino), palabras

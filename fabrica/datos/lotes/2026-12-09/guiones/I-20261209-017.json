@@ -1,0 +1,79 @@
+{
+  "id": "I-20261209-017",
+  "escenas": [
+    {
+      "voz": "Need something bouncy. Three beats.",
+      "pieza": "chat",
+      "datos": {
+        "nombre": "noirvelle",
+        "mensajes": [
+          {
+            "de": "ellos",
+            "texto": "need something **bouncy**",
+            "palabra": "bouncy"
+          },
+          {
+            "de": "yo",
+            "texto": "got **3** for u",
+            "palabra": "three"
+          }
+        ]
+      }
+    },
+    {
+      "voz": "Which one would you send?",
+      "pieza": "texto",
+      "datos": {
+        "texto": "WHICH ONE?"
+      }
+    },
+    {
+      "voz": "Tap trap, grab three.",
+      "pieza": "gallery",
+      "datos": {
+        "filtrar": [
+          "trap"
+        ],
+        "seleccionar": 3
+      }
+    },
+    {
+      "voz": "Beat one.",
+      "pieza": "portada",
+      "datos": {
+        "texto": "1",
+        "tag": "BOUNCY",
+        "n": 1
+      }
+    },
+    {
+      "voz": "Beat two.",
+      "pieza": "portada",
+      "datos": {
+        "texto": "2",
+        "tag": "BOUNCY",
+        "n": 2
+      }
+    },
+    {
+      "voz": "Beat three.",
+      "pieza": "portada",
+      "datos": {
+        "texto": "3",
+        "tag": "BOUNCY",
+        "n": 3
+      }
+    },
+    {
+      "voz": "One, two, or three?",
+      "pieza": "texto",
+      "datos": {
+        "texto": "1 · 2 · 3?"
+      }
+    }
+  ],
+  "cta": {
+    "voz": "Comment your pick, or galer for the link.",
+    "pieza": "cta"
+  }
+}

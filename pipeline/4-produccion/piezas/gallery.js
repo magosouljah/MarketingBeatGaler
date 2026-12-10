@@ -22,7 +22,8 @@ PIEZAS.registrar("gallery", {
 .pz-gal .sel .b{position:absolute;right:16px;top:16px;height:92px;padding:0 40px;border-radius:46px;background:#f5f5f5;color:#0c0c0c;font:600 32px/92px var(--font)}`,
   crear(el, datos, ctx) {
     const r = ctx.rnd, filtros = (datos.filtrar || []).map((x) => x.toLowerCase());
-    const TODOS = ["trap", "rnb", "drill", "dark", "melodic", "sample", "jerk", "afro", "boombap", "lofi"];
+    // Los tags del guion van primero (cualquier nombre); se completan con los habituales hasta 10.
+    const TODOS = [...new Set([...filtros, "trap", "rnb", "drill", "dark", "melodic", "sample", "jerk", "afro", "boombap", "lofi"])].slice(0, Math.max(10, filtros.length));
     const NOMBRES = ["Night Bus", "Ruby", "Static", "Cold Brew", "Velvet", "Gold Teeth", "Blue Hour", "Nylon", "Mirage", "Low Tide", "Ember", "Glass", "Motel", "After Hours", "Soft Focus", "Neon Rain"];
     const KEYS = ["am", "Bb", "G", "Fm", "C#m", "Dm", "Eb", "F#m", "Cm"];
     const g = document.createElement("div"); g.className = "pz-gal"; el.appendChild(g);

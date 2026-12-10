@@ -1,0 +1,69 @@
+{
+  "id": "I-20261209-018",
+  "escenas": [
+    {
+      "voz": "Artist in your studio: play me something hard.",
+      "pieza": "texto",
+      "datos": {
+        "texto": "“PLAY ME SOMETHING HARD”"
+      }
+    },
+    {
+      "voz": "You turn to the monitor. Go.",
+      "pieza": "imagen",
+      "datos": {
+        "pedido": "Real shot: an artist waiting on the studio couch, the producer spinning toward the monitor"
+      }
+    },
+    {
+      "voz": "Five.",
+      "pieza": "portada",
+      "datos": {
+        "texto": "5",
+        "tag": "GO",
+        "n": 1
+      }
+    },
+    {
+      "voz": "Four. Folders everywhere.",
+      "pieza": "finder",
+      "datos": {
+        "titulo": "Beats",
+        "items": 847,
+        "vuelan": "Folders"
+      }
+    },
+    {
+      "voz": "Three.",
+      "pieza": "portada",
+      "datos": {
+        "texto": "3",
+        "tag": "TICK TOCK",
+        "n": 2
+      }
+    },
+    {
+      "voz": "Or one click on hard.",
+      "pieza": "gallery",
+      "datos": {
+        "filtrar": [
+          "hard"
+        ],
+        "seleccionar": 1
+      }
+    },
+    {
+      "voz": "Beat drops. The artist nods.",
+      "pieza": "portada",
+      "datos": {
+        "texto": "HARD",
+        "tag": "NOW PLAYING",
+        "n": 3
+      }
+    }
+  ],
+  "cta": {
+    "voz": "Comment galer to be ready.",
+    "pieza": "cta"
+  }
+}
