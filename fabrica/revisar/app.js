@@ -1,10 +1,11 @@
-// Página de revisión de la fábrica. Teclado: 1/2/3 pestañas, j/k moverse,
-// ideas: x basura, s seguir · bocetos y finales: a aprobar, e ajustar, espacio reproducir.
+// Página de revisión de la fábrica. Teclado: i/b/f pestañas, j/k moverse,
+// ideas: 1–4 basura rápida, x otra razón, s recuperar · bocetos y finales: a aprobar, e ajustar, espacio reproducir.
 const estado = { pestana: 'ideas', fecha: null, datos: null, foco: 0 };
 const $ = (s) => document.querySelector(s);
+const MOTIVOS = ['No se entiende', 'Aburrida', 'No vende BeatGaler', 'Repetida'];
 const ETAPA = { ideas: 'idea', bocetos: 'boceto', finales: 'final' };
 const AYUDA = {
-  ideas: 'j/k moverse · x basura · s seguir',
+  ideas: 'Lo que no marques sigue · 1–4 basura rápida · x otra razón · j/k moverse',
   bocetos: 'j/k moverse · a aprobar · e ajustar · espacio reproducir',
   finales: 'j/k moverse · a aprobar · e ajustar · espacio reproducir',
 };
@@ -29,21 +30,32 @@ function etiqueta(d) {
   return d ? `<span class="etiqueta ${d.veredicto}">${d.veredicto}</span>` : '';
 }
 
+function miles(v) {
+  return v >= 1000 ? Math.round(v / 1000) + 'k' : String(v ?? '?');
+}
+
+function origen(i) {
+  if (!i.origen || !i.origen.length) return '<div class="origen">Idea propia (de lo que le duele al productor)</div>';
+  return i.origen.map((o) => `<div class="origen">Sale de <a href="${esc(o.url)}" target="_blank" rel="noopener">@${esc(o.creador)} · ${miles(o.vistas)} vistas</a>${o.hook ? ` — “${esc(o.hook.slice(0, 110))}”` : ''}</div>`).join('');
+}
+
 function tarjetaIdea(i) {
   const d = i.decision;
   return `<article class="tarjeta ${d ? d.veredicto : ''}" data-id="${i.id}">
-    <div class="cabeza"><span class="id">${i.id}</span><span class="etiqueta">${esc(i.fuente)}</span>
-      ${i.v2 ? '<span class="etiqueta v2">v2</span>' : ''}${etiqueta(d)}</div>
+    <div class="cabeza"><span class="id">${i.id.slice(-3)}</span>${i.v2 ? '<span class="etiqueta v2">v2</span>' : ''}${etiqueta(d)}</div>
     <div class="concepto">${esc(i.concepto)}</div>
     <div class="hook">“${esc(i.hook_idea)}”</div>
-    <dl><dt>Hook visual</dt><dd>${esc(i.hook_visual)}</dd>
-      <dt>Cuerpo</dt><dd>${esc(i.cuerpo)}</dd>
+    <div class="ve">Se ve: ${esc(i.hook_visual)}</div>
+    ${origen(i)}
+    <details><summary>Más</summary><dl>
+      <dt>Por qué se queda</dt><dd>${esc(i.cuerpo)}</dd>
       <dt>BeatGaler</dt><dd>${esc(i.beatgaler)}</dd>
-      <dt>CTA</dt><dd>${esc(i.cta)}</dd>
-      <dt>Fuente</dt><dd>${esc(i.fuente)}${i.referencias.length ? ' · ' + esc(i.referencias.join(', ')) : ''}${i.estrategias.length ? ' · ' + esc(i.estrategias.join(', ')) : ''}</dd></dl>
+      <dt>Final</dt><dd>${esc(i.cta)}</dd></dl></details>
     ${d && d.frase ? `<div class="frase">${esc(d.frase)}</div>` : ''}
-    <div class="botones"><button class="accion" data-accion="descartar">Basura <kbd>x</kbd></button>
-      ${d && d.veredicto === 'descartar' ? '<button class="accion" data-accion="seguir">Seguir <kbd>s</kbd></button>' : ''}</div>
+    <div class="botones">${d && d.veredicto === 'descartar'
+      ? '<button class="accion" data-accion="seguir">Recuperar <kbd>s</kbd></button>'
+      : MOTIVOS.map((m, k) => `<button class="accion basura" data-accion="descartar" data-motivo="${esc(m)}">${esc(m)} <kbd>${k + 1}</kbd></button>`).join('')
+        + '<button class="accion basura" data-accion="descartar">Otra razón <kbd>x</kbd></button>'}</div>
   </article>`;
 }
 
@@ -99,12 +111,12 @@ function pedirFrase(titulo) {
   });
 }
 
-async function decidir(veredicto) {
+async function decidir(veredicto, motivo = '') {
   const t = tarjetas()[estado.foco];
   if (!t) return;
   const id = t.dataset.id;
-  let frase = '';
-  if (veredicto === 'descartar' || veredicto === 'ajustar') {
+  let frase = motivo;
+  if (!frase && (veredicto === 'descartar' || veredicto === 'ajustar')) {
     frase = await pedirFrase(`${veredicto === 'descartar' ? 'Basura' : 'Ajustar'} ${id}: ¿por qué?`);
     if (!frase) return;
   }
@@ -143,16 +155,17 @@ $('#lista').addEventListener('click', (e) => {
   if (!t) return;
   enfocar(tarjetas().indexOf(t), false);
   const b = e.target.closest('[data-accion]');
-  if (b) decidir(b.dataset.accion);
+  if (b) decidir(b.dataset.accion, b.dataset.motivo || '');
 });
 document.addEventListener('keydown', (e) => {
   if ($('#dialogo').open || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   const ideas = estado.pestana === 'ideas';
   const t = tarjetas()[estado.foco];
   const acciones = {
-    '1': () => cambiar('ideas'), '2': () => cambiar('bocetos'), '3': () => cambiar('finales'),
+    i: () => cambiar('ideas'), b: () => cambiar('bocetos'), f: () => cambiar('finales'),
     j: () => enfocar(estado.foco + 1), k: () => enfocar(estado.foco - 1),
     x: () => ideas && decidir('descartar'), s: () => ideas && decidir('seguir'),
+    ...Object.fromEntries(MOTIVOS.map((m, k) => [String(k + 1), () => ideas && decidir('descartar', m)])),
     a: () => !ideas && decidir('aprobar'), e: () => !ideas && decidir('ajustar'),
     ' ': () => { const v = t && t.querySelector('video'); if (v) v.paused ? v.play() : v.pause(); },
   };

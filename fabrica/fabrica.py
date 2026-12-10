@@ -49,7 +49,10 @@ VEREDICTOS = {'idea': ('descartar', 'seguir'), 'boceto': ('aprobar', 'ajustar'),
 CON_FRASE = ('descartar', 'ajustar')
 RE_ID = re.compile(r'^I-\d{8}-\d{3}$')
 RE_FECHA = re.compile(r'^\d{4}-\d{2}-\d{2}[A-Za-z0-9_-]*$')
-TANDA = 25            # ideas por llamada (para no pasar el límite de salida)
+TANDA = 20            # ideas por llamada: un lote normal cabe en una sola, así no se repiten entre tandas
+RESEARCH_PY = Path(os.environ.get('FABRICA_RESEARCH_PY', r'E:\777\app\beatgaler-research\instagram-reel-transcriber\venv\Scripts\python.exe'))
+RESEARCH_REELS = CONOCIMIENTO / 'research-reels.json'
+RE_REEL = re.compile(r'^\d+_[A-Za-z0-9_-]+$')   # id de un reel de Research, p. ej. 2_DdAPkf_MLG0
 PARECIDO = 0.85       # ratio difflib a partir del cual dos ideas son la misma
 MAX_SECCION = 20000   # caracteres por bloque de conocimiento en un prompt
 RENDERS = 2           # renders de boceto a la vez
@@ -278,16 +281,48 @@ def cerrar_lote(fecha):
 
 # ---------- conocimiento ----------
 
+def reels_research():
+    """Reels de la biblioteca de Research (exportados por research.py), por id."""
+    d = leer_json(RESEARCH_REELS) or {}
+    return {r['id']: r for r in d.get('reels', [])}
+
+
+def actualizar_research(max_horas=24):
+    """Refresca la copia de Research si tiene más de un día. Si falla, sigue con la que hay."""
+    if RESEARCH_REELS.is_file() and (dt.datetime.now().timestamp() - RESEARCH_REELS.stat().st_mtime) < max_horas * 3600:
+        return
+    if not RESEARCH_PY.is_file():
+        print('Aviso: no encuentro el Python de Research; uso la copia guardada.', file=sys.stderr)
+        return
+    r = subprocess.run([str(RESEARCH_PY), str(RAIZ / 'research.py')], capture_output=True, text=True, encoding='utf-8', errors='replace')
+    print((r.stdout or r.stderr).strip()[-300:], file=sys.stderr if r.returncode else sys.stdout)
+
+
+def texto_reels(reels):
+    """Una línea por reel: lo que el modelo necesita para adaptar su mecanismo."""
+    def k(v):
+        return f'{v / 1000:.0f}k' if isinstance(v, (int, float)) and v >= 1000 else str(v or '?')
+    filas = []
+    for r in sorted(reels.values(), key=lambda x: (x['fuente'] != 'reference', -(x['alcance_x'] or 0))):
+        filas.append(' | '.join([
+            r['id'], '@' + str(r['creador']), 'nuestro' if r['fuente'] == 'own' else 'referencia',
+            f'{k(r["vistas"])} vistas', f'x{(r["alcance_x"] or 0):.1f} seguidores', str(r['banda']),
+            f'{r["formato"]}/{r["estructura"]}', 'HOOK: ' + (r['hook'] or '(sin hook)'),
+            'QUÉ ES: ' + (r['resumen'] or (r['transcripcion'] or '')[:200])]))
+    return '\n'.join(filas)
+
+
 def conocimiento():
     recetas = sorted((CONOCIMIENTO / 'recetas').glob('*.md')) if (CONOCIMIENTO / 'recetas').is_dir() else []
+    reels = reels_research()
     return {
         'comprador': leer(CONOCIMIENTO / 'comprador.md'),
         'estrategias': leer(CONOCIMIENTO / 'estrategias-retencion.csv'),
-        'referencias': leer(CONOCIMIENTO / 'referencias.csv'),
+        'referencias': texto_reels(reels),
         'recetas': '\n\n'.join(f'### {p.stem}\n{leer(p).strip()}' for p in recetas),
         'estilo': leer(ESTILO),
         'ids_estrategias': {r['id'] for r in leer_csv(CONOCIMIENTO / 'estrategias-retencion.csv') if r.get('id')},
-        'ids_referencias': {r['id'] for r in leer_csv(CONOCIMIENTO / 'referencias.csv') if r.get('id')},
+        'ids_referencias': set(reels),
     }
 
 
@@ -355,8 +390,8 @@ def normalizar(cruda, con):
     i['estrategias'] = [str(x).strip() for x in (i['estrategias'] or []) if str(x).strip()]
     if con['ids_estrategias']:
         i['estrategias'] = [x for x in i['estrategias'] if x in con['ids_estrategias']]
-    if con['ids_referencias']:   # referencias del CSV; deja pasar ig:/texto libre que no parezca un id inventado
-        i['referencias'] = [x for x in i['referencias'] if x in con['ids_referencias'] or not re.match(r'^[A-Z]+-\d+$', x)]
+    # Solo reels reales de Research: se quita cualquier referencia que no exista
+    i['referencias'] = [x for x in i['referencias'] if x in con['ids_referencias']]
     if i['fuente'] == 'propia':
         i['referencias'] = []
     i['v2'] = i['v2'] is True
@@ -378,10 +413,12 @@ def quitar_parecidas(ideas, umbral=PARECIDO):
     return salida
 
 
-def generar_ideas(fecha, n, modelo, llm=claude, hilos=4):
+def generar_ideas(fecha, n, modelo, llm=claude, hilos=4, refrescar=True):
     destino = carpeta(fecha) / 'ideas.json'
     if destino.exists():
         sys.exit(f'Ya existe {destino}; bórralo o usa otra --fecha.')
+    if refrescar:
+        actualizar_research()
     con = conocimiento()
     prompts = carpeta(fecha) / 'prompts'
     prompts.mkdir(parents=True, exist_ok=True)
@@ -710,7 +747,10 @@ def fechas_disponibles():
 def datos_revision(fecha):
     ult = ultimas(leer_decisiones())
     lote = leer_lote(fecha) or {'ideas': []}
-    ideas = [{**i, 'decision': ult.get((i['id'], 'idea'))} for i in lote['ideas']]
+    reels = reels_research()
+    ideas = [{**i, 'decision': ult.get((i['id'], 'idea')),
+              'origen': [{k: reels[x].get(k) for k in ('creador', 'vistas', 'url', 'hook', 'resumen')}
+                         for x in i['referencias'] if x in reels]} for i in lote['ideas']]
     pts = leer_json(carpeta(fecha) / 'puntuaciones.json')
     if pts and not pts.get('orden_provisional', True):   # solo con jueces calibrados; nunca esconde
         pos = {x: k for k, x in enumerate(pts.get('orden', []))}
@@ -826,7 +866,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest='orden', required=True)
     o = sub.add_parser('ideas', help='lote de ideas del día')
     o.add_argument('--fecha', default=hoy())
-    o.add_argument('--n', type=int, default=100)
+    o.add_argument('--n', type=int, default=20)
     o.add_argument('--modelo', default='opus')
     o.add_argument('--sin-jueces', action='store_true')
     o = sub.add_parser('revisar', help='página local de revisión')

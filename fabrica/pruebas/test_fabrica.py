@@ -79,6 +79,13 @@ class Contrato(unittest.TestCase):
                            'hook_visual': 'c', 'cuerpo': 'd', 'estrategias': ['R-001', 'R-999'],
                            'beatgaler': 'e', 'v2': 'true', 'cta': 'f'}, con)
         self.assertEqual((n['referencias'], n['estrategias'], n['v2']), ([], ['R-001'], False))
+
+    def test_solo_reels_reales_de_research(self):
+        con = {'ids_estrategias': set(), 'ids_referencias': {'2_DdAPkf_MLG0'}}
+        n = fb.normalizar({'fuente': 'adaptada', 'referencias': ['2_DdAPkf_MLG0', 'REF-001', '2_inventado'],
+                           'concepto': 'a', 'hook_idea': 'b', 'hook_visual': 'c', 'cuerpo': 'd',
+                           'beatgaler': 'e', 'cta': 'f', 'estrategias': [], 'v2': False}, con)
+        self.assertEqual(n['referencias'], ['2_DdAPkf_MLG0'])
         casi = [idea(1, concepto='Producer loses a beat in 800 files'), idea(2, concepto='Producer loses a beat in 800 files!'),
                 idea(3, concepto='Something completely different here')]
         self.assertEqual([i['id'] for i in fb.quitar_parecidas(casi)], ['I-20261210-001', 'I-20261210-003'])
@@ -86,7 +93,8 @@ class Contrato(unittest.TestCase):
     def test_reparto_y_tandas(self):
         self.assertEqual(fb.reparto(100), (50, 25, 25))
         self.assertEqual(fb.reparto(10, hay_referencias=False), (0, 0, 10))
-        self.assertEqual(fb.tandas(100), [25, 25, 25, 25])
+        self.assertEqual(fb.tandas(100), [20, 20, 20, 20, 20])
+        self.assertEqual(fb.tandas(20), [20])
         self.assertEqual(fb.tandas(5), [5])
 
     def test_extraer_json(self):
@@ -166,7 +174,7 @@ class Circuito(Aislado):
             return destino / f'{vid}.mp4'
 
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            lote = fb.generar_ideas('2026-12-10', 3, 'haiku', llm=llm)
+            lote = fb.generar_ideas('2026-12-10', 3, 'haiku', llm=llm, refrescar=False)
             self.assertEqual(fb.validar_lote(lote), [])
             self.assertTrue((fb.carpeta('2026-12-10') / 'prompts' / 'ideas-tanda-1.md').is_file())
             primera = lote['ideas'][0]['id']

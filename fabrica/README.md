@@ -1,6 +1,6 @@
 # Fábrica de videos
 
-Operación diaria: **100 ideas → el propietario descarta la basura → bocetos → aprobación → finales → publicar → medir → aprender.**
+Operación diaria: **20 ideas → el propietario descarta la basura → bocetos → aprobación → finales → publicar → medir → aprender.**
 Objetivo de cada video: que se vea completo y que comenten «galer» (o entren a beatgaler.com). Todo en inglés.
 Decisiones de diseño: memoria `decision-fabrica-videos-20261209`. Estilo: [`../pipeline/4-produccion/ESTILO-REFERENCIAS.md`](../pipeline/4-produccion/ESTILO-REFERENCIAS.md).
 
@@ -9,7 +9,7 @@ La fábrica es la capa de operación. Los seis bloques de `pipeline/` siguen gua
 ## Uso diario
 
 ```bash
-python fabrica/fabrica.py ideas            # lote de 100 ideas de hoy (Claude por CLI, suscripción) [--fecha F] [--n 100] [--modelo opus]
+python fabrica/fabrica.py ideas            # lote de 20 ideas de hoy, sacadas de los reels de Research (Claude por CLI, suscripción) [--fecha F] [--n 20] [--modelo opus]
 python fabrica/fabrica.py revisar          # abre la página local de revisión (ideas, bocetos, finales) [--puerto 5170]
 python fabrica/fabrica.py bocetos          # guion + boceto de cada idea que siguió (y rehace los «ajustar») [--fecha F] [--solo ID] [--modelo sonnet]
 python fabrica/fabrica.py publicar         # copia los finales aprobados a la carpeta del día con su texto [--fecha F]
@@ -38,7 +38,7 @@ IDEA:
 | --- | --- |
 | `id` | `I-AAAAMMDD-NNN` |
 | `fuente` | `adaptada` \| `mezclada` \| `propia` |
-| `referencias` | lista de referencias de las que sale (`ig:<shortcode>`, `R-NNN`, texto libre); vacía si es propia |
+| `referencias` | ids de los reels de Research de los que sale (p. ej. `2_DdAPkf_MLG0`); vacía si es propia |
 | `concepto` | una frase: de qué trata el video |
 | `hook_idea` | lo que se dice o lee en los primeros 3 s (inglés) |
 | `hook_visual` | lo que se ve en los primeros 2 s |
@@ -80,7 +80,8 @@ Formato de [`../pipeline/4-produccion/boceto/`](../pipeline/4-produccion/boceto/
 | --- | --- |
 | `comprador.md` | quién es el comprador y qué le duele |
 | `estrategias-retencion.csv` | `id,nombre,descripcion,ejemplo,fuente,exitos,normales,estado` (`R-NNN`; `estado`: `probada` \| `sin_probar`) |
-| `referencias.csv` | referencias visuales y de ideas: `id,url,creador,tipo,gusta,nota,analisis` |
+| `research-reels.json` | **fuente de las ideas**: reels de la biblioteca de Research con sus números (lo genera `research.py`; `ideas` lo refresca si tiene más de un día) |
+| `referencias.csv` | referencias **visuales** (solo cómo se ve, no qué dice): `id,url,creador,tipo,gusta,nota,analisis`; no entran en las ideas |
 | `recetas/` | una receta por formato narrativo (más la base común en su README): lo que el final debe hacer a la primera |
 | `creadores.csv` | creadores a vigilar: `usuario,plataforma,nicho,motivo,estado` |
 
