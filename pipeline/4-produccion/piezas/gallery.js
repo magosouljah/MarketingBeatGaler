@@ -1,5 +1,5 @@
 /* gallery — Gallery de BeatGaler: barra de tags, BeatCards, filtrar con clics y seleccionar (de placements/desk.js).
-   datos: {filtrar: ["rnb", "dark"], seleccionar: 3, pack: true}
+   datos: {filtrar: ["rnb", "dark"], seleccionar: 3, pack: true, apagar: "oscurecer"|"desaparecer"}
    Cada clic de tag cae cuando la voz dice el tag (o repartido); las tarjetas que no lo tienen se apagan.
    Con `seleccionar`, el cursor marca N tarjetas; con `pack`, aparece la barra «N selected · Create pack» (función V2). */
 PIEZAS.registrar("gallery", {
@@ -67,7 +67,8 @@ PIEZAS.registrar("gallery", {
       cards.forEach((k) => {
         const u = E.outB(seg(t, k.d, k.d + .4));
         const apagada = filtros.some((f, i) => t >= clicsTag[i] && !k.tags.includes(f));
-        k.c.style.opacity = (t >= k.d ? (apagada ? .12 : 1) : 0).toFixed(3);
+        const fuera = datos.apagar === "desaparecer" ? 0 : .12;
+        k.c.style.opacity = (t >= k.d ? (apagada ? fuera : 1) : 0).toFixed(3);
         k.c.style.transform = `translateY(${((1 - u) * -120).toFixed(1)}px) scale(${(.85 + .15 * u).toFixed(3)})`;
       });
       let n = 0;

@@ -33,6 +33,27 @@ HYPERFRAMES = 'hyperframes@0.9.44'
 BEAT_DB = -17       # volumen del beat bajo la voz
 
 
+def describir(e):
+    """Una línea del guion visual: qué se ve en la escena."""
+    d, pz = e.get('datos') or {}, e['pieza']
+    if pz == 'chat':
+        return f"Chat con {d.get('nombre', 'el artista')}: " + ' / '.join(f"{'yo' if m.get('de') == 'yo' else 'ellos'}: {m['texto'].replace('**', '')}" for m in d.get('mensajes', []))
+    if pz == 'finder':
+        return f"Finder «{d.get('titulo', 'Beats')}» con {d.get('items', 847)} archivos; el cursor busca" + ('; los archivos salen volando' if d.get('vuelan') is not None else '')
+    if pz == 'gallery':
+        s = 'Gallery de BeatGaler'
+        if d.get('filtrar'):
+            s += f"; clic en {' y '.join(d['filtrar'])}; las que no encajan se {'van' if d.get('apagar') == 'desaparecer' else 'oscurecen'}"
+        if d.get('seleccionar'):
+            s += f"; se seleccionan {d['seleccionar']}" + (' y aparece «Create pack»' if d.get('pack') else '')
+        return s
+    if pz == 'imagen':
+        return 'B-roll: ' + (Path(d['archivo']).name if d.get('archivo') else f"(pendiente) {d.get('pedido', '')}")
+    if pz == 'cta':
+        return 'COMMENT GALER' + (f" + {d['extra']}" if d.get('extra') else '')
+    return 'Palabras grandes: ' + (d.get('texto') or e.get('texto') or e['voz']).upper()
+
+
 def ejecutar(cmd, **kw):
     r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', **kw)
     if r.returncode:
@@ -121,8 +142,9 @@ def main():
     ejecutar(['ffmpeg', '-v', 'error', '-y', '-i', str(trabajo / 'video.mp4'), '-i', str(trabajo / 'audio.m4a'),
               '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'copy', '-shortest',
               '-movflags', '+faststart', str(final)])
-    texto = [f'{vid} · {duracion:.1f} s · beat: {Path(beat["ruta"]).name}', '']
-    texto += [f'[{e["ini"]:5.2f}s] ({e["pieza"]}) {e["voz"]}' for e in escenas]
+    texto = [f'{vid} · {duracion:.1f} s · beat: {Path(beat["ruta"]).name}', '', 'GUION VISUAL']
+    texto += [f'{i + 1}. {describir(e)}' for i, e in enumerate(escenas)]
+    texto += ['', 'VOZ'] + [f'[{e["ini"]:5.2f}s] {e["voz"]}' for e in escenas]
     final.with_suffix('.txt').write_text('\n'.join(texto) + '\n', encoding='utf-8')
     print(final)
 
