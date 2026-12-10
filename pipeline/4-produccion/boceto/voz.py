@@ -10,7 +10,7 @@ from pathlib import Path
 import edge_tts
 
 VOZ = 'en-US-AndrewNeural'
-VELOCIDAD = '+15%'          # el propietario pidió voces 1.1–1.2x
+VELOCIDAD = '+10%'          # el propietario eligió 1.1x (2026-12-09)
 TICKS = 10_000_000          # edge-tts mide en unidades de 100 ns
 
 

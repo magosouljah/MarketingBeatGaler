@@ -1,10 +1,16 @@
 {
-  "id": "EJEMPLO-001",
+  "id": "EJEMPLO-002",
   "escenas": [
-    {"voz": "You have three hundred beats on your laptop.", "texto": "300 beats", "visual": "Carpeta de Windows llena de archivos sin nombre"},
-    {"voz": "An artist asks for a dark trap beat. Right now.", "texto": "\"send me something dark\"", "visual": "Notificación de DM de un artista"},
-    {"voz": "And you spend twenty minutes clicking through folders.", "visual": "Cursor abriendo carpetas una tras otra, reloj avanzando"},
-    {"voz": "Or you type dark, and they are all there.", "texto": "search: dark", "visual": "Gallery de BeatGaler filtrando por el tag dark"}
+    {"voz": "An artist hits you up. He needs a dark trap beat. Right now.", "pieza": "chat",
+     "datos": {"nombre": "noirvelle", "mensajes": [
+       {"de": "ellos", "texto": "yo you got beats?", "palabra": "artist"},
+       {"de": "yo", "texto": "what u need?", "palabra": "needs"},
+       {"de": "ellos", "texto": "something **dark**, trap. **ASAP**", "palabra": "dark"}]}},
+    {"voz": "And you spend twenty minutes digging through hundreds of files.", "pieza": "finder",
+     "datos": {"titulo": "Beats", "items": 847}},
+    {"voz": "Hundreds.", "pieza": "texto", "datos": {"texto": "HUNDREDS"}},
+    {"voz": "Or you tap trap, tap dark, and they are all there.", "pieza": "gallery",
+     "datos": {"filtrar": ["trap", "dark"], "seleccionar": 3}}
   ],
-  "cta": {"voz": "Comment galer and I'll send you the link.", "texto": "Comment \"galer\""}
+  "cta": {"voz": "Comment galer and I'll send you the link.", "pieza": "cta"}
 }

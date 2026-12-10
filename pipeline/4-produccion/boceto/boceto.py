@@ -20,6 +20,11 @@ import voz
 
 AQUI = Path(__file__).resolve().parent
 PLANTILLA = AQUI / 'plantilla'
+PIEZAS = AQUI.parent / 'piezas'
+PORTADAS = AQUI.parents[2] / 'content' / 'assets' / 'covers'
+# Portadas abstractas, sin marcas ni personas (la misma selección que usó placements).
+PORTADAS_LIBRES = ['002', '006', '010', '011', '017', '018', '022', '023', '024', '026', '027', '029', '031', '033',
+                   '034', '035', '038', '039', '041', '045', '048', '053', '055', '059']
 SALIDA = Path(r'E:\777\marketing-videos\bocetos')
 PAUSA = 0.15        # silencio tras cada frase
 INICIO = 0.10       # la primera palabra no empieza en el frame 0
@@ -43,15 +48,20 @@ def preparar(guion, trabajo):
     for i, e in enumerate(escenas):
         mp3 = trabajo / f'voz_{i}.mp3'
         seg, palabras = voz.sintetizar(e['voz'], mp3, guion.get('voz', voz.VOZ), guion.get('velocidad', voz.VELOCIDAD))
-        imagen = None
-        if e.get('imagen'):
-            origen = Path(e['imagen'])
-            imagen = f'assets/img_{i}{origen.suffix}'
-            shutil.copy(origen, trabajo / imagen)
+        datos = dict(e.get('datos') or {})
+        for clave in ('archivo', 'avatar'):          # imágenes (B-roll) que la pieza necesita
+            if datos.get(clave):
+                origen = Path(datos[clave])
+                destino = f'assets/broll/{i}_{clave}{origen.suffix}'
+                (trabajo / 'assets' / 'broll').mkdir(parents=True, exist_ok=True)
+                shutil.copy(origen, trabajo / destino)
+                datos[clave] = destino
         salida.append({'ini': round(t, 3), 'voz': e['voz'], 'texto': e.get('texto', ''),
-                       'visual': e.get('visual', ''), 'imagen': imagen, 'palabras': palabras,
-                       'mp3': mp3.name})
+                       'pieza': e.get('pieza', 'cta' if e is guion.get('cta') else 'texto'),
+                       'datos': datos or None, 'palabras': palabras, 'mp3': mp3.name})
         t += seg + PAUSA
+    for a, b in zip(salida, salida[1:] + [None]):
+        a['dur'] = round((b['ini'] if b else t + COLA) - a['ini'], 3)
     return salida, round(t + COLA, 3)
 
 
@@ -85,12 +95,18 @@ def main():
     trabajo = AQUI / '.cache' / 'trabajo' / vid
     shutil.rmtree(trabajo, ignore_errors=True)
     shutil.copytree(PLANTILLA, trabajo)
+    shutil.copytree(PIEZAS, trabajo / 'piezas')
+    shutil.copytree(PORTADAS, trabajo / 'assets' / 'covers')
 
     escenas, duracion = preparar(guion, trabajo)
-    datos = {'duracion': duracion, 'escenas': [{k: v for k, v in e.items() if k != 'mp3'} for e in escenas]}
+    portadas = [f'assets/covers/cover-{n}.jpg' for n in PORTADAS_LIBRES if (PORTADAS / f'cover-{n}.jpg').exists()]
+    datos = {'duracion': duracion, 'semilla': a.semilla or 0, 'portadas': portadas,
+             'subtitulos': guion.get('subtitulos', True),
+             'escenas': [{k: v for k, v in e.items() if k != 'mp3'} for e in escenas]}
     (trabajo / 'boceto.js').write_text('window.BOCETO = ' + json.dumps(datos, ensure_ascii=False) + ';\n', encoding='utf-8')
     html = trabajo / 'index.html'
-    html.write_text(html.read_text(encoding='utf-8').replace('__DURACION__', str(duracion)), encoding='utf-8')
+    scripts = '\n'.join(f'    <script src="piezas/{p.name}"></script>' for p in sorted(PIEZAS.glob('*.js')))
+    html.write_text(html.read_text(encoding='utf-8').replace('__DURACION__', str(duracion)).replace('    <!--PIEZAS-->', scripts), encoding='utf-8')
 
     env = dict(os.environ, HYPERFRAMES_SKIP_SKILLS='1', HYPERFRAMES_NO_UPDATE_CHECK='1')
     npx = shutil.which('npx') or 'npx'
@@ -106,7 +122,7 @@ def main():
               '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'copy', '-shortest',
               '-movflags', '+faststart', str(final)])
     texto = [f'{vid} · {duracion:.1f} s · beat: {Path(beat["ruta"]).name}', '']
-    texto += [f'[{e["ini"]:5.2f}s] {e["voz"]}' + (f'   (pantalla: {e["visual"]})' if e['visual'] else '') for e in escenas]
+    texto += [f'[{e["ini"]:5.2f}s] ({e["pieza"]}) {e["voz"]}' for e in escenas]
     final.with_suffix('.txt').write_text('\n'.join(texto) + '\n', encoding='utf-8')
     print(final)
 

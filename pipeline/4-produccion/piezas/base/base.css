@@ -1,0 +1,12 @@
+@font-face { font-family: "BG Display"; src: url("../assets/fonts/InterDisplay-Black.otf") format("opentype"); font-weight: 900; }
+@font-face { font-family: "BG UI"; src: url("../assets/fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "BG UI"; src: url("../assets/fonts/inter-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "BG UI"; src: url("../assets/fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "BG UI"; src: url("../assets/fonts/inter-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+:root { --font: "BG UI", "Inter", sans-serif; --disp: "BG Display", "BG UI", sans-serif; }
+.kw { position: absolute; left: 0; top: 0; white-space: nowrap; font: 900 100px/.86 var(--disp); letter-spacing: -.045em; color: #fff; opacity: 0; transform-origin: 50% 50%;
+  text-shadow: 0 14px 50px rgba(0,0,0,.75), 0 4px 10px rgba(0,0,0,.5); z-index: 5; }
+.kw.ink { color: #111113; text-shadow: 0 0 22px rgba(245,245,246,.95), 0 10px 26px rgba(0,0,0,.16); }
+.pz-cursor { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; z-index: 8; }
+.pz-cursor svg { position: absolute; left: -58px; top: -7px; width: 109px; height: 150px; overflow: visible; filter: drop-shadow(0 10px 10px rgba(0,0,0,.35)); }
+.pz-tap { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; border: 6px solid rgba(255,255,255,.92); opacity: 0; z-index: 7; }
