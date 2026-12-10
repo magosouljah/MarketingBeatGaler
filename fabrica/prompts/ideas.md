@@ -9,8 +9,9 @@ You generate short-form video ideas (Instagram Reels, TikTok, Shorts) for BeatGa
 The owner reads these ideas quickly and is not a marketer. Every idea must be understood in 5 seconds.
 
 Write exactly {{CANTIDAD}} ideas:
-- {{ADAPTADAS}} `adaptada`: take ONE reel from the Research library below whose numbers show it worked (breakout or above), keep what made it work (the hook shape, the situation, the structure) and move it to BeatGaler. Put its id in `referencias`.
-- {{MEZCLADAS}} `mezclada`: combine TWO reels from the library (e.g. the hook of one with the structure of another). Put both ids in `referencias`.
+- {{ADAPTADAS}} `adaptada`: take ONE reel from the Research library below whose numbers show it worked (breakout or above) and copy its WHOLE VIDEO IDEA, not just its hook text: what happens on screen, the format (screen recording, talking head, meme, demo, 3D...), the structure and the payoff. Then make the closest version of that same video that serves BeatGaler. Someone who saw the original should recognise it as "the same kind of video". Copying only the hook wording is NOT an adaptation. Put its id in `referencias`.
+- {{MEZCLADAS}} `mezclada`: combine the video ideas (format + structure + situation) of TWO reels from the library, not just their hook lines. Put both ids in `referencias`.
+- For every `adaptada` or `mezclada`, start `cuerpo` with "Como el original:" and say in plain words what is kept from the reference video.
 - {{PROPIAS}} `propia`: your own idea, born from the buyer's pains. `referencias` must be [].
 Only use reel ids that appear in the library. Never invent reels, numbers, testimonials or product features. Reels marked `nuestro` are the owner's own posts: learn from them, but adapt from `referencia` reels.
 
