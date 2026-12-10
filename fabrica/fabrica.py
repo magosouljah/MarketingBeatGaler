@@ -1,0 +1,872 @@
+"""Fábrica de videos: ideas → revisión → bocetos → finales → publicar.
+
+    python fabrica/fabrica.py ideas [--fecha F] [--n 100] [--modelo opus]
+    python fabrica/fabrica.py revisar [--puerto 5170]
+    python fabrica/fabrica.py bocetos [--fecha F] [--solo ID] [--modelo sonnet]
+    python fabrica/fabrica.py final ID
+    python fabrica/fabrica.py publicar [--fecha F]
+    python fabrica/fabrica.py estado
+
+Contrato de datos: fabrica/README.md. Solo biblioteca estándar.
+Claude se llama por CLI (`claude -p`, suscripción); las pruebas inyectan un generador falso.
+"""
+import argparse
+import concurrent.futures as cf
+import csv
+import datetime as dt
+import difflib
+import json
+import mimetypes
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
+
+RAIZ = Path(__file__).resolve().parent
+REPO = RAIZ.parent
+DATOS = RAIZ / 'datos'
+CONOCIMIENTO = RAIZ / 'conocimiento'
+PROMPTS = RAIZ / 'prompts'
+REVISAR = RAIZ / 'revisar'
+PRODUCCION = REPO / 'pipeline' / '4-produccion'
+BOCETO = PRODUCCION / 'boceto'
+PIEZAS = PRODUCCION / 'piezas'
+ESTILO = PRODUCCION / 'ESTILO-REFERENCIAS.md'
+VIDEOS = Path(os.environ.get('FABRICA_VIDEOS', r'E:\777\marketing-videos'))
+
+CAMPOS = ('id', 'fuente', 'referencias', 'concepto', 'hook_idea', 'hook_visual', 'cuerpo',
+          'estrategias', 'beatgaler', 'v2', 'cta', 'formato')
+OPCIONALES = ('receta',)
+TEXTOS = ('concepto', 'hook_idea', 'hook_visual', 'cuerpo', 'beatgaler', 'cta')
+FUENTES = ('adaptada', 'mezclada', 'propia')
+VEREDICTOS = {'idea': ('descartar', 'seguir'), 'boceto': ('aprobar', 'ajustar'), 'final': ('aprobar', 'ajustar')}
+CON_FRASE = ('descartar', 'ajustar')
+RE_ID = re.compile(r'^I-\d{8}-\d{3}$')
+RE_FECHA = re.compile(r'^\d{4}-\d{2}-\d{2}[A-Za-z0-9_-]*$')
+TANDA = 25            # ideas por llamada (para no pasar el límite de salida)
+PARECIDO = 0.85       # ratio difflib a partir del cual dos ideas son la misma
+MAX_SECCION = 20000   # caracteres por bloque de conocimiento en un prompt
+RENDERS = 2           # renders de boceto a la vez
+_escritura = threading.Lock()
+
+
+# ---------- utilidades ----------
+
+def hoy():
+    return dt.date.today().isoformat()
+
+
+def ahora():
+    return dt.datetime.now().replace(microsecond=0).isoformat()
+
+
+def leer(p):
+    p = Path(p)
+    return p.read_text(encoding='utf-8') if p.is_file() else ''
+
+
+def leer_csv(p):
+    p = Path(p)
+    if not p.is_file():
+        return []
+    with p.open(encoding='utf-8', newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def escribir_json(p, obj):
+    p = Path(p)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+
+def recortar(texto, n=MAX_SECCION):
+    texto = texto.strip()
+    return texto if len(texto) <= n else texto[:n] + '\n[...recortado]'
+
+
+def comprobar_fecha(f):
+    if not RE_FECHA.match(f or ''):
+        sys.exit(f'Fecha no válida: {f!r} (AAAA-MM-DD, con sufijo opcional)')
+    return f
+
+
+def plantilla(nombre, valores):
+    """Lee fabrica/prompts/<nombre>.md, quita el comentario inicial y sustituye {{MARCADORES}}."""
+    texto = re.sub(r'^\s*<!--.*?-->\s*', '', leer(PROMPTS / f'{nombre}.md'), flags=re.S)
+    for k, v in valores.items():
+        texto = texto.replace('{{' + k + '}}', str(v))
+    return texto
+
+
+def extraer_json(texto):
+    """Primer objeto JSON de la respuesta (tolera prosa y ``` alrededor)."""
+    texto = re.sub(r'```(?:json)?', '', texto)
+    dec = json.JSONDecoder()
+    for m in re.finditer(r'[{\[]', texto):
+        try:
+            return dec.raw_decode(texto[m.start():])[0]
+        except json.JSONDecodeError:
+            continue
+    raise ValueError('la respuesta no contiene JSON')
+
+
+def claude(prompt, modelo):
+    """Generador real: Claude Code por CLI, sin herramientas ni sesión guardada."""
+    cmd = [shutil.which('claude') or 'claude', '-p', '--model', modelo, '--tools', '',
+           '--output-format', 'text', '--no-session-persistence']
+    r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding='utf-8',
+                       errors='replace', timeout=900, cwd=RAIZ)
+    if r.returncode:
+        raise RuntimeError(f'claude falló ({r.returncode}): {(r.stderr or r.stdout)[-500:]}')
+    return r.stdout
+
+
+# ---------- contrato ----------
+
+def validar_idea(d):
+    """Errores de una IDEA frente al contrato (lista vacía = válida)."""
+    if not isinstance(d, dict):
+        return ['no es un objeto']
+    err = [f'falta {c}' for c in CAMPOS if c not in d]
+    err += [f'sobra {c}' for c in d if c not in CAMPOS + OPCIONALES]
+    if err:
+        return err
+    if not isinstance(d['id'], str) or not RE_ID.match(d['id']):
+        err.append(f'id no válido: {d["id"]!r}')
+    if d['fuente'] not in FUENTES:
+        err.append(f'fuente no válida: {d["fuente"]!r}')
+    for c in ('referencias', 'estrategias'):
+        if not isinstance(d[c], list) or not all(isinstance(x, str) and x.strip() for x in d[c]):
+            err.append(f'{c} debe ser una lista de textos')
+    if d['fuente'] == 'propia' and d['referencias']:
+        err.append('una idea propia no lleva referencias')
+    if d['fuente'] in ('adaptada', 'mezclada') and not d['referencias']:
+        err.append(f'una idea {d["fuente"]} necesita referencias')
+    for c in TEXTOS:
+        if not isinstance(d[c], str) or not d[c].strip():
+            err.append(f'{c} vacío')
+    if not isinstance(d['v2'], bool):
+        err.append('v2 debe ser true/false')
+    if d['formato'] != 'hyperframes':
+        err.append(f'formato no válido: {d["formato"]!r}')
+    return err
+
+
+def validar_lote(lote):
+    if not isinstance(lote, dict) or set(lote) != {'fecha', 'generador', 'ideas'}:
+        return ['el lote debe tener fecha, generador e ideas']
+    err = []
+    if not re.match(r'^\d{4}-\d{2}-\d{2}$', str(lote['fecha'])):
+        err.append('fecha del lote no válida')
+    vistos = set()
+    for i in lote['ideas']:
+        err += [f'{i.get("id", "?")}: {e}' for e in validar_idea(i)]
+        if i.get('id') in vistos:
+            err.append(f'id repetido: {i["id"]}')
+        vistos.add(i.get('id'))
+    return err
+
+
+def validar_decision(d):
+    if not isinstance(d, dict):
+        return ['no es un objeto']
+    err = [f'falta {c}' for c in ('fecha', 'id', 'etapa', 'veredicto') if c not in d]
+    if err:
+        return err
+    try:
+        dt.datetime.fromisoformat(d['fecha'])
+    except (TypeError, ValueError):
+        err.append('fecha no válida')
+    if not isinstance(d['id'], str) or not RE_ID.match(d['id']):
+        err.append('id no válido')
+    if d['etapa'] not in VEREDICTOS:
+        err.append('etapa no válida')
+    elif d['veredicto'] not in VEREDICTOS[d['etapa']]:
+        err.append(f'veredicto no válido para {d["etapa"]}')
+    if d['veredicto'] in CON_FRASE and not str(d.get('frase') or '').strip():
+        err.append(f'«{d["veredicto"]}» necesita frase')
+    return err
+
+
+def leer_decisiones(ruta=None):
+    """Todas las decisiones válidas, en orden de archivo."""
+    ruta = Path(ruta or DATOS / 'decisiones.jsonl')
+    salida = []
+    for linea in leer(ruta).splitlines():
+        try:
+            d = json.loads(linea)
+        except json.JSONDecodeError:
+            continue
+        if not validar_decision(d):
+            salida.append(d)
+    return salida
+
+
+def ultimas(decisiones):
+    """{(id, etapa): decisión}: la última por (id, etapa) manda."""
+    return {(d['id'], d['etapa']): d for d in decisiones}
+
+
+def anotar(decision, ruta=None):
+    d = {'fecha': decision.get('fecha') or ahora(), 'id': decision.get('id'), 'etapa': decision.get('etapa'),
+         'veredicto': decision.get('veredicto')}
+    if str(decision.get('frase') or '').strip():
+        d['frase'] = decision['frase'].strip()
+    err = validar_decision(d)
+    if err:
+        raise ValueError('; '.join(err))
+    ruta = Path(ruta or DATOS / 'decisiones.jsonl')
+    with _escritura:
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        with ruta.open('a', encoding='utf-8') as f:
+            f.write(json.dumps(d, ensure_ascii=False) + '\n')
+    return d
+
+
+# ---------- lotes ----------
+
+def carpeta(fecha):
+    return DATOS / 'lotes' / fecha
+
+
+def leer_json(p):
+    try:
+        return json.loads(p.read_text(encoding='utf-8')) if p.is_file() else None
+    except ValueError:
+        return None
+
+
+def leer_lote(fecha):
+    p = carpeta(fecha) / 'ideas.json'
+    return json.loads(p.read_text(encoding='utf-8')) if p.is_file() else None
+
+
+def lotes():
+    base = DATOS / 'lotes'
+    return sorted(p.name for p in base.iterdir() if (p / 'ideas.json').is_file()) if base.is_dir() else []
+
+
+def buscar_idea(vid):
+    for f in reversed(lotes()):
+        for i in leer_lote(f)['ideas']:
+            if i['id'] == vid:
+                return f, i
+    sys.exit(f'No encuentro la idea {vid} en datos/lotes/')
+
+
+def lote_cerrado(ideas, ult):
+    """Cerrado = todas las ideas tienen decisión de etapa idea (al cerrar se anotan las no marcadas como seguir)."""
+    return bool(ideas) and all((i['id'], 'idea') in ult for i in ideas)
+
+
+def cerrar_lote(fecha):
+    lote = leer_lote(fecha) or {'ideas': []}
+    ult = ultimas(leer_decisiones())
+    n = 0
+    for i in lote['ideas']:
+        if (i['id'], 'idea') not in ult:
+            anotar({'id': i['id'], 'etapa': 'idea', 'veredicto': 'seguir'})
+            n += 1
+    return n
+
+
+# ---------- conocimiento ----------
+
+def conocimiento():
+    recetas = sorted((CONOCIMIENTO / 'recetas').glob('*.md')) if (CONOCIMIENTO / 'recetas').is_dir() else []
+    return {
+        'comprador': leer(CONOCIMIENTO / 'comprador.md'),
+        'estrategias': leer(CONOCIMIENTO / 'estrategias-retencion.csv'),
+        'referencias': leer(CONOCIMIENTO / 'referencias.csv'),
+        'recetas': '\n\n'.join(f'### {p.stem}\n{leer(p).strip()}' for p in recetas),
+        'estilo': leer(ESTILO),
+        'ids_estrategias': {r['id'] for r in leer_csv(CONOCIMIENTO / 'estrategias-retencion.csv') if r.get('id')},
+        'ids_referencias': {r['id'] for r in leer_csv(CONOCIMIENTO / 'referencias.csv') if r.get('id')},
+    }
+
+
+def opiniones(n=60):
+    """Frases del propietario (descartes y ajustes) con el concepto al que se refieren."""
+    conceptos = {}
+    for f in lotes():
+        for i in leer_lote(f)['ideas']:
+            conceptos[i['id']] = i['concepto']
+    lineas = []
+    for d in leer_decisiones():
+        if d['veredicto'] in CON_FRASE:
+            lineas.append(f'- [{d["etapa"]} {d["veredicto"]}] «{conceptos.get(d["id"], d["id"])}» → {d["frase"]}')
+    return '\n'.join(lineas[-n:])
+
+
+def recetas_disponibles():
+    d = CONOCIMIENTO / 'recetas'
+    return sorted(p.stem for p in d.glob('*.md') if p.stem != 'README') if d.is_dir() else []
+
+
+def receta(nombre):
+    """Base común (recetas/README.md) + la receta de la idea, si tiene una."""
+    base = leer(CONOCIMIENTO / 'recetas' / 'README.md').strip()
+    propia = leer(CONOCIMIENTO / 'recetas' / f'{nombre}.md').strip() if nombre in recetas_disponibles() else ''
+    return '\n\n'.join(x for x in (base, propia) if x)
+
+
+def o_nada(texto, aviso='(aún no hay)'):
+    return recortar(texto) if texto.strip() else aviso
+
+
+# ---------- ideas ----------
+
+def reparto(n, hay_referencias=True):
+    """50 % adaptadas, 25 % mezcladas, 25 % propias (todo propio si no hay referencias)."""
+    if not hay_referencias:
+        return 0, 0, n
+    a, m = round(n * 0.5), round(n * 0.25)
+    return a, m, n - a - m
+
+
+def tandas(n):
+    return [min(TANDA, n - k) for k in range(0, n, TANDA)]
+
+
+def prompt_ideas(numero, cantidad, con):
+    a, m, p = reparto(cantidad, bool(con['ids_referencias']))
+    return plantilla('ideas', {
+        'TANDA': numero, 'CANTIDAD': cantidad, 'ADAPTADAS': a, 'MEZCLADAS': m, 'PROPIAS': p,
+        'COMPRADOR': o_nada(con['comprador']), 'ESTRATEGIAS': o_nada(con['estrategias']),
+        'REFERENCIAS': o_nada(con['referencias'], '(no references yet: all ideas are `propia`)'),
+        'RECETAS': o_nada(con['recetas']), 'ESTILO': o_nada(con['estilo']),
+        'DESCARTES': o_nada(opiniones(), '(none yet)')})
+
+
+def normalizar(cruda, con):
+    """Idea del modelo → idea del contrato (sin id). Devuelve None si no se puede salvar."""
+    if not isinstance(cruda, dict):
+        return None
+    i = {c: cruda.get(c) for c in CAMPOS if c not in ('id', 'formato')}
+    for c in TEXTOS:
+        i[c] = str(i[c] or '').strip()
+    i['referencias'] = [str(x).strip() for x in (i['referencias'] or []) if str(x).strip()]
+    i['estrategias'] = [str(x).strip() for x in (i['estrategias'] or []) if str(x).strip()]
+    if con['ids_estrategias']:
+        i['estrategias'] = [x for x in i['estrategias'] if x in con['ids_estrategias']]
+    if con['ids_referencias']:   # referencias del CSV; deja pasar ig:/texto libre que no parezca un id inventado
+        i['referencias'] = [x for x in i['referencias'] if x in con['ids_referencias'] or not re.match(r'^[A-Z]+-\d+$', x)]
+    if i['fuente'] == 'propia':
+        i['referencias'] = []
+    i['v2'] = i['v2'] is True
+    i['formato'] = 'hyperframes'
+    nombre = str(cruda.get('receta') or '').strip()
+    i['receta'] = nombre if nombre in recetas_disponibles() else ''
+    return i
+
+
+def clave(i):
+    return f'{i["concepto"]} {i["hook_idea"]}'.lower()
+
+
+def quitar_parecidas(ideas, umbral=PARECIDO):
+    salida = []
+    for i in ideas:
+        if all(difflib.SequenceMatcher(None, clave(i), clave(j)).ratio() < umbral for j in salida):
+            salida.append(i)
+    return salida
+
+
+def generar_ideas(fecha, n, modelo, llm=claude, hilos=4):
+    destino = carpeta(fecha) / 'ideas.json'
+    if destino.exists():
+        sys.exit(f'Ya existe {destino}; bórralo o usa otra --fecha.')
+    con = conocimiento()
+    prompts = carpeta(fecha) / 'prompts'
+    prompts.mkdir(parents=True, exist_ok=True)
+
+    def una(k, cantidad):
+        texto = prompt_ideas(k, cantidad, con)
+        (prompts / f'ideas-tanda-{k}.md').write_text(texto, encoding='utf-8')
+        for intento in (1, 2):
+            try:
+                resp = llm(texto, modelo)
+                (prompts / f'ideas-tanda-{k}.respuesta.txt').write_text(resp, encoding='utf-8')
+                datos = extraer_json(resp)
+                return datos.get('ideas', []) if isinstance(datos, dict) else datos
+            except Exception as e:  # noqa: BLE001 — se reintenta una vez y se informa
+                print(f'tanda {k}, intento {intento}: {e}', file=sys.stderr)
+        return []
+
+    with cf.ThreadPoolExecutor(hilos) as ex:
+        crudas = [x for r in ex.map(lambda kc: una(*kc), enumerate(tandas(n), 1)) for x in r]
+
+    validas, prefijo = [], fecha[:10].replace('-', '')
+    for c in crudas:
+        i = normalizar(c, con)
+        if i is None:
+            continue
+        err = validar_idea({'id': f'I-{prefijo}-000', **i})
+        if err:
+            print(f'descartada por contrato: {"; ".join(err)}', file=sys.stderr)
+            continue
+        validas.append(i)
+    unicas = quitar_parecidas(validas)
+    ideas = [{'id': f'I-{prefijo}-{k:03d}', **i} for k, i in enumerate(unicas, 1)]
+    lote = {'fecha': fecha[:10], 'generador': 'claude-cli', 'ideas': ideas}
+    err = validar_lote(lote)
+    if err:
+        sys.exit('Lote no válido: ' + '; '.join(err[:5]))
+    escribir_json(destino, lote)
+    print(f'{len(ideas)} ideas ({len(crudas)} recibidas, {len(validas) - len(unicas)} casi iguales) → {destino}')
+    return lote
+
+
+# ---------- guiones y bocetos ----------
+
+def piezas_disponibles():
+    return sorted(p.stem for p in PIEZAS.glob('*.js'))
+
+
+def prompt_guion(idea, previo=None, frases=()):
+    ajuste = ''
+    if previo or frases:
+        ajuste = ('\n## Owner adjustment (rewrite the previous script following it)\n'
+                  + '\n'.join(f'- {f}' for f in frases)
+                  + ('\nPrevious script:\n' + json.dumps(previo, ensure_ascii=False) if previo else ''))
+    return plantilla('guion', {
+        'ID': idea['id'], 'IDEA': json.dumps(idea, ensure_ascii=False, indent=1),
+        'PIEZAS': leer(PIEZAS / 'README.md'), 'NOMBRES_PIEZAS': ', '.join(piezas_disponibles()),
+        'EJEMPLO': leer(BOCETO / 'ejemplos' / 'ejemplo.json'),
+        'RECETA': o_nada(receta(idea.get('receta', ''))), 'ESTILO': o_nada(leer(ESTILO)),
+        'AJUSTE': ajuste})
+
+
+def validar_guion(g, vid, piezas=None):
+    """Deja el guion en el formato de boceto.py; una pieza que no existe pasa a `texto`."""
+    piezas = set(piezas or piezas_disponibles())
+    if not isinstance(g, dict) or not isinstance(g.get('escenas'), list):
+        raise ValueError('el guion no tiene escenas')
+
+    def escena(e, es_cta=False):
+        if not isinstance(e, dict) or not str(e.get('voz') or '').strip():
+            return None
+        pieza = e.get('pieza') or ('cta' if es_cta else 'texto')
+        datos = e.get('datos') if isinstance(e.get('datos'), dict) else {}
+        if pieza not in piezas:
+            pieza, datos = 'texto', ({'texto': datos['texto']} if isinstance(datos.get('texto'), str) else {})
+        datos = dict(datos)
+        if pieza == 'imagen' and datos.get('archivo') and not Path(datos['archivo']).is_file():
+            datos = {'pedido': datos.get('pedido') or Path(str(datos['archivo'])).stem}
+        if datos.get('avatar') and not Path(datos['avatar']).is_file():
+            datos.pop('avatar')
+        s = {'voz': str(e['voz']).strip(), 'pieza': pieza}
+        if e.get('texto'):
+            s['texto'] = str(e['texto'])
+        if datos:
+            s['datos'] = datos
+        return s
+
+    escenas = [s for s in (escena(e) for e in g['escenas']) if s]
+    if not escenas:
+        raise ValueError('ninguna escena con voz')
+    cta = escena(g.get('cta'), True) or {'voz': "Comment galer and I'll send you the link.", 'pieza': 'cta'}
+    salida = {'id': vid, 'escenas': escenas, 'cta': cta}
+    for k in ('voz', 'velocidad', 'subtitulos'):
+        if k in g:
+            salida[k] = g[k]
+    return salida
+
+
+def momento(fecha_iso):
+    return dt.datetime.fromisoformat(fecha_iso).timestamp()
+
+
+def pendientes_boceto(ideas, ult, guion_mtime, hay_mp4, solo=None):
+    """[(id, motivo)] con motivo `nuevo` (sin guion), `ajustar` (ajuste posterior al guion) o `render` (falta el mp4)."""
+    cerrado = lote_cerrado(ideas, ult)
+    salida = []
+    for i in ideas:
+        vid = i['id']
+        if solo and vid != solo:
+            continue
+        d = ult.get((vid, 'idea'))
+        if d and d['veredicto'] == 'descartar':
+            continue
+        if not d and not (cerrado or solo):
+            continue
+        b = ult.get((vid, 'boceto'))
+        if b and b['veredicto'] == 'aprobar':
+            continue
+        t = guion_mtime.get(vid)
+        if t is None:
+            salida.append((vid, 'nuevo'))
+        elif b and b['veredicto'] == 'ajustar' and momento(b['fecha']) > t:
+            salida.append((vid, 'ajustar'))
+        elif not hay_mp4.get(vid):
+            salida.append((vid, 'render'))
+    return salida
+
+
+def render_boceto(guion_path, destino_dir, vid):
+    """Ejecuta boceto.py en una carpeta propia y mueve <id>.mp4/.txt a destino_dir."""
+    py = BOCETO / '.venv' / 'Scripts' / 'python.exe'
+    if not py.exists():
+        py = Path(sys.executable)
+    temporal = destino_dir.parent / f'.trabajo-{vid}'
+    shutil.rmtree(temporal, ignore_errors=True)
+    r = subprocess.run([str(py), 'boceto.py', str(guion_path), '--salida', str(temporal)], cwd=BOCETO,
+                       capture_output=True, text=True, encoding='utf-8', errors='replace')
+    try:
+        if r.returncode:
+            raise RuntimeError((r.stderr or r.stdout)[-800:])
+        destino_dir.mkdir(parents=True, exist_ok=True)
+        for ext in ('.mp4', '.txt'):
+            hecho = next(temporal.glob(f'*/{vid}{ext}'))
+            shutil.move(str(hecho), destino_dir / f'{vid}{ext}')
+    finally:
+        shutil.rmtree(temporal, ignore_errors=True)
+    return destino_dir / f'{vid}.mp4'
+
+
+def hacer_bocetos(fecha, modelo, solo=None, llm=claude, render=render_boceto, hilos=4):
+    lote = leer_lote(fecha)
+    if not lote:
+        sys.exit(f'No hay lote en {carpeta(fecha)}')
+    decisiones = leer_decisiones()
+    ult = ultimas(decisiones)
+    guiones = carpeta(fecha) / 'guiones'
+    destino = VIDEOS / 'bocetos' / fecha
+    mtime = {i['id']: (guiones / f'{i["id"]}.json').stat().st_mtime
+             for i in lote['ideas'] if (guiones / f'{i["id"]}.json').is_file()}
+    mp4 = {i['id']: (destino / f'{i["id"]}.mp4').is_file() for i in lote['ideas']}
+    trabajo = pendientes_boceto(lote['ideas'], ult, mtime, mp4, solo)
+    if not trabajo:
+        print('Nada pendiente.')
+        return []
+    ideas = {i['id']: i for i in lote['ideas']}
+    turno = threading.Semaphore(RENDERS)
+    prompts = carpeta(fecha) / 'prompts'
+    prompts.mkdir(parents=True, exist_ok=True)
+
+    def uno(vid, motivo):
+        gp = guiones / f'{vid}.json'
+        if motivo != 'render':
+            previo = json.loads(gp.read_text(encoding='utf-8')) if motivo == 'ajustar' else None
+            frases = [d['frase'] for d in decisiones if d['id'] == vid and d['etapa'] == 'boceto'
+                      and d['veredicto'] == 'ajustar'] if motivo == 'ajustar' else []
+            texto = prompt_guion(ideas[vid], previo, frases)
+            (prompts / f'guion-{vid}.md').write_text(texto, encoding='utf-8')
+            resp = llm(texto, modelo)
+            (prompts / f'guion-{vid}.respuesta.txt').write_text(resp, encoding='utf-8')
+            escribir_json(gp, validar_guion(extraer_json(resp), vid))
+        with turno:
+            return render(gp, destino, vid)
+
+    hechos = []
+    with cf.ThreadPoolExecutor(hilos) as ex:
+        futuros = {ex.submit(uno, vid, m): (vid, m) for vid, m in trabajo}
+        for fu in cf.as_completed(futuros):
+            vid, m = futuros[fu]
+            try:
+                print(f'{vid} ({m}) → {fu.result()}')
+                hechos.append(vid)
+            except Exception as e:  # noqa: BLE001 — un fallo no para el resto
+                print(f'{vid} ({m}) FALLÓ: {e}', file=sys.stderr)
+    return hechos
+
+
+# ---------- final y publicar ----------
+
+def ultimo_final_aprobado(excepto=None):
+    for d in reversed(leer_decisiones()):
+        if d['etapa'] == 'final' and d['veredicto'] == 'aprobar' and d['id'] != excepto:
+            return d
+    return None
+
+
+def buscar_video(etapa, vid):
+    hechos = sorted((VIDEOS / etapa).glob(f'*/{vid}.mp4')) if (VIDEOS / etapa).is_dir() else []
+    return hechos[-1] if hechos else None
+
+
+def preparar_final(vid):
+    fecha, idea = buscar_idea(vid)
+    gp = carpeta(fecha) / 'guiones' / f'{vid}.json'
+    decisiones = [d for d in leer_decisiones() if d['id'] == vid]
+    frases = [f'- [{d["etapa"]} {d["veredicto"]}] {d["frase"]}' for d in decisiones if d.get('frase')]
+    previo = ultimo_final_aprobado(vid)
+    previo_mp4 = buscar_video('finales', previo['id']) if previo else None
+    boceto = buscar_video('bocetos', vid)
+    partes = [
+        f'# Encargo de final — {vid}', '',
+        f'Producir el video final de `{vid}` con esfuerzo alto. Guardar en '
+        f'`{VIDEOS / "finales" / hoy() / (vid + ".mp4")}` y al lado `{vid}.txt` con el guion visual.',
+        'Reglas: AGENTS.md del repo (revisión con contador de frames, caso en learning/cases/, no inventar).', '',
+        '## Regla principal', 'Superar al último final aprobado'
+        + (f' (`{previo["id"]}`, {previo_mp4 or "mp4 no encontrado"}): verlo antes de empezar y mejorar ritmo, hook y acabado.'
+           if previo else ': aún no hay ninguno; este marca el listón.'), '',
+        '## Idea', '```json', json.dumps(idea, ensure_ascii=False, indent=2), '```', '',
+        '## Guion aprobado', f'Boceto: {boceto or "no encontrado"}', '```json',
+        leer(gp).strip() or '(sin guion)', '```', '',
+        '## Frases del propietario (opinión, no ley)', '\n'.join(frases) or '(ninguna)', '',
+        f'## Receta `{idea.get("receta") or "nueva"}`', receta(idea.get('receta', '')).strip() or '(aún no hay receta)', '',
+        '## Estilo (ESTILO-REFERENCIAS)', leer(ESTILO).strip()]
+    destino = carpeta(fecha) / 'finales' / f'{vid}.md'
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text('\n'.join(partes) + '\n', encoding='utf-8')
+    print(destino)
+    return destino
+
+
+def caption_valido(t):
+    tags = re.findall(r'#\w+', t)
+    return 'comment galer' in t.lower() and 3 <= len(tags) <= 5 and len(t) <= 400
+
+
+def caption_plantilla(idea):
+    return f'{idea["hook_idea"]}\n\nComment GALER and I\'ll send you the link.\n\n#beatmaker #musicproducer #producertips #beats'
+
+
+def hacer_caption(idea, modelo, llm=claude):
+    prompt = ('Write an Instagram/TikTok caption in English for this short video by BeatGaler (a web app to organize beats). '
+              'Max 2 short lines, then "Comment GALER" with a short reason, then 3 to 5 relevant hashtags (no third-party brands). '
+              'No emojis spam, no invented claims. Reply only with the caption.\n\n'
+              + json.dumps({k: idea[k] for k in ('concepto', 'hook_idea', 'beatgaler', 'cta')}, ensure_ascii=False))
+    try:
+        t = llm(prompt, modelo).strip()
+        if caption_valido(t):
+            return t
+    except Exception as e:  # noqa: BLE001 — la plantilla cubre el fallo
+        print(f'caption con plantilla ({e})', file=sys.stderr)
+    return caption_plantilla(idea)
+
+
+def publicar(fecha, modelo, llm=claude):
+    ult = ultimas(leer_decisiones())
+    destino = VIDEOS / 'publicar' / fecha
+    n = 0
+    for (vid, etapa), d in ult.items():
+        if etapa != 'final' or d['veredicto'] != 'aprobar':
+            continue
+        mp4 = buscar_video('finales', vid)
+        if not mp4 or (destino / f'{vid}.mp4').exists():
+            continue
+        _, idea = buscar_idea(vid)
+        destino.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(mp4, destino / f'{vid}.mp4')
+        (destino / f'{vid}.caption.txt').write_text(hacer_caption(idea, modelo, llm) + '\n', encoding='utf-8')
+        print(destino / f'{vid}.mp4')
+        n += 1
+    print(f'{n} finales copiados a {destino}')
+
+
+def estado():
+    ult = ultimas(leer_decisiones())
+    print(f'{"lote":<22}{"ideas":>6}{"basura":>7}{"siguen":>7}{"sin":>5}{"guion":>6}{"boceto":>7}{"b.ok":>5}{"b.aj":>5}{"final":>6}{"f.ok":>5}{"pub":>5}')
+    for f in lotes():
+        ideas = [i['id'] for i in leer_lote(f)['ideas']]
+        v = lambda vid, e: (ult.get((vid, e)) or {}).get('veredicto')  # noqa: E731
+        cuenta = lambda e, x: sum(v(i, e) == x for i in ideas)  # noqa: E731
+        hay = lambda ruta: sum((ruta / f'{i}.{"json" if ruta.name == "guiones" else "mp4"}').is_file() for i in ideas)  # noqa: E731
+        finales = sum(buscar_video('finales', i) is not None for i in ideas)
+        publicados = sum(buscar_video('publicar', i) is not None for i in ideas)
+        print(f'{f:<22}{len(ideas):>6}{cuenta("idea", "descartar"):>7}{cuenta("idea", "seguir"):>7}'
+              f'{sum(v(i, "idea") is None for i in ideas):>5}{hay(carpeta(f) / "guiones"):>6}{hay(VIDEOS / "bocetos" / f):>7}'
+              f'{cuenta("boceto", "aprobar"):>5}{cuenta("boceto", "ajustar"):>5}{finales:>6}{cuenta("final", "aprobar"):>5}{publicados:>5}')
+
+
+# ---------- revisar (servidor local) ----------
+
+def videos_de(etapa, fecha, ult):
+    base = VIDEOS / etapa / fecha
+    conceptos = {}
+    if leer_lote(fecha):
+        conceptos = {i['id']: i for i in leer_lote(fecha)['ideas']}
+    salida = []
+    for mp4 in sorted(base.glob('I-*.mp4')) if base.is_dir() else []:
+        vid = mp4.stem
+        idea = conceptos.get(vid)
+        if not idea:
+            try:
+                idea = buscar_idea(vid)[1]
+            except SystemExit:
+                idea = {}
+        salida.append({'id': vid, 'video': f'/videos/{etapa}/{fecha}/{vid}.mp4', 'guion': leer(mp4.with_suffix('.txt')),
+                       'concepto': idea.get('concepto', ''), 'hook_idea': idea.get('hook_idea', ''),
+                       'decision': ult.get((vid, 'boceto' if etapa == 'bocetos' else 'final'))})
+    return salida
+
+
+def fechas_disponibles():
+    f = set(lotes())
+    for etapa in ('bocetos', 'finales'):
+        if (VIDEOS / etapa).is_dir():
+            f |= {p.name for p in (VIDEOS / etapa).iterdir() if p.is_dir() and RE_FECHA.match(p.name)}
+    return sorted(f, reverse=True)
+
+
+def datos_revision(fecha):
+    ult = ultimas(leer_decisiones())
+    lote = leer_lote(fecha) or {'ideas': []}
+    ideas = [{**i, 'decision': ult.get((i['id'], 'idea'))} for i in lote['ideas']]
+    pts = leer_json(carpeta(fecha) / 'puntuaciones.json')
+    if pts and not pts.get('orden_provisional', True):   # solo con jueces calibrados; nunca esconde
+        pos = {x: k for k, x in enumerate(pts.get('orden', []))}
+        ideas.sort(key=lambda i: pos.get(i['id'], len(pos)))
+    return {'fecha': fecha, 'fechas': fechas_disponibles(), 'cerrado': lote_cerrado(lote['ideas'], ult),
+            'ideas': ideas, 'bocetos': videos_de('bocetos', fecha, ult), 'finales': videos_de('finales', fecha, ult)}
+
+
+class Revision(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def responder(self, codigo, cuerpo, tipo='application/json; charset=utf-8'):
+        if not isinstance(cuerpo, bytes):
+            cuerpo = json.dumps(cuerpo, ensure_ascii=False).encode('utf-8')
+        self.send_response(codigo)
+        self.send_header('Content-Type', tipo)
+        self.send_header('Content-Length', str(len(cuerpo)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(cuerpo)
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        if u.path in ('/', '/index.html', '/app.js'):
+            p = REVISAR / ('index.html' if u.path == '/' else u.path.lstrip('/'))
+            return self.responder(200, p.read_bytes(), mimetypes.guess_type(p.name)[0] + '; charset=utf-8')
+        if u.path == '/api/datos':
+            fechas = fechas_disponibles()
+            fecha = parse_qs(u.query).get('fecha', [fechas[0] if fechas else hoy()])[0]
+            if not RE_FECHA.match(fecha):
+                return self.responder(400, {'error': 'fecha'})
+            return self.responder(200, datos_revision(fecha))
+        m = re.match(r'^/videos/(bocetos|finales)/([A-Za-z0-9_-]+)/(I-\d{8}-\d{3})\.mp4$', unquote(u.path))
+        if m:
+            return self.video(VIDEOS / m[1] / m[2] / f'{m[3]}.mp4')
+        self.responder(404, {'error': 'no existe'})
+
+    def video(self, p):
+        if not p.is_file():
+            return self.responder(404, {'error': 'no existe'})
+        total = p.stat().st_size
+        ini, fin = 0, total - 1
+        rango = re.match(r'bytes=(\d*)-(\d*)', self.headers.get('Range', ''))
+        if rango and not (rango[1] or rango[2]):
+            rango = None
+        if rango:
+            if rango[1]:
+                ini, fin = int(rango[1]), int(rango[2]) if rango[2] else total - 1
+            else:
+                ini = total - int(rango[2])
+            fin = min(fin, total - 1)
+        self.send_response(206 if rango else 200)
+        self.send_header('Content-Type', 'video/mp4')
+        self.send_header('Accept-Ranges', 'bytes')
+        self.send_header('Content-Length', str(fin - ini + 1))
+        if rango:
+            self.send_header('Content-Range', f'bytes {ini}-{fin}/{total}')
+        self.end_headers()
+        with p.open('rb') as f:
+            f.seek(ini)
+            resto = fin - ini + 1
+            while resto > 0:
+                trozo = f.read(min(1 << 16, resto))
+                if not trozo:
+                    break
+                try:
+                    self.wfile.write(trozo)
+                except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+                    return
+                resto -= len(trozo)
+
+    def do_POST(self):
+        try:
+            cuerpo = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
+        except json.JSONDecodeError:
+            return self.responder(400, {'error': 'JSON no válido'})
+        if self.path == '/api/decision':
+            try:
+                return self.responder(200, anotar({k: cuerpo.get(k) for k in ('id', 'etapa', 'veredicto', 'frase')}))
+            except ValueError as e:
+                return self.responder(400, {'error': str(e)})
+        if self.path == '/api/cerrar':
+            fecha = str(cuerpo.get('fecha') or '')
+            if not RE_FECHA.match(fecha) or not leer_lote(fecha):
+                return self.responder(400, {'error': 'lote no encontrado'})
+            return self.responder(200, {'seguir': cerrar_lote(fecha)})
+        self.responder(404, {'error': 'no existe'})
+
+
+def crear_servidor(puerto=5170):
+    return ThreadingHTTPServer(('127.0.0.1', puerto), Revision)
+
+
+def revisar(puerto, abrir=True):
+    srv = crear_servidor(puerto)
+    url = f'http://127.0.0.1:{srv.server_address[1]}/'
+    print(f'Revisión en {url} (Ctrl+C para salir)')
+    if abrir:
+        threading.Timer(0.5, webbrowser.open, (url,)).start()
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        srv.server_close()
+
+
+# ---------- órdenes ----------
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='Fábrica de videos (ver fabrica/README.md)')
+    sub = ap.add_subparsers(dest='orden', required=True)
+    o = sub.add_parser('ideas', help='lote de ideas del día')
+    o.add_argument('--fecha', default=hoy())
+    o.add_argument('--n', type=int, default=100)
+    o.add_argument('--modelo', default='opus')
+    o.add_argument('--sin-jueces', action='store_true')
+    o = sub.add_parser('revisar', help='página local de revisión')
+    o.add_argument('--puerto', type=int, default=5170)
+    o.add_argument('--no-abrir', action='store_true')
+    o = sub.add_parser('bocetos', help='guion + boceto de cada idea que sigue')
+    o.add_argument('--fecha')
+    o.add_argument('--solo')
+    o.add_argument('--modelo', default='sonnet')
+    o = sub.add_parser('final', help='prepara el encargo del final')
+    o.add_argument('id')
+    o = sub.add_parser('publicar', help='copia los finales aprobados con su caption')
+    o.add_argument('--fecha', default=hoy())
+    o.add_argument('--modelo', default='sonnet')
+    sub.add_parser('estado', help='conteo por etapa y lote')
+    a = ap.parse_args(argv)
+
+    if a.orden == 'ideas':
+        fecha = comprobar_fecha(a.fecha)
+        generar_ideas(fecha, a.n, a.modelo)
+        if not a.sin_jueces:   # puntuar siempre: las notas guardadas sirven luego para calibrar
+            r = subprocess.run([sys.executable, str(RAIZ / 'jueces' / 'jueces.py'), 'puntuar',
+                                str(carpeta(fecha) / 'ideas.json')])
+            if r.returncode:
+                print('Aviso: los jueces fallaron; el lote sigue sin puntuaciones.', file=sys.stderr)
+    elif a.orden == 'revisar':
+        revisar(a.puerto, not a.no_abrir)
+    elif a.orden == 'bocetos':
+        fecha = a.fecha or (lotes()[-1] if lotes() else hoy())
+        hacer_bocetos(comprobar_fecha(fecha), a.modelo, a.solo)
+    elif a.orden == 'final':
+        preparar_final(a.id)
+    elif a.orden == 'publicar':
+        publicar(comprobar_fecha(a.fecha), a.modelo)
+    else:
+        estado()
+
+
+if __name__ == '__main__':
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
+        sys.stderr.reconfigure(encoding='utf-8')
+    main()

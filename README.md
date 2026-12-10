@@ -2,7 +2,7 @@
 
 Sistema de marketing de BeatGaler: conseguir alcance entre productores musicales y visitas a BeatGaler con videos cortos.
 
-**Ahora mismo:** [campaña de 30 días](campana/MISION.md) · [estado](campana/ESTADO.md).
+**Ahora mismo:** la [fábrica de videos](fabrica/README.md): 100 ideas al día → descartar basura → bocetos → finales → publicar. Campaña anterior: [30 días](campana/MISION.md) · [estado](campana/ESTADO.md).
 
 ## Seis bloques
 

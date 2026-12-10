@@ -1,0 +1,93 @@
+# Fábrica de videos
+
+Operación diaria: **100 ideas → el propietario descarta la basura → bocetos → aprobación → finales → publicar → medir → aprender.**
+Objetivo de cada video: que se vea completo y que comenten «galer» (o entren a beatgaler.com). Todo en inglés.
+Decisiones de diseño: memoria `decision-fabrica-videos-20261209`. Estilo: [`../pipeline/4-produccion/ESTILO-REFERENCIAS.md`](../pipeline/4-produccion/ESTILO-REFERENCIAS.md).
+
+La fábrica es la capa de operación. Los seis bloques de `pipeline/` siguen guardando el método; la fábrica no pasa por la cadena P→G→H de `pipeline.py`.
+
+## Uso diario
+
+```bash
+python fabrica/fabrica.py ideas            # lote de 100 ideas de hoy (Claude por CLI, suscripción) [--fecha F] [--n 100] [--modelo opus]
+python fabrica/fabrica.py revisar          # abre la página local de revisión (ideas, bocetos, finales) [--puerto 5170]
+python fabrica/fabrica.py bocetos          # guion + boceto de cada idea que siguió (y rehace los «ajustar») [--fecha F] [--solo ID] [--modelo sonnet]
+python fabrica/fabrica.py publicar         # copia los finales aprobados a la carpeta del día con su texto [--fecha F]
+python fabrica/fabrica.py estado           # cuántas ideas hay en cada etapa
+python -m unittest discover -s fabrica/pruebas   # pruebas (sin llamar a Claude ni renderizar)
+```
+
+Los finales los hace Claude Code en sesión, con esfuerzo alto: `fabrica.py final <id>` prepara el encargo en `datos/lotes/F/finales/<id>.md`.
+
+Revisión con teclado: `1/2/3` pestañas, `j/k` moverse, `x` basura (pide frase), `s` seguir, `a` aprobar, `e` ajustar (pide frase), espacio reproduce. «Cerrar lote» anota `seguir` en las ideas no marcadas.
+Los prompts son editables: [`prompts/ideas.md`](prompts/ideas.md) y [`prompts/guion.md`](prompts/guion.md) (marcadores `{{...}}`); los usados quedan en `datos/lotes/F/prompts/`.
+
+## Contrato de datos
+
+Todo vive en `fabrica/datos/` (texto, versionado) y los videos en `E:\777\marketing-videos\`.
+
+### Lote de ideas — `datos/lotes/AAAA-MM-DD/ideas.json`
+
+```json
+{"fecha": "2026-12-10", "generador": "claude-cli", "ideas": [IDEA, ...]}
+```
+
+IDEA:
+
+| campo | qué es |
+| --- | --- |
+| `id` | `I-AAAAMMDD-NNN` |
+| `fuente` | `adaptada` \| `mezclada` \| `propia` |
+| `referencias` | lista de referencias de las que sale (`ig:<shortcode>`, `R-NNN`, texto libre); vacía si es propia |
+| `concepto` | una frase: de qué trata el video |
+| `hook_idea` | lo que se dice o lee en los primeros 3 s (inglés) |
+| `hook_visual` | lo que se ve en los primeros 2 s |
+| `cuerpo` | cómo mantiene la atención hasta el final |
+| `estrategias` | ids de `conocimiento/estrategias-retencion.csv` que usa |
+| `beatgaler` | qué se ve de BeatGaler y cómo resuelve el problema |
+| `v2` | `true` si muestra una función aún no publicada (se produce, se publica cuando exista) |
+| `cta` | cómo se pide «comment galer» (breve, sin estorbar) |
+| `formato` | `hyperframes` (por ahora el único) |
+| `receta` | receta de `conocimiento/recetas/` que sigue (nombre del archivo sin `.md`), o vacío si es un formato nuevo |
+
+### Decisiones — `datos/decisiones.jsonl`
+
+Una línea por decisión del propietario; la última por `(id, etapa)` manda.
+
+```json
+{"fecha": "2026-12-10T18:02:00", "id": "I-20261210-007", "etapa": "idea|boceto|final", "veredicto": "descartar|seguir|ajustar|aprobar", "frase": "por qué (opcional salvo al descartar o ajustar)"}
+```
+
+- Etapa `idea`: `descartar` (con frase) o `seguir`. Lo no marcado al cerrar el lote cuenta como `seguir`.
+- Etapa `boceto` y `final`: `aprobar` o `ajustar` (con frase).
+- La frase es la opinión del propietario, no una ley: alimenta al juez de su gusto.
+
+### Guion — `datos/lotes/AAAA-MM-DD/guiones/<id>.json`
+
+Formato de [`../pipeline/4-produccion/boceto/`](../pipeline/4-produccion/boceto/README.md) (escenas con `voz`, `pieza`, `datos`, más `cta`). `id` = id de la idea.
+
+### Videos
+
+| etapa | ruta |
+| --- | --- |
+| boceto | `E:\777\marketing-videos\bocetos\AAAA-MM-DD\<id>.mp4` + `<id>.txt` (guion visual) |
+| final | `E:\777\marketing-videos\finales\AAAA-MM-DD\<id>.mp4` + `<id>.txt` |
+| publicar | `E:\777\marketing-videos\publicar\AAAA-MM-DD\<id>.mp4` + `<id>.caption.txt` |
+
+### Conocimiento — `conocimiento/`
+
+| archivo | qué es |
+| --- | --- |
+| `comprador.md` | quién es el comprador y qué le duele |
+| `estrategias-retencion.csv` | `id,nombre,descripcion,ejemplo,fuente,exitos,normales,estado` (`R-NNN`; `estado`: `probada` \| `sin_probar`) |
+| `referencias.csv` | referencias visuales y de ideas: `id,url,creador,tipo,gusta,nota,analisis` |
+| `recetas/` | una receta por formato narrativo (más la base común en su README): lo que el final debe hacer a la primera |
+| `creadores.csv` | creadores a vigilar: `usuario,plataforma,nicho,motivo,estado` |
+
+### Jueces — `jueces/`
+
+Preguntas tipadas (`choice` \| `score` \| `noul`) con probabilidades, motor intercambiable (Claude CLI, modelo local de Ollama, Jev). Un juez no filtra nada hasta acertar con resultados reales (`jueces/calibracion/`). Detalle en [`jueces/README.md`](jueces/README.md).
+
+`python fabrica/jueces/jueces.py puntuar <ideas.json>` escribe `datos/lotes/AAAA-MM-DD/puntuaciones.json` (no toca `ideas.json`):
+`{"puntuaciones": {id: {juez: {"pieza/pregunta": {opción: p}}}}, "orden": [id, ...], "orden_provisional": bool, "ocultas": [id], "reserva": [id], "coste": {...}}`.
+La página de revisión puede usar `orden`; solo debe esconder `ocultas` (vacío mientras ningún juez esté habilitado para filtrar) y enseñar siempre `reserva`.

@@ -1,0 +1,20 @@
+{
+  "origen": "PRUEBA: pares inventados para comprobar el formato. No son referencias reales.",
+  "prueba": true,
+  "pares": [
+    {
+      "id": "PRUEBA-1",
+      "creador": "prueba:@creador_a",
+      "pieza": "hook_idea",
+      "exito": {"ref": "prueba", "texto": "I lost a $2,000 placement because I couldn't find the beat file."},
+      "normal": {"ref": "prueba", "texto": "Here are some tips to organize your beats."}
+    },
+    {
+      "id": "PRUEBA-2",
+      "creador": "prueba:@creador_b",
+      "pieza": "hook_visual",
+      "exito": {"ref": "prueba", "texto": "A desktop with 300 files named final_v3 collapsing into one clean grid of covers."},
+      "normal": {"ref": "prueba", "texto": "Producer sitting at his desk talking to the camera."}
+    }
+  ]
+}

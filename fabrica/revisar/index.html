@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Fábrica · revisar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --fondo:#0f1012; --panel:#17191c; --borde:#2a2d32; --texto:#e8e8ea; --suave:#9a9ca3; --foco:#6aa6ff; --mal:#e5534b; --bien:#4fb477; --aviso:#d9a23b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { position:sticky; top:0; z-index:2; display:flex; gap:12px; align-items:center; padding:10px 20px; background:#0f1012ee; border-bottom:1px solid var(--borde); }
+  header h1 { font-size:15px; margin:0 12px 0 0; font-weight:600; }
+  .pestana { background:none; border:1px solid transparent; color:var(--suave); padding:6px 12px; border-radius:6px; cursor:pointer; font:inherit; }
+  .pestana.activa { color:var(--texto); border-color:var(--borde); background:var(--panel); }
+  .cuenta { color:var(--suave); font-size:13px; margin-left:4px; }
+  select, button.accion { background:var(--panel); color:var(--texto); border:1px solid var(--borde); border-radius:6px; padding:6px 10px; font:inherit; cursor:pointer; }
+  button.accion:hover { border-color:var(--foco); }
+  .espacio { flex:1; }
+  .ayuda { color:var(--suave); font-size:12px; }
+  main { max-width:1100px; margin:0 auto; padding:16px 20px 60vh; }
+  .tarjeta { background:var(--panel); border:1px solid var(--borde); border-radius:10px; padding:14px 16px; margin:0 0 12px; scroll-margin-top:80px; }
+  .tarjeta.foco { border-color:var(--foco); box-shadow:0 0 0 1px var(--foco); }
+  .tarjeta.descartar { opacity:.45; }
+  .cabeza { display:flex; gap:10px; align-items:baseline; margin-bottom:6px; }
+  .id { font:12px ui-monospace, Consolas, monospace; color:var(--suave); }
+  .etiqueta { font-size:11px; padding:1px 7px; border-radius:10px; border:1px solid var(--borde); color:var(--suave); }
+  .etiqueta.descartar, .etiqueta.ajustar { color:var(--mal); border-color:var(--mal); }
+  .etiqueta.seguir, .etiqueta.aprobar { color:var(--bien); border-color:var(--bien); }
+  .etiqueta.v2 { color:var(--aviso); border-color:var(--aviso); }
+  .concepto { font-size:17px; font-weight:600; margin:2px 0 8px; }
+  .hook { font-size:16px; color:#fff; margin:0 0 8px; }
+  dl { display:grid; grid-template-columns:110px 1fr; gap:4px 12px; margin:0; }
+  dt { color:var(--suave); font-size:13px; }
+  dd { margin:0; }
+  .frase { color:var(--mal); font-style:italic; margin-top:8px; }
+  .botones { display:flex; gap:8px; margin-top:10px; }
+  .video { display:grid; grid-template-columns:300px 1fr; gap:16px; }
+  video { width:300px; aspect-ratio:9/16; background:#000; border-radius:8px; }
+  pre { white-space:pre-wrap; margin:0; font:13px/1.45 ui-monospace, Consolas, monospace; color:#cfd1d6; max-height:533px; overflow:auto; }
+  .vacio { color:var(--suave); padding:40px 0; text-align:center; }
+  dialog { background:var(--panel); color:var(--texto); border:1px solid var(--borde); border-radius:10px; width:min(560px, 90vw); }
+  dialog::backdrop { background:#000a; }
+  dialog input { width:100%; padding:10px; margin:10px 0; background:var(--fondo); color:var(--texto); border:1px solid var(--borde); border-radius:6px; font:inherit; }
+  kbd { font:11px ui-monospace, Consolas, monospace; border:1px solid var(--borde); border-radius:4px; padding:0 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fábrica</h1>
+  <button class="pestana" data-pestana="ideas">Ideas<span class="cuenta" id="n-ideas"></span></button>
+  <button class="pestana" data-pestana="bocetos">Bocetos<span class="cuenta" id="n-bocetos"></span></button>
+  <button class="pestana" data-pestana="finales">Finales<span class="cuenta" id="n-finales"></span></button>
+  <select id="fecha" title="Lote"></select>
+  <span class="espacio"></span>
+  <span class="ayuda" id="ayuda"></span>
+  <button class="accion" id="cerrar" hidden>Cerrar lote</button>
+</header>
+<main id="lista"></main>
+<dialog id="dialogo">
+  <form method="dialog" id="form-frase">
+    <div id="dialogo-titulo"></div>
+    <input id="frase" autocomplete="off" placeholder="Frase (obligatoria)" required>
+    <div class="botones"><button class="accion" value="ok">Guardar <kbd>Enter</kbd></button><button class="accion" value="cancelar" formnovalidate>Cancelar <kbd>Esc</kbd></button></div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

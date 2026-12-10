@@ -18,4 +18,6 @@ python learning/engine.py audit
 python -m unittest discover -s learning/tests
 python pipeline/pipeline.py comprobar
 python -m unittest discover -s pipeline/pruebas
+python -m unittest discover -s fabrica/pruebas
+python -m unittest discover -s fabrica/jueces/pruebas
 ```

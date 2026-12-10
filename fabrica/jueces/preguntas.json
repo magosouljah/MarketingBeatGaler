@@ -1,0 +1,107 @@
+{
+  "_nota": "Conjunto FIJO de preguntas por tipo de juez y pieza. Editable, pero cambiar una pregunta invalida su calibración (vuelve a calibrar). Tipos: choice (positivas = opciones buenas), score (niveles de peor a mejor), noul (sí/no). signo -1 = penalización.",
+  "audiencia": {
+    "hook_idea": {
+      "para_scroll": {
+        "type": "score",
+        "instructions": "How likely this opening line is to make YOU stop scrolling.",
+        "criteria": [
+          "I keep scrolling without noticing it",
+          "I notice it but keep scrolling",
+          "I might stay a second or two",
+          "I would very likely stop",
+          "I stop instantly, I need to know what comes next"
+        ]
+      },
+      "entiende": {
+        "type": "noul",
+        "instructions": "You understand immediately what this line is about, with no context."
+      },
+      "reaccion": {
+        "type": "choice",
+        "instructions": "Your first reaction to this line.",
+        "criteria": {
+          "curiosidad": "I want to know what happens next",
+          "me_identifico": "That is literally me / my problem",
+          "indiferente": "Does not concern me",
+          "huele_a_anuncio": "Feels like an ad, I skip",
+          "confuso": "I do not get it"
+        },
+        "positivas": ["curiosidad", "me_identifico"]
+      }
+    },
+    "hook_visual": {
+      "para_scroll": {
+        "type": "score",
+        "instructions": "How likely this first image/action is to make YOU stop scrolling (without sound).",
+        "criteria": [
+          "Nothing catches my eye",
+          "Slightly interesting",
+          "Something I would glance at",
+          "Visually strong, I would likely stop",
+          "I cannot look away"
+        ]
+      },
+      "se_entiende_sin_sonido": {
+        "type": "noul",
+        "instructions": "Without sound, you understand what is happening in this image."
+      }
+    },
+    "concepto": {
+      "le_importa": {
+        "type": "score",
+        "instructions": "How much a video about this would matter to YOU.",
+        "criteria": [
+          "Not at all",
+          "A little",
+          "Somewhat",
+          "A lot",
+          "It is exactly my situation"
+        ]
+      },
+      "comentaria": {
+        "type": "noul",
+        "instructions": "After a video like this, you would comment the word it asks for to get the link."
+      }
+    },
+    "cuerpo": {
+      "ve_hasta_final": {
+        "type": "score",
+        "instructions": "How likely you are to watch this until the end.",
+        "criteria": [
+          "I leave in the first seconds",
+          "I leave halfway",
+          "I might finish it",
+          "I very likely finish it",
+          "I finish it and rewatch"
+        ]
+      },
+      "relleno": {
+        "type": "noul",
+        "instructions": "Part of this feels slow, repetitive or like filler.",
+        "signo": -1
+      }
+    }
+  },
+  "gusto": {
+    "idea": {
+      "seguiria": {
+        "type": "noul",
+        "instructions": "The owner would FOLLOW this idea (not discard it), judging by his past decisions."
+      },
+      "problema": {
+        "type": "choice",
+        "instructions": "The main problem the owner would see in this idea.",
+        "criteria": {
+          "ninguno": "No real problem, he would follow it",
+          "generica": "Generic or seen many times",
+          "no_se_entiende": "Not clear what happens",
+          "no_muestra_galer": "BeatGaler does not really solve anything here",
+          "lenta": "Slow start or low rhythm",
+          "otro": "Another problem"
+        },
+        "positivas": ["ninguno"]
+      }
+    }
+  }
+}

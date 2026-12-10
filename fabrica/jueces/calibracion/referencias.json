@@ -1,0 +1,277 @@
+{
+  "origen": "Research exportar_calibracion 2026-12-10, fuente=biblioteca: reels guardados a mano en la biblioteca (muestra sesgada). exito >= 3x la mediana de vistas del creador; normal = el más cercano a su mediana; emparejados 1 a 1 por creador y pieza.",
+  "prueba": false,
+  "generado_en": "2026-12-10T03:09:33.534637+00:00",
+  "fuente": "biblioteca",
+  "creadores": [
+    "ig:@notestreaming",
+    "ig:@playgroundgigante",
+    "ig:@washyb.beats"
+  ],
+  "pares": [
+    {
+      "id": "P-0001",
+      "creador": "ig:@notestreaming",
+      "pieza": "hook_idea",
+      "exito": {
+        "ref": "ig:DYfcKFzROmP",
+        "texto": "Unfortunately, people still use Google Drive to send music.",
+        "metrica": {
+          "vistas": 126431,
+          "multiplo": 4.55,
+          "mediana_creador": 27760.0
+        }
+      },
+      "normal": {
+        "ref": "ig:DbZkkB3MIPj",
+        "texto": "Aren't you tired of switching between platforms to send music?",
+        "metrica": {
+          "vistas": 27760,
+          "multiplo": 1.0,
+          "mediana_creador": 27760.0
+        }
+      },
+      "fecha": "2026-05-18"
+    },
+    {
+      "id": "P-0002",
+      "creador": "ig:@notestreaming",
+      "pieza": "cuerpo",
+      "exito": {
+        "ref": "ig:DYfcKFzROmP",
+        "texto": "Unfortunately, people still use Google Drive to send music. So we made No Stream, which makes the sharing process a lot easier. There's version pages, a track editor for quick tweaks, an artist link to get people where it matters, and more. All for free, and it looks better than Google Drive.",
+        "metrica": {
+          "vistas": 126431,
+          "multiplo": 4.55,
+          "mediana_creador": 27760.0
+        }
+      },
+      "normal": {
+        "ref": "ig:DbZkkB3MIPj",
+        "texto": "Aren't you tired of switching between platforms to send music? Well, switch to a platform that does it all. Completely lost as playback and sharing, you can make snippets to post in seconds. Use the track editor for quick changes and much more. And the best part? It's free. Make the switch to note stream.",
+        "metrica": {
+          "vistas": 27760,
+          "multiplo": 1.0,
+          "mediana_creador": 27760.0
+        }
+      },
+      "fecha": "2026-05-18"
+    },
+    {
+      "id": "P-0003",
+      "creador": "ig:@playgroundgigante",
+      "pieza": "hook_idea",
+      "exito": {
+        "ref": "ig:DcE6ohnRR_z",
+        "texto": "ඉසුදිමක්, n �ごිතල්,",
+        "metrica": {
+          "vistas": 1060,
+          "multiplo": 6.42,
+          "mediana_creador": 165.0
+        }
+      },
+      "normal": {
+        "ref": "ig:DgMAsUPROa-",
+        "texto": "If an artist needs Beats Ice Up, would you be the first to send yours?",
+        "metrica": {
+          "vistas": 168,
+          "multiplo": 1.02,
+          "mediana_creador": 165.0
+        }
+      },
+      "fecha": "2026-08-15"
+    },
+    {
+      "id": "P-0004",
+      "creador": "ig:@playgroundgigante",
+      "pieza": "cuerpo",
+      "exito": {
+        "ref": "ig:DcE6ohnRR_z",
+        "texto": "ඉසුදිමක්, n �ごිතල්, subscription meat tau Muslims,",
+        "metrica": {
+          "vistas": 1060,
+          "multiplo": 6.42,
+          "mediana_creador": 165.0
+        }
+      },
+      "normal": {
+        "ref": "ig:DgMAsUPROa-",
+        "texto": "If an artist needs Beats Ice Up, would you be the first to send yours? The last thing you want to do is go through hundreds of files one by one. That's why you should have packs ready, or at least organize your Beats by genre and mood. When an opportunity comes, I'm ready. Comment GALOR to try for free!",
+        "metrica": {
+          "vistas": 168,
+          "multiplo": 1.02,
+          "mediana_creador": 165.0
+        }
+      },
+      "fecha": "2026-08-15"
+    },
+    {
+      "id": "P-0005",
+      "creador": "ig:@playgroundgigante",
+      "pieza": "cuerpo",
+      "exito": {
+        "ref": "ig:DaWvrD3sQJG",
+        "texto": "Find out more about this channel on the first妈's facebook page!",
+        "metrica": {
+          "vistas": 855,
+          "multiplo": 5.18,
+          "mediana_creador": 165.0
+        }
+      },
+      "normal": {
+        "ref": "ig:Dfvh4izsEmm",
+        "texto": "You have hundreds of beats but no idea which one's which. There's a better way. Command Galère to try it for free.",
+        "metrica": {
+          "vistas": 162,
+          "multiplo": 0.98,
+          "mediana_creador": 165.0
+        }
+      },
+      "fecha": "2026-07-04"
+    },
+    {
+      "id": "P-0006",
+      "creador": "ig:@washyb.beats",
+      "pieza": "hook_idea",
+      "exito": {
+        "ref": "ig:DFh_XK-SU4B",
+        "texto": "This is technically illegal. Whenever you find dope samples or archipelas for your beats, YouTube says downloading these, big no-no.",
+        "metrica": {
+          "vistas": 937603,
+          "multiplo": 6.11,
+          "mediana_creador": 153558.0
+        }
+      },
+      "normal": {
+        "ref": "ig:DeyufWGjRB_",
+        "texto": "We're gonna do it anyway, we're gonna do it anyway, we're gonna do it anyway!",
+        "metrica": {
+          "vistas": 153558,
+          "multiplo": 1.0,
+          "mediana_creador": 153558.0
+        }
+      },
+      "fecha": "2025-02-01"
+    },
+    {
+      "id": "P-0007",
+      "creador": "ig:@washyb.beats",
+      "pieza": "hook_idea",
+      "exito": {
+        "ref": "ig:DVdVk1cFIbB",
+        "texto": "Zoom in, uh-huh, zoom out, okay. Zoom in, uh-huh, zoom out, okay. Zoom in, uh-huh, zoom out, okay.",
+        "metrica": {
+          "vistas": 687079,
+          "multiplo": 4.47,
+          "mediana_creador": 153558.0
+        }
+      },
+      "normal": {
+        "ref": "ig:DeY-9MKFWCG",
+        "texto": "Bro, what did I do to my serum? This is like my first time using it. Why is everything going everywhere? What is happening?",
+        "metrica": {
+          "vistas": 149697,
+          "multiplo": 0.97,
+          "mediana_creador": 153558.0
+        }
+      },
+      "fecha": "2026-03-04"
+    },
+    {
+      "id": "P-0008",
+      "creador": "ig:@washyb.beats",
+      "pieza": "hook_idea",
+      "exito": {
+        "ref": "ig:DQY3YYnj6Ef",
+        "texto": "Don't let that be you. Mixing in headphones is ruining your session, but it's not your fault. Your headphones are lying to you.",
+        "metrica": {
+          "vistas": 650002,
+          "multiplo": 4.23,
+          "mediana_creador": 153558.0
+        }
+      },
+      "normal": {
+        "ref": "ig:DcYWBuKCsbI",
+        "texto": "the new arrangement. Whoa what? Wait so you copied and pasted all those other like stems.",
+        "metrica": {
+          "vistas": 190263,
+          "multiplo": 1.24,
+          "mediana_creador": 153558.0
+        }
+      },
+      "fecha": "2025-10-29"
+    },
+    {
+      "id": "P-0009",
+      "creador": "ig:@washyb.beats",
+      "pieza": "cuerpo",
+      "exito": {
+        "ref": "ig:DFh_XK-SU4B",
+        "texto": "This is technically illegal. Whenever you find dope samples or archipelas for your beats, YouTube says downloading these, big no-no. However, for educational purposes, if you hypothetically did find a vintage song you wanna sample, do not hypothetically use any of these YouTube to MP3 websites. Basta's way to get a virus. Instead, hypothetically use this website. It's called Kobalt.tools. It's a hundred times safer. Just hypothetically go into the settings, pick the best audio quality, choose your hypothetical saving method, hypothetically paste the link and your download is ready. Hypothetically.",
+        "metrica": {
+          "vistas": 937603,
+          "multiplo": 6.11,
+          "mediana_creador": 153558.0
+        }
+      },
+      "normal": {
+        "ref": "ig:DeyufWGjRB_",
+        "texto": "We're gonna do it anyway, we're gonna do it anyway, we're gonna do it anyway! Everyone sees these numbers, but almost no one knows what they actually mean. Integrated is the average loudness of your whole song. It's basically the numbers streaming platforms use when they decide whether to turn your volume up or down. Most of your favorite songs are around minus seven to minus eight. Loudness ranges how much difference there is between the softest and loudest parts of your song. Under 2LU means your song barely changes volume from start to finish. Dynamics measure how far the transients stick out from the body of your song. Loud modern songs usually sit between 8 to 9LU. Momentary max is the loudest 400ms section of your song. Short term max is the loudest three seconds. If the gap between these two is about over 5LU, you could use a bit more clipping or compression, but if the gap is tiny, your master is probably already too squashed. And finally, True Peak catches the hidden peaks that only show up once your song gets converted. And remember, these numbers are just guidelines. If you think your song sounds dope, put it out.",
+        "metrica": {
+          "vistas": 153558,
+          "multiplo": 1.0,
+          "mediana_creador": 153558.0
+        }
+      },
+      "fecha": "2025-02-01"
+    },
+    {
+      "id": "P-0010",
+      "creador": "ig:@washyb.beats",
+      "pieza": "cuerpo",
+      "exito": {
+        "ref": "ig:DVdVk1cFIbB",
+        "texto": "Zoom in, uh-huh, zoom out, okay. Zoom in, uh-huh, zoom out, okay. Zoom in, uh-huh, zoom out, okay. That's not even the craziest piano roll secret. Most producers have never seen these. Control Alt and the Windows key to resize notes from the left side. Alt plus V, show ghost notes from other channels. Control Alt V, edit those notes directly. Shift plus M, select random notes instantly. And for a full list of 50 plus piano roll secrets for Windows and Mac, comment, roll, and I'll DM you the list.",
+        "metrica": {
+          "vistas": 687079,
+          "multiplo": 4.47,
+          "mediana_creador": 153558.0
+        }
+      },
+      "normal": {
+        "ref": "ig:DeY-9MKFWCG",
+        "texto": "Bro, what did I do to my serum? This is like my first time using it. Why is everything going everywhere? What is happening? Serum 2 is even crazier than you think. Here's a secret hack that you won't even find in the official serum manual. Open up the browser, select any preset to start with, and press 8 on your keyboard to instantly generate a brand new random preset. But what's even cooler, if you'd like a preset but want to spice it up just a little bit, press 9 on your keyboard and it generates variations instantly. But the absolute coolest thing, hold control and click on three random presets and press 9 again to make a hybrid of all three.",
+        "metrica": {
+          "vistas": 149697,
+          "multiplo": 0.97,
+          "mediana_creador": 153558.0
+        }
+      },
+      "fecha": "2026-03-04"
+    },
+    {
+      "id": "P-0011",
+      "creador": "ig:@washyb.beats",
+      "pieza": "cuerpo",
+      "exito": {
+        "ref": "ig:DQY3YYnj6Ef",
+        "texto": "Don't let that be you. Mixing in headphones is ruining your session, but it's not your fault. Your headphones are lying to you. Here's how to fix it in a second. Open this website called AutoEQ, search for your headphones and it shows you the exact frequency curve, including all the mistakes in red. Now grab any EQ, copy the suggested settings onto your master and mix with this on. You'll finally hear your mix accurately, balanced, clear and ready for any system. Just remember to take the EQ off before you export. If you want to try it for yourself today, comment auto and I'll DM you the link.",
+        "metrica": {
+          "vistas": 650002,
+          "multiplo": 4.23,
+          "mediana_creador": 153558.0
+        }
+      },
+      "normal": {
+        "ref": "ig:DcYWBuKCsbI",
+        "texto": "the new arrangement. Whoa what? Wait so you copied and pasted all those other like stems. Everyone's seen a producer stem out their melody like this but no one shows you how it's actually done. Here's the secret and it's way easier than you think. Start by stacking all your melody patterns like this. Control plus A to select all and extend them out by two bars. You'll see why in a second. Now select all again and spam control plus B to duplicate them out. It should look like this. Now select all one more time. Hold control and the shift key and click diagonally downwards like this. Control plus X to delete everything you don't need and now you have a perfectly stemmed out melody with a two bar space in between each instrument so that the previous sound doesn't bleed into the next. And now you know how to do this.",
+        "metrica": {
+          "vistas": 190263,
+          "multiplo": 1.24,
+          "mediana_creador": 153558.0
+        }
+      },
+      "fecha": "2025-10-29"
+    }
+  ]
+}
