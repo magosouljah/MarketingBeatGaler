@@ -1,8 +1,37 @@
 {
   "id": "I-20261210-001",
+  "frases": [
+    {
+      "texto": "Somebody wants the exclusive on your old beat.",
+      "pausa": 0.0
+    },
+    {
+      "texto": "He wants trackouts.",
+      "pausa": 0.0
+    },
+    {
+      "texto": "But cant find the FLP?",
+      "pausa": 0.15
+    },
+    {
+      "texto": "I lost a 2k deal because of that.",
+      "pausa": 0.1
+    },
+    {
+      "texto": "Here's how you never make the same mistake.",
+      "pausa": 0.06
+    },
+    {
+      "texto": "No beat gets saved without its project right next to it.",
+      "pausa": 0.0
+    },
+    {
+      "texto": "I keep both together in BeatGaler.",
+      "pausa": 0.09
+    }
+  ],
   "escenas": [
     {
-      "voz": "Somebody wants the exclusive on your old beat.",
       "pieza": "chat",
       "datos": {
         "nombre": "kvng.rell",
@@ -18,58 +47,84 @@
             "palabra": "exclusive"
           }
         ]
-      }
+      },
+      "frase": 0,
+      "palabra": 0
     },
     {
-      "voz": "He wants trackouts.",
-      "pieza": "portada",
+      "pieza": "imagen",
+      "visual": "aparece un audio largo de una beat y luego se divide en audio de los drums, audio de la guitarra/instrumento, bajo etc esos son los track out puedes investigar en interenet como se ven para copiar como se ven",
       "datos": {
-        "texto": "TRACKOUTS",
-        "tag": "old beat",
-        "n": 3
-      }
+        "pedido": "Un audio largo del beat (una sola onda) que se divide en pistas apiladas como en un DAW, cada una con su color y nombre: DRUMS, 808 / BASS, GUITAR, MELODY"
+      },
+      "frase": 0,
+      "palabra": 7,
+      "desfase": 0.379
     },
     {
-      "voz": "But theres no FLP?",
       "pieza": "finder",
       "datos": {
         "titulo": "Beats",
         "items": 847,
         "vuelan": "FLP"
-      }
+      },
+      "frase": 2,
+      "palabra": 2,
+      "desfase": 0.07
     },
     {
-      "voz": "I lost a 2k deal because of that.",
       "pieza": "texto",
+      "visual": "Letras grandes: -$2,000 en rojo",
       "datos": {
-        "texto": "-$2,000"
-      }
+        "texto": "-$2,000",
+        "fondo": "#c1121f"
+      },
+      "frase": 3,
+      "palabra": 0,
+      "desfase": 0.003
     },
     {
-      "voz": "Here's how you never make the same mistake.",
+      "pieza": "chat",
+      "visual": "nose me ocurre q mostrar",
+      "datos": {
+        "nombre": "kvng.rell",
+        "mensajes": [
+          {
+            "de": "yo",
+            "texto": "can't find the project 😓",
+            "palabra": "that"
+          },
+          {
+            "de": "ellos",
+            "texto": "nvm bro, **got another beat**",
+            "palabra": "mistake"
+          }
+        ]
+      },
+      "frase": 3,
+      "palabra": 7,
+      "desfase": 0.078
+    },
+    {
       "pieza": "portada",
+      "visual": "arhivo de audio + archivo flp y luego se juntan y forman una portada y la lanzamos a la siguiente escena",
       "datos": {
-        "texto": "NEVER AGAIN",
-        "tag": "1 rule",
+        "texto": "BEAT + FLP",
+        "tag": "saved together",
         "n": 5
-      }
+      },
+      "frase": 5,
+      "palabra": 0
     },
     {
-      "voz": "No beat gets saved without its project right next to it.",
-      "pieza": "texto",
-      "datos": {
-        "texto": "BEAT + FLP\nALWAYS"
-      }
-    },
-    {
-      "voz": "I keep both together in BeatGaler.",
       "pieza": "gallery",
+      "visual": "Gallery de BeatGaler; cael el beat y puede ver los ajustes de beat galer y le pone 5 estrellas y al ponerse las 5 tiene una animacion y chispitas y luego se muestra toda la galeria",
       "datos": {
-        "filtrar": [
-          "dark"
-        ],
         "seleccionar": 1
-      }
+      },
+      "frase": 5,
+      "palabra": 8,
+      "desfase": 0.02
     }
   ],
   "cta": {
@@ -77,6 +132,8 @@
     "pieza": "cta",
     "datos": {
       "extra": "FREE UNTIL 2027"
-    }
+    },
+    "pausa": 0.0,
+    "desfase": -0.076
   }
 }

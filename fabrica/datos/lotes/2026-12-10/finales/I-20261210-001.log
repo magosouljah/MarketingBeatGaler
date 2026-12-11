@@ -1,0 +1,25 @@
+El final de `I-20261210-001` está entregado: 15.4 s (el boceto eran 16.45 s), 1080×1920 a 30 fps, −14.0 LUFS medidos sobre el MP4. No lo vi en movimiento ni lo oí: lo revisé por fotos y mosaicos de frames, y el audio solo está medido.
+
+## Qué hay que mirar al revisarlo
+
+- **Audio sin escuchar.** La voz (edge-tts Andrew a 1.18x), la mezcla con el beat y los efectos de sonido no los oyó nadie todavía. Pico −1.4 dBFS.
+- **Interfaz recreada, no grabada.** La ficha del beat y las tarjetas de la Gallery están hechas con el CSS y los tokens de la app. La ficha es una adaptación vertical de la de escritorio.
+- **Chispas en las estrellas.** Son adorno del video, como pediste; la app no las tiene.
+- **Portada cambiada.** «dark 3» usa `cover-023` en vez de la del boceto, que tenía personajes.
+- **Respuesta del chat movida.** «can't find the project» entra en «never» y no en «mistake», para que dé tiempo a leerla.
+- **Iconos de archivo genéricos.** No aparece el logo de FL Studio.
+- **Caída del beat.** `alter ego [162 B].mp3` entra en 66.752 s del archivo para que su caída medida coincida con el golpe de «-$2,000» en 4.40 s.
+- **Zonas seguras.** Pasé `phone_guide.py` sobre 9 frames: textos, subtítulos y CTA quedan libres. La Gallery completa llega justo al borde del recorte lateral de 49 px.
+
+## Estado del repo
+
+- Las seis comprobaciones de AGENTS.md terminaron sin error.
+- No hice commit (no lo pediste). Tus cambios previos en `fabrica/datos/` siguen intactos.
+- Registré el caso en `learning/cases/fabrica-i-20261210-001-final-v1.json`, sin aprobación ni nota.
+- Actualicé `campana/ESTADO.md`, `content/videos/README.md` y `.gitignore` (assets generados del proyecto).
+- La fuente para rehacerlo está en `content/videos/I-20261210-001/`, con su README.
+
+Archivos en `E:\777\marketing-videos\finales\2026-12-10\`:
+- `I-20261210-001.mp4`
+- `I-20261210-001.txt`
+- `revision\I-20261210-001-frames.mp4`

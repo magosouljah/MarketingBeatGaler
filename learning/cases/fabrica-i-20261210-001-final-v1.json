@@ -1,0 +1,46 @@
+{
+  "account": "content",
+  "artifact": "I-20261210-001 final v1 (15.43 s, 463 frames; trato exclusivo perdido por no encontrar el FLP: chat, pistas separadas, Finder, -$2,000, chat, MP3 + FLP juntos, Gallery con 5 estrellas, CTA comment galer)",
+  "artifact_location": "E:\\777\\marketing-videos\\finales\\2026-12-10\\I-20261210-001.mp4, su .txt y revision/I-20261210-001-frames.mp4; no versionados. Fuente reproducible: content/videos/I-20261210-001/ (sin commit en el momento de la entrega); el beat del propietario queda fuera de Git.",
+  "checks": [
+    {
+      "evidence": "ffprobe sobre el MP4 entregado: h264 1080x1920 a 30 fps, 463 frames, 15.433 s de video; aac 15.305 s. Por debajo del boceto (16.45 s).",
+      "id": "duration-and-format",
+      "status": "pass"
+    },
+    {
+      "evidence": "ebur128 sobre el MP4 entregado: -14.0 LUFS integrado, LRA 1.5 LU; pico -1.4 dBFS (out/mezcla.json). Voz a -20 LUFS antes de la ganancia final y beat 8 LU por debajo en su parte fuerte. Solo medido: el agente no escucha audio; ni la mezcla ni los efectos se oyeron.",
+      "id": "loudness",
+      "status": "pass"
+    },
+    {
+      "evidence": "Voz edge-tts en-US-AndrewNeural a +18%, cada frase recortada a su sonido; 8 frases entre 0.10 s y 11.58 s (out/tiempos.json). Los cortes de escena salen de esos tiempos. Pronunciacion y naturalidad no escuchadas.",
+      "id": "voice-timing",
+      "status": "pass"
+    },
+    {
+      "evidence": "shared/editing/find_hits.py sobre «alter ego [162 B].mp3»: caida medida en 71.152 s del archivo; el beat entra en 66.752 s para que coincida con el golpe de «-$2,000» en 4.40 s (tools/golpes.json). No verificado de oido.",
+      "id": "beat-alignment",
+      "status": "pass"
+    },
+    {
+      "evidence": "shared/technical-qa/phone_guide.py sobre 9 frames del MP4 entregado (0.9, 2.9, 4.5, 6.9, 8.6, 10.1, 11.3, 12.6 y 14.6 s): textos, subtitulos y CTA fuera de las zonas tapadas. La Gallery completa llega justo al borde del recorte lateral de 49 px. Los acercamientos de camara cortan a proposito burbujas y la ficha.",
+      "id": "safe-zones",
+      "status": "pass"
+    },
+    {
+      "evidence": "shared/ffmpeg/review_copy.sh: revision/I-20261210-001-frames.mp4, 463 frames; contador comprobado en F132 (4.400000s) y F303 (10.100000s).",
+      "id": "frame-counter-copy",
+      "status": "pass"
+    },
+    {
+      "evidence": "Revisado por fotos sueltas y mosaicos de frames consecutivos; no se vio en movimiento. La interfaz de BeatGaler es una recreacion con los tokens y el CSS de la app, no una grabacion; la ficha es una adaptacion vertical de la de escritorio y las chispas de las estrellas son adorno. La portada de «dark 3» es cover-023 y no la del boceto, que tenia personajes.",
+      "id": "visual-review-limits",
+      "status": "pass"
+    }
+  ],
+  "feedback_source": "encargo de final de la fabrica (fabrica/datos/lotes/2026-12-10/finales/I-20261210-001.md), entrega del 2026-12-11; feedback del propietario pendiente.",
+  "human_approved": false,
+  "id": "fabrica-i-20261210-001-final-v1",
+  "project": "I-20261210-001"
+}

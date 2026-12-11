@@ -53,6 +53,11 @@ node_modules/
 !/content/videos/protect-music/project/assets/emoji/
 !/content/videos/protect-music/project/assets/sfx/
 
+# Finales de la fábrica (I-*): lo que copia tools/hacer.py preparar (piezas base, portadas, tiempos medidos).
+/content/videos/I-*/project/piezas/
+/content/videos/I-*/project/assets/covers/
+/content/videos/I-*/project/js/tiempos.js
+
 # Boceto: entorno, caché (índice de beats privado) y trabajo de render
 /pipeline/4-produccion/boceto/.venv/
 /pipeline/4-produccion/boceto/.cache/
