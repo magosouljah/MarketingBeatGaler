@@ -474,7 +474,10 @@ class Editor(Aislado):
         orig = fb.preparar_final
         fb.preparar_final = lambda vid: orden.append('encargo') or (_ for _ in ()).throw(RuntimeError('alto'))
         try:
-            with self.assertRaises(RuntimeError):
+            with unittest.mock.patch.object(fb, 'voz_final_lista', return_value=False), self.assertRaises(RuntimeError):
+                fb.hacer_final(self.VID, rehacer=lambda vid: orden.append('rehacer'))
+            self.assertEqual(orden, [])          # sin la voz de ElevenLabs no se empieza nada
+            with unittest.mock.patch.object(fb, 'voz_final_lista', return_value=True), self.assertRaises(RuntimeError):
                 fb.hacer_final(self.VID, rehacer=lambda vid: orden.append('rehacer'))
         finally:
             fb.preparar_final = orig

@@ -1,0 +1,7 @@
+{
+  "voz": "Ken",
+  "voice_id": null,
+  "modelo": "eleven_multilingual_v2",
+  "ajustes": {"stability": 0.5, "similarity_boost": 0.75},
+  "nota": "Voz de los finales elegida por el propietario el 2026-12-11. voice_id: el de «Ken» en ElevenLabs (Voices → Copy voice ID). La clave NO va aquí: variable de entorno ELEVENLABS_API_KEY."
+}

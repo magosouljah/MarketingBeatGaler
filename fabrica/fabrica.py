@@ -1144,10 +1144,16 @@ def rehacer_boceto(vid, modelo=None, llm=claude, render=render_boceto):
     return render(gp, destino, vid)
 
 
+def voz_final_lista():
+    return bool((leer_json(BOCETO / 'elevenlabs.json') or {}).get('voice_id'))
+
+
 def hacer_final(vid, modelo=MODELO_FINAL, rehacer=None):
     """Produce el final desde la app: Claude Code sin supervisión con el encargo de preparar_final.
     Si el boceto tiene cambios sin rehacer, primero se rehace con ellos: el final parte del guion editado."""
     fecha, _ = buscar_idea(vid)
+    if not voz_final_lista():
+        raise RuntimeError('falta el voice_id de la voz de ElevenLabs en pipeline/4-produccion/boceto/elevenlabs.json')
     if ruta_edicion('boceto', vid).is_file():
         (rehacer or rehacer_boceto)(vid)
     encargo = preparar_final(vid)
@@ -1431,6 +1437,11 @@ def preparar_final(vid):
         'Usar siempre los de `content/assets/` (ver su README.md): un icono, sonido, textura, portada o fuente que esté ahí no se '
         'redibuja ni se sustituye. Archivos de proyecto en pantalla (Finder, archivos que vuelan o se juntan) = `iconos/flp.png` '
         '(FL Studio) o `iconos/als.png` (Ableton); efectos de `sfx/`; texto con `fuentes/`.', lista_assets(), '',
+        '## Voz (obligatorio): ElevenLabs, voz «Ken»',
+        'Toda la voz del final sale de `pipeline/4-produccion/boceto/voz_eleven.py` (`sintetizar(texto, destino, velocidad=...)`, '
+        'misma forma que `voz.sintetizar` del boceto: devuelve segundos y palabras con su instante; recortar cada frase con '
+        '`voz.recorte`). La voz y el modelo están en `elevenlabs.json`; la clave es secreta (ELEVENLABS_API_KEY): nunca leerla, '
+        'imprimirla ni copiarla. Si ElevenLabs falla, parar y decirlo; no cambiar a edge-tts ni a otra voz.', '',
         '## Animaciones reutilizables (obligatorio)',
         'Leer `content/animaciones/README.md` y `CATALOGO.md` antes de empezar. Si una animación guardada sirve, usarla y variarla; '
         'si una «por extraer» sirve, extraerla primero. Cada animación nueva de este final se guarda allí como pieza '
