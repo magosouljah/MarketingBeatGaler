@@ -2,7 +2,7 @@
 // ideas: 1–4 basura rápida, x otra razón, e ajustar (frase para el guion), s recuperar · bocetos y finales: a aprobar, e ajustar,
 // arrastrar en la línea de tiempo (o [ y ]) elige un tramo, c lo comenta, r rehace el video, espacio reproducir.
 // Las escenas se editan ahí mismo (voz y guion visual); se guardan solas y «Rehacer» las aplica.
-const estado = { pestana: ['ideas', 'bocetos', 'finales'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'ideas', fecha: null, datos: null, foco: 0, marca: null, borradores: {} };
+const estado = { pestana: ['ideas', 'bocetos', 'finales'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'ideas', fecha: null, datos: null, foco: 0, marca: null, borradores: {}, modos: {}, hasta: null };
 const $ = (s) => document.querySelector(s);
 const MOTIVOS = ['No se entiende', 'Aburrida', 'No vende BeatGaler', 'Repetida'];
 const ETAPA = { ideas: 'idea', bocetos: 'boceto', finales: 'final' };
@@ -125,14 +125,17 @@ function medirVoz(v, b) {   // cuándo suena cada frase del borrador y cada pala
   return b.frases.map((f, k) => {
     const o = f.de != null ? v.frases[f.de] : null;
     const n = palabrasDe(f.texto).length;
+    const a = audioDe(v, f, v1);   // voz ya generada: tiempos exactos
     const igual = !!o && o.texto === f.texto && duracionOriginal(v, f.de) != null;
-    const dur = igual ? duracionOriginal(v, f.de) * factor : Math.max(0.4, n * porPalabra * factor);   // texto nuevo: estimado
-    const rel = igual && o.palabras && o.palabras.length === n ? o.palabras.map((p) => (p.ini - o.ini) * factor)
+    const dur = a ? a.segundos : igual ? duracionOriginal(v, f.de) * factor : Math.max(0.4, n * porPalabra * factor);   // si no, estimado
+    const exactas = a && a.palabras.length === n ? a.palabras : null;
+    const rel = exactas ? exactas.map((p) => p.ini) : igual && o.palabras && o.palabras.length === n ? o.palabras.map((p) => (p.ini - o.ini) * factor)
       : Array.from({ length: n }, (_, i) => (i * dur) / Math.max(n, 1));
+    const relFin = exactas ? exactas.map((p) => p.fin) : rel.map((x, i) => (i + 1 < n ? rel[i + 1] : dur));
     const pausa = f.pausa ?? pausaOriginal(v, f.de) ?? (k ? PAUSA : INICIO);
     const ini = fin + pausa;
     fin = ini + dur;
-    return { ini, fin, pausa, palabras: rel.map((x) => ini + x) };
+    return { ini, fin, pausa, palabras: rel.map((x) => ini + x), fines: relFin.map((x) => ini + x) };
   });
 }
 
@@ -269,11 +272,14 @@ function tarjetaVideo(v) {
   const d = v.decision;
   const boceto = estado.pestana === 'bocetos';
   const fin = (estado.datos.trabajos || {})['final:' + v.id];
+  const modo_ = boceto ? (estado.modos[v.id] || (v.edicion ? 'vivo' : 'video')) : 'video';
   return `<article class="tarjeta" data-id="${v.id}">
     <div class="cabeza"><span class="id">${v.id}</span>${etiqueta(d)}<span class="etiqueta v2 editado" ${v.edicion ? '' : 'hidden'}>cambios sin rehacer</span>${estadoTrabajo(v)}
       ${boceto && fin && fin.estado !== 'hecho' ? `<span class="etiqueta ${fin.estado === 'error' ? 'ajustar' : 'v2'}" title="${esc(fin.error || '')}">final: ${fin.estado === 'error' ? 'falló' : 'haciendo…'}</span>` : ''}</div>
     <div class="concepto">${esc(v.concepto)}</div>
-    <div class="editor"><video src="${v.video}" controls preload="metadata" playsinline></video>
+    <div class="editor"><div class="pantalla">${boceto ? `<div class="modos"><button data-modo="vivo" class="${modo_ === 'vivo' ? 'activo' : ''}" title="El borrador, al momento (sin rehacer)">En vivo</button><button data-modo="video" class="${modo_ === 'video' ? 'activo' : ''}" title="El video tal como está hecho">Video hecho</button></div>` : ''}
+        <video src="${v.video}" controls preload="metadata" playsinline ${modo_ === 'vivo' ? 'hidden' : ''}></video>
+        ${boceto ? `<div class="vivo" ${modo_ === 'vivo' ? '' : 'hidden'} title="Clic o espacio: reproducir"><iframe tabindex="-1" title="Boceto en vivo"></iframe><div class="vivo-aviso" hidden></div></div>` : ''}</div>
       <div class="bloques">${bloques(v)}</div></div>
     ${lineaTiempo(v)}
     ${notas(v)}
@@ -285,6 +291,185 @@ function tarjetaVideo(v) {
       <button class="accion" data-descartar-cambios="1" ${v.edicion ? '' : 'hidden'}>Deshacer cambios</button>
       ${boceto && d && d.veredicto === 'aprobar' ? '<button class="accion fuerte" data-rehacer="final">Hacer final</button>' : ''}</div>
   </article>`;
+}
+
+// ---------- en vivo (bocetos): la plantilla del boceto dibuja el borrador en el navegador ----------
+// Las piezas salen del último render; la voz, de las frases ya dichas o de las que el servidor genera al editarlas.
+const vivos = {};          // id → {base} o {error}
+const vocesHechas = {};    // 'texto|velocidad' → {url, segundos, palabras} (voces de frases editadas)
+const pidiendo = new Set();
+const audios = {};         // url → Promise<AudioBuffer>
+let audio = null;          // AudioContext
+let recargas = 0;
+const vivo = { id: null, t: 0, sonando: false, ahora0: 0, desde: 0, fin: 0, fuentes: [] };
+
+function velDe(v, b) {
+  return b.velocidad ?? v.velocidad ?? 10;
+}
+
+function audioDe(v, f, vel) {   // audio exacto de una frase del borrador: {url, segundos, palabras: [{ini, fin}] relativas} o null
+  const o = f.de != null ? v.frases[f.de] : null;
+  if (o && o.texto === f.texto && vel === v.velocidad && v.con_tiempos && o.palabras) {
+    const base = vivos[v.id] && vivos[v.id].base;
+    return { url: base ? base.voces[f.de] : null, segundos: o.fin - o.ini, palabras: o.palabras.map((p) => ({ ini: p.ini - o.ini, fin: p.fin - o.ini })) };
+  }
+  return vocesHechas[f.texto + '|' + vel] || null;
+}
+
+function modo(t) {
+  const v = datosDe(t.dataset.id);
+  return estado.pestana !== 'bocetos' ? 'video' : estado.modos[t.dataset.id] || (v && v.edicion ? 'vivo' : 'video');
+}
+
+function enVivo(t) {
+  return modo(t) === 'vivo' && !!(vivos[t.dataset.id] && vivos[t.dataset.id].base);
+}
+
+function avisoVivo(t, texto) {
+  const a = t.querySelector('.vivo-aviso');
+  if (a) { a.textContent = texto || ''; a.hidden = !texto; }
+}
+
+async function ponerModo(t, m) {
+  estado.modos[t.dataset.id] = m;
+  t.querySelector('video').hidden = m === 'vivo';
+  t.querySelector('.vivo').hidden = m !== 'vivo';
+  t.querySelectorAll('[data-modo]').forEach((b) => b.classList.toggle('activo', b.dataset.modo === m));
+  if (m === 'vivo') { t.querySelector('video').pause(); await prepararVivo(t); } else if (vivo.id === t.dataset.id) pararVivo();
+}
+
+async function prepararVivo(t) {
+  const id = t.dataset.id;
+  if (!vivos[id]) {
+    avisoVivo(t, 'cargando…');
+    const r = await fetch('/api/vivo?id=' + encodeURIComponent(id));
+    vivos[id] = r.ok ? { base: await r.json() } : { error: (await r.json()).error };
+  }
+  avisoVivo(t, vivos[id].error || '');
+  if (vivos[id].error) return;
+  recargarVivo(t);
+  pedirVoces(datosDe(id));
+}
+
+window.bocetoVivo = (id) => {   // lo pide la plantilla al cargar: el borrador con la forma de boceto.js
+  const v = datosDe(id), b = borrador(v), m = medir(v, b), base = vivos[id].base;
+  const palabras = b.frases.flatMap((f, fi) => palabrasDe(f.texto).map((p, wi) => ({ texto: p, ini: m.voz[fi].palabras[wi], fin: m.voz[fi].fines[wi] })));
+  return {
+    duracion: m.dur, semilla: base.semilla, portadas: base.portadas, subtitulos: base.subtitulos,
+    escenas: b.escenas.map((e, k) => {
+      const x = m.escenas[k];
+      const o = e.de != null ? v.escenas[e.de] : null;
+      const pz = e.cta ? base.escenas[base.escenas.length - 1]   // el cierre siempre es la pieza del cierre
+        : o && e.visual === o.visual && base.escenas[e.de] ? base.escenas[e.de]
+          : { pieza: 'texto', datos: { texto: palabrasDe(e.visual || 'IA').slice(0, 4).join(' ').toUpperCase() } };   // guion visual nuevo o cambiado: la pieza la pone la IA al rehacer
+      const suyas = palabras.filter((p) => (k === 0 || p.ini >= x.ini - 1e-6) && (k === m.escenas.length - 1 || p.ini < x.fin - 1e-6));
+      return { ini: x.ini, dur: x.fin - x.ini, pieza: pz.pieza, datos: pz.datos ? structuredClone(pz.datos) : null, texto: '',
+        palabras: suyas.map((p) => ({ texto: p.texto, ini: p.ini - x.ini, fin: p.fin - x.ini })), voz: suyas.map((p) => p.texto).join(' ') };
+    }),
+  };
+};
+
+function recargarVivo(t) {   // la plantilla lee el borrador al cargar: tras cada cambio se vuelve a cargar
+  const id = t.dataset.id;
+  const fr = t.querySelector('.vivo iframe');
+  if (!fr || !enVivo(t)) return;
+  fr.onload = () => dibujarVivo(t, tiempoVivo(id));
+  fr.src = `/vivo/${id}/index.html?n=${++recargas}`;
+  if (vivo.sonando && vivo.id === id) tocarVivo(t, tiempoVivo(id));   // reprograma el audio con los tiempos nuevos
+}
+
+function dibujarVivo(t, s) {
+  try { t.querySelector('.vivo iframe').contentWindow.frame(s); } catch { /* aún cargando */ }
+}
+
+async function pedirVoces(v) {   // voces de las frases editadas (de una en una: el servicio de voz corta si se le pide mucho a la vez)
+  if (!vivos[v.id] || !vivos[v.id].base) return;
+  const b = borrador(v), vel = velDe(v, b);
+  const faltan = [...new Set(b.frases.filter((f) => !audioDe(v, f, vel)).map((f) => f.texto))].filter((x) => !pidiendo.has(x + '|' + vel));
+  if (!faltan.length) return;
+  const t = () => document.querySelector(`.tarjeta[data-id="${v.id}"]`);
+  for (const [n, texto] of faltan.entries()) {
+    const k = texto + '|' + vel;
+    pidiendo.add(k);
+    if (t()) avisoVivo(t(), `preparando voz ${n + 1}/${faltan.length}…`);
+    try {
+      const r = await fetch('/api/voz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto, velocidad: vel }) });
+      if (r.ok) vocesHechas[k] = await r.json();
+    } finally { pidiendo.delete(k); }
+  }
+  if (t()) { avisoVivo(t(), ''); refrescar(t()); }
+}
+
+function cargarAudio(url) {
+  if (!audios[url]) audios[url] = fetch(url).then((r) => r.arrayBuffer()).then((x) => audio.decodeAudioData(x)).catch(() => null);
+  return audios[url];
+}
+
+function tiempoVivo(id) {
+  if (vivo.id !== id) return 0;
+  return vivo.sonando ? vivo.desde + (audio.currentTime - vivo.ahora0) : vivo.t;
+}
+
+function pararVivo() {
+  if (vivo.sonando) vivo.t = tiempoVivo(vivo.id);
+  vivo.fuentes.forEach((s) => { try { s.stop(); } catch { /* ya parada */ } });
+  Object.assign(vivo, { sonando: false, fuentes: [] });
+}
+
+async function tocarVivo(t, desde) {
+  const id = t.dataset.id, v = datosDe(id), b = borrador(v), m = medir(v, b), base = vivos[id].base, vel = velDe(v, b);
+  pararVivo();
+  audio = audio || new AudioContext();
+  await audio.resume();
+  if (desde >= m.dur - 0.05) desde = 0;
+  Object.assign(vivo, { id, t: desde });
+  const pistas = m.voz.map((x, k) => ({ x, a: audioDe(v, b.frases[k], vel) })).filter((p) => p.a && p.a.url);
+  const bufs = await Promise.all([...pistas.map((p) => cargarAudio(p.a.url)), base.beat ? cargarAudio(base.beat) : null]);
+  if (vivo.id !== id || vivo.sonando) return;
+  const ahora = audio.currentTime + 0.05, fin = ahora + (m.dur - desde);
+  const fuentes = [];
+  pistas.forEach((p, i) => {
+    const buf = bufs[i], off = desde - p.x.ini;
+    if (!buf || off >= buf.duration) return;
+    const s = audio.createBufferSource();
+    s.buffer = buf;
+    s.connect(audio.destination);
+    s.start(ahora + Math.max(0, -off), Math.max(0, off));
+    fuentes.push(s);
+  });
+  const beat = bufs[pistas.length];
+  if (beat) {   // como el boceto: beat a -17 dB, se apaga en el último segundo
+    const g = audio.createGain();
+    g.gain.setValueAtTime(0.14, ahora);
+    g.gain.setValueAtTime(0.14, Math.max(ahora, fin - 1));
+    g.gain.linearRampToValueAtTime(0, fin);
+    const s = audio.createBufferSource();
+    s.buffer = beat;
+    s.connect(g).connect(audio.destination);
+    s.start(ahora, Math.min(base.beat_inicio + desde, Math.max(0, beat.duration - 0.1)));
+    s.stop(fin);
+    fuentes.push(s);
+  }
+  Object.assign(vivo, { sonando: true, ahora0: ahora, desde, fin: m.dur, fuentes });
+}
+
+function reproductor(t) {   // el video hecho o el vivo, con la misma forma que un <video>
+  const video = t.querySelector('video');
+  if (!enVivo(t)) return video;
+  const id = t.dataset.id;
+  return {
+    get currentTime() { return tiempoVivo(id); },
+    set currentTime(s) {
+      const sonaba = vivo.sonando && vivo.id === id;
+      pararVivo();
+      Object.assign(vivo, { id, t: s });
+      dibujarVivo(t, s);
+      if (sonaba) tocarVivo(t, s);
+    },
+    get paused() { return !(vivo.sonando && vivo.id === id); },
+    play() { tocarVivo(t, vivo.id === id ? vivo.t : 0); },
+    pause() { if (vivo.id === id) pararVivo(); },
+  };
 }
 
 // ---------- cambios del borrador ----------
@@ -299,6 +484,15 @@ function repintar(t) {   // bloques y línea de tiempo de una tarjeta, tras un c
   if (linea) linea.outerHTML = lineaTiempo(v);
   t.querySelectorAll('.bloques textarea').forEach(crecer);
   t.dataset.activa = '';
+  recargarVivo(t);
+}
+
+function refrescar(t) {   // solo la línea de tiempo y el vivo (sin tocar lo que se está escribiendo)
+  const v = datosDe(t.dataset.id);
+  const linea = t.querySelector('.linea');
+  if (linea) linea.outerHTML = lineaTiempo(v);
+  t.dataset.activa = '';
+  recargarVivo(t);
 }
 
 function cambio(t, f) {   // aplica f al borrador, ordena, repinta y guarda
@@ -381,6 +575,7 @@ async function guardarEdicion(id, borradorNuevo) {
   });
   if (!r.ok) { alert((await r.json()).error); return false; }
   v.edicion = (await r.json()).edicion;
+  pedirVoces(v);
   const t = document.querySelector(`.tarjeta[data-id="${id}"]`);
   if (t) {
     t.querySelector('.editado').hidden = !v.edicion;
@@ -420,6 +615,7 @@ function vigilar() {   // mientras algo se rehace, consulta cada 4 s; al termina
       for (const v of [...nuevos.bocetos, ...nuevos.finales]) if (!v.edicion) delete estado.borradores[v.id];
       const foco = estado.foco;
       estado.datos = nuevos;
+      for (const k of Object.keys(vivos)) delete vivos[k];   // un boceto rehecho trae piezas y voces nuevas
       pintar();
       enfocar(foco, false);
     }
@@ -473,7 +669,7 @@ document.addEventListener('mouseup', (e) => {
   const ar = arrastre;
   arrastre = null;
   const s = segundoEn(ar.linea, e.clientX);
-  const video = ar.t.querySelector('video');
+  const video = reproductor(ar.t);
   if (!ar.movido) { video.currentTime = ar.a; return; }
   const v = datosDe(ar.t.dataset.id);
   if (ar.corte != null || ar.frase != null) return cambio(ar.t, (bo) => arrastrar(v, bo, ar, s));
@@ -482,26 +678,39 @@ document.addEventListener('mouseup', (e) => {
   ar.t.querySelector('.marca').textContent = marcaTexto(ar.t.dataset.id) + ' · c para comentarlo';
 });
 
-function seguirCabezal() {   // cabezal, escena y frase activas del video que suena
-  const video = document.querySelector('.tarjeta.foco video');
-  if (video) {
-    const t = video.closest('.tarjeta');
-    const linea = t.querySelector('.linea');
-    if (linea) t.querySelector('.cabezal').style.left = (video.currentTime / +linea.dataset.dur) * 100 + '%';
-    const v = datosDe(t.dataset.id);
-    if (v) {
-      const ahora = video.currentTime;
-      const ke = v.escenas.findIndex((x) => x.ini != null && ahora >= x.ini && ahora < (x.fin ?? Infinity));
-      const kf = v.frases.findIndex((x, j) => x.ini != null && ahora >= x.ini && ahora < (v.frases[j + 1] ? v.frases[j + 1].ini : Infinity));
-      const marca = ke + ':' + kf;
-      if (t.dataset.activa !== marca) {
-        t.dataset.activa = marca;
-        const b = borrador(v);
-        t.querySelectorAll('.bloque').forEach((x) => x.classList.toggle('activa', x.dataset.de !== '' && +x.dataset.de === ke));
-        t.querySelectorAll('.frase-b').forEach((x) => x.classList.toggle('activa', x.dataset.de !== '' && +x.dataset.de === kf));
-        t.querySelectorAll('.esc[data-k]').forEach((x) => x.classList.toggle('activa', b.escenas[+x.dataset.k] && b.escenas[+x.dataset.k].de === ke));
-        t.querySelectorAll('.fra[data-k]').forEach((x) => x.classList.toggle('activa', b.frases[+x.dataset.k] && b.frases[+x.dataset.k].de === kf));
-      }
+function seguirCabezal() {   // cabezal, escena y frase activas de lo que suena (video hecho o vivo)
+  const t = document.querySelector('.tarjeta.foco');
+  const linea = t && t.querySelector('.linea');
+  const v = t && datosDe(t.dataset.id);
+  if (linea && v) {
+    const r = reproductor(t);
+    let ahora = r.currentTime;
+    const enV = enVivo(t);
+    if (enV && vivo.sonando && vivo.id === v.id) {
+      if (ahora >= vivo.fin) { pararVivo(); ahora = vivo.t = vivo.fin; }
+      dibujarVivo(t, ahora);
+    }
+    if (estado.hasta && estado.hasta.id === v.id && ahora >= estado.hasta.hasta) { r.pause(); estado.hasta = null; }
+    t.querySelector('.cabezal').style.left = (ahora / +linea.dataset.dur) * 100 + '%';
+    const b = borrador(v);
+    let ke, kf, marca;
+    if (enV) {   // en vivo manda el borrador
+      const m = medir(v, b);
+      ke = m.escenas.findIndex((x) => ahora >= x.ini && ahora < x.fin);
+      kf = m.voz.findIndex((x) => ahora >= x.ini && ahora < x.fin);
+      marca = `v${ke}:${kf}`;
+    } else {
+      ke = v.escenas.findIndex((x) => x.ini != null && ahora >= x.ini && ahora < (x.fin ?? Infinity));
+      kf = v.frases.findIndex((x, j) => x.ini != null && ahora >= x.ini && ahora < (v.frases[j + 1] ? v.frases[j + 1].ini : Infinity));
+      marca = `h${ke}:${kf}`;
+    }
+    if (t.dataset.activa !== marca) {
+      t.dataset.activa = marca;
+      const deE = (k) => (enV ? k : b.escenas[k] && b.escenas[k].de), deF = (k) => (enV ? k : b.frases[k] && b.frases[k].de);
+      t.querySelectorAll('.bloque').forEach((x) => x.classList.toggle('activa', (enV ? +x.dataset.k : x.dataset.de === '' ? -2 : +x.dataset.de) === ke));
+      t.querySelectorAll('.frase-b').forEach((x) => x.classList.toggle('activa', (enV ? +x.dataset.frase : x.dataset.de === '' ? -2 : +x.dataset.de) === kf));
+      t.querySelectorAll('.esc[data-k]').forEach((x) => x.classList.toggle('activa', deE(+x.dataset.k) === ke));
+      t.querySelectorAll('.fra[data-k]').forEach((x) => x.classList.toggle('activa', deF(+x.dataset.k) === kf));
     }
   }
   requestAnimationFrame(seguirCabezal);
@@ -509,6 +718,7 @@ function seguirCabezal() {   // cabezal, escena y frase activas del video que su
 
 function pintar() {
   const d = estado.datos;
+  pararVivo();
   for (const p of ['ideas', 'bocetos', 'finales']) $('#n-' + p).textContent = d[p].length;
   document.querySelectorAll('.pestana').forEach((b) => b.classList.toggle('activa', b.dataset.pestana === estado.pestana));
   $('#ayuda').textContent = AYUDA[estado.pestana];
@@ -518,6 +728,7 @@ function pintar() {
     ? lista.map(estado.pestana === 'ideas' ? tarjetaIdea : tarjetaVideo).join('')
     : `<div class="vacio">Nada en ${esc(estado.pestana)} para ${esc(estado.fecha)}.</div>`;
   document.querySelectorAll('.bloques textarea').forEach(crecer);
+  tarjetas().forEach((t) => { if (t.querySelector('.vivo') && modo(t) === 'vivo') prepararVivo(t); });
   enfocar(Math.min(estado.foco, lista.length - 1), false);
   vigilar();
 }
@@ -534,6 +745,7 @@ function enfocar(n, desplazar = true) {
   const t = ts[estado.foco];
   if (desplazar) t.scrollIntoView({ block: 'start', behavior: 'smooth' });
   document.querySelectorAll('video').forEach((v) => { if (!t.contains(v)) v.pause(); });
+  if (vivo.sonando && vivo.id !== t.dataset.id) pararVivo();
 }
 
 function pedirFrase(titulo) {
@@ -581,7 +793,7 @@ async function decidir(veredicto, motivo = '', momento = null) {
 
 function videoActual() {
   const t = tarjetas()[estado.foco];
-  return t ? [t, t.querySelector('video')] : [null, null];
+  return t ? [t, reproductor(t)] : [null, null];
 }
 
 function marcar(lado) {
@@ -608,13 +820,11 @@ function comentar() {
   decidir('ajustar', '', { desde, hasta: Math.max(desde, hasta) });
 }
 
-function reproducirTramo(t, desde, hasta) {
-  const v = t.querySelector('video');
-  if (!v) return;
+function reproducirTramo(t, desde, hasta) {   // seguirCabezal lo para al llegar a `hasta`
+  const v = reproductor(t);
   v.currentTime = desde;
   v.play();
-  const parar = () => { if (v.currentTime >= hasta) { v.pause(); v.removeEventListener('timeupdate', parar); } };
-  v.addEventListener('timeupdate', parar);
+  estado.hasta = { id: t.dataset.id, hasta };
 }
 
 async function cerrarLote() {
@@ -644,7 +854,10 @@ $('#lista').addEventListener('click', (e) => {
   if (tramo) return reproducirTramo(t, +tramo.dataset.desde, +tramo.dataset.hasta);
   if (e.target.closest('[data-comentar]')) return comentar();
   const ir = e.target.closest('[data-ir]');
-  if (ir && ir.dataset.ir !== '') { const v = t.querySelector('video'); v.currentTime = +ir.dataset.ir; return; }
+  if (ir && ir.dataset.ir !== '') { reproductor(t).currentTime = +ir.dataset.ir; return; }
+  const modoB = e.target.closest('[data-modo]');
+  if (modoB) { ponerModo(t, modoB.dataset.modo); return; }
+  if (e.target.closest('.vivo')) { const r = reproductor(t); r.paused ? r.play() : r.pause(); return; }
   const re = e.target.closest('[data-rehacer]');
   if (re) return rehacer(t, re.dataset.rehacer);
   const id = t.dataset.id;
@@ -723,7 +936,7 @@ document.addEventListener('keydown', (e) => {
     a: () => !ideas && decidir('aprobar'), e: () => decidir('ajustar'),
     '[': () => !ideas && marcar('desde'), ']': () => !ideas && marcar('hasta'), c: () => !ideas && comentar(),
     r: () => !ideas && t && rehacer(t, ETAPA[estado.pestana]),
-    ' ': () => { const v = t && t.querySelector('video'); if (v) v.paused ? v.play() : v.pause(); },
+    ' ': () => { const v = t && t.querySelector('video') && reproductor(t); if (v) v.paused ? v.play() : v.pause(); },
   };
   const f = acciones[e.key];
   if (f) { e.preventDefault(); f(); }

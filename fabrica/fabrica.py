@@ -15,6 +15,7 @@ import concurrent.futures as cf
 import csv
 import datetime as dt
 import difflib
+import hashlib
 import json
 import mimetypes
 import os
@@ -1164,6 +1165,68 @@ def hacer_final(vid, modelo=MODELO_FINAL):
     return mp4
 
 
+# ---------- vista en vivo de un boceto: la plantilla del boceto dibuja el borrador en el navegador ----------
+
+TRABAJO = BOCETO / '.cache' / 'trabajo'        # carpeta del último render de cada boceto (piezas, voces)
+VOCES_VIVO = BOCETO / '.cache' / 'vivo'        # voces nuevas (texto o velocidad editados)
+
+
+def beat_de(vid, fecha):
+    m = re.search(r' · beat: (.+)$', leer(VIDEOS / 'bocetos' / fecha / f'{vid}.txt').split('\n')[0])
+    beats = leer_json(BOCETO / '.cache' / 'beats.json') or []
+    b = next((x for x in beats if m and Path(x['ruta']).name == m.group(1).strip()), None)
+    return (Path(b['ruta']), b['segundos']) if b and Path(b['ruta']).is_file() else (None, 0)
+
+
+def datos_vivo(vid):
+    """Lo que la vista en vivo toma del último render: pieza y datos de cada escena, voz de cada frase y beat."""
+    fecha, _ = buscar_idea(vid)
+    js = leer(TRABAJO / vid / 'boceto.js').strip()
+    tiempos = leer_json(VIDEOS / 'bocetos' / fecha / f'{vid}.tiempos.json')
+    if not js.startswith('window.BOCETO = ') or not tiempos:
+        raise ValueError('este boceto no tiene vista en vivo: rehazlo una vez')
+    b = json.loads(js[len('window.BOCETO = '):].rstrip(';'))
+    if len(b['escenas']) != len(tiempos['escenas']) or abs(b['duracion'] - tiempos['duracion']) > 0.01:
+        raise ValueError('el último render no es el de este video: rehazlo una vez')
+    beat, segundos = beat_de(vid, fecha)
+    return {'semilla': b.get('semilla', 0), 'portadas': b.get('portadas', []), 'subtitulos': b.get('subtitulos', True),
+            'escenas': [{'pieza': e['pieza'], 'datos': e.get('datos')} for e in b['escenas']],
+            'voces': [f'/vivo/{vid}/voz_{i}.mp3' if (TRABAJO / vid / f'voz_{i}.mp3').is_file() else None
+                      for i in range(len(tiempos['frases']))],
+            'beat': f'/vivo/{vid}/beat' if beat else None, 'beat_inicio': round(segundos * 0.25, 2)}
+
+
+def pagina_vivo(vid):
+    """La plantilla del último render, que toma el boceto de la página de revisión (el borrador) en vez de boceto.js."""
+    html = leer(TRABAJO / vid / 'index.html')
+    viejo = '<script src="boceto.js"></script>'
+    if viejo not in html:
+        raise ValueError('este boceto no tiene vista en vivo: rehazlo una vez')
+    return html.replace(viejo, f'<script>window.BOCETO = parent.bocetoVivo({json.dumps(vid)});</script>')
+
+
+def voz_vivo(texto, velocidad):
+    """Voz de una frase editada (la misma voz que el boceto), con el instante de cada palabra; queda guardada."""
+    texto = str(texto or '').strip()
+    if not texto or len(texto) > 400:
+        raise ValueError('texto no válido')
+    if not es_entero(velocidad) or not 0 <= velocidad <= 40:
+        raise ValueError('velocidad no válida')
+    h = hashlib.sha1(f'{texto}|{velocidad}'.encode('utf-8')).hexdigest()[:16]
+    mp3, meta = VOCES_VIVO / f'{h}.mp3', VOCES_VIVO / f'{h}.json'
+    if not meta.is_file():
+        VOCES_VIVO.mkdir(parents=True, exist_ok=True)
+        py = BOCETO / '.venv' / 'Scripts' / 'python.exe'
+        codigo = ('import json, sys, voz; s, p = voz.sintetizar(sys.argv[1], sys.argv[2], velocidad=sys.argv[3]); '
+                  'print(json.dumps({"segundos": s, "palabras": p}))')
+        r = subprocess.run([str(py if py.exists() else sys.executable), '-c', codigo, texto, str(mp3), f'+{velocidad}%'],
+                           cwd=BOCETO, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120)
+        if r.returncode:
+            raise RuntimeError('no salió la voz: ' + (r.stderr or r.stdout)[-300:])
+        escribir_json(meta, json.loads(r.stdout.strip().splitlines()[-1]))
+    return {**leer_json(meta), 'url': f'/vivo/voz/{h}.mp3'}
+
+
 TRABAJOS = {}       # 'etapa:id' → {'estado': haciendo|hecho|error, 'desde', 'error'}
 _trabajos = threading.Lock()
 
@@ -1446,10 +1509,37 @@ class Revision(BaseHTTPRequestHandler):
             return self.responder(200, datos_revision(fecha))
         m = re.match(r'^/videos/(bocetos|finales)/([A-Za-z0-9_-]+)/(I-\d{8}-\d{3})\.mp4$', unquote(u.path))
         if m:
-            return self.video(VIDEOS / m[1] / m[2] / f'{m[3]}.mp4')
-        self.responder(404, {'error': 'no existe'})
+            return self.archivo(VIDEOS / m[1] / m[2] / f'{m[3]}.mp4', 'video/mp4')
+        try:
+            return self.vivo(u)
+        except (ValueError, SystemExit) as e:
+            return self.responder(400, {'error': str(e)})
 
-    def video(self, p):
+    def vivo(self, u):
+        if u.path == '/api/vivo':
+            vid = parse_qs(u.query).get('id', [''])[0]
+            if not RE_ID.match(vid):
+                raise ValueError('id no válido')
+            return self.responder(200, datos_vivo(vid))
+        m = re.match(r'^/vivo/voz/([0-9a-f]{16})\.mp3$', u.path)
+        if m:
+            return self.archivo(VOCES_VIVO / f'{m[1]}.mp3', 'audio/mpeg')
+        m = re.match(r'^/vivo/(I-\d{8}-\d{3})/(.+)$', unquote(u.path))
+        if not m:
+            return self.responder(404, {'error': 'no existe'})
+        vid, ruta = m[1], m[2]
+        if ruta == 'index.html':
+            return self.responder(200, pagina_vivo(vid).encode('utf-8'), 'text/html; charset=utf-8')
+        if ruta == 'beat':
+            beat, _ = beat_de(vid, buscar_idea(vid)[0])
+            return self.archivo(beat, mimetypes.guess_type(beat.name)[0] or 'audio/mpeg') if beat else self.responder(404, {'error': 'sin beat'})
+        base = (TRABAJO / vid).resolve()
+        p = (base / ruta).resolve()
+        if base not in p.parents:
+            return self.responder(404, {'error': 'no existe'})
+        return self.archivo(p, mimetypes.guess_type(p.name)[0] or 'application/octet-stream')
+
+    def archivo(self, p, tipo):
         if not p.is_file():
             return self.responder(404, {'error': 'no existe'})
         total = p.stat().st_size
@@ -1464,7 +1554,7 @@ class Revision(BaseHTTPRequestHandler):
                 ini = total - int(rango[2])
             fin = min(fin, total - 1)
         self.send_response(206 if rango else 200)
-        self.send_header('Content-Type', 'video/mp4')
+        self.send_header('Content-Type', tipo)
         self.send_header('Accept-Ranges', 'bytes')
         self.send_header('Content-Length', str(fin - ini + 1))
         if rango:
@@ -1502,6 +1592,11 @@ class Revision(BaseHTTPRequestHandler):
                     return self.responder(200, {'edicion': guardar_edicion(etapa, vid, cuerpo.get('borrador'))})
                 return self.responder(200, lanzar(etapa, vid))
             except (ValueError, SystemExit) as e:
+                return self.responder(400, {'error': str(e)})
+        if self.path == '/api/voz':
+            try:
+                return self.responder(200, voz_vivo(cuerpo.get('texto'), cuerpo.get('velocidad')))
+            except (ValueError, RuntimeError, subprocess.TimeoutExpired) as e:
                 return self.responder(400, {'error': str(e)})
         if self.path == '/api/cerrar':
             fecha = str(cuerpo.get('fecha') or '')
