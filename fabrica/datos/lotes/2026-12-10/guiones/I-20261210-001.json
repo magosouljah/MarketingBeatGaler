@@ -39,40 +39,6 @@
       }
     },
     {
-      "voz": "You got dark 3, dark 3 new, dark 3 FINAL.",
-      "pieza": "finder",
-      "datos": {
-        "titulo": "search: dark 3",
-        "items": 3
-      }
-    },
-    {
-      "voz": "None of 'em sound like the MP3 you sold.",
-      "pieza": "texto",
-      "datos": {
-        "texto": "WRONG\nVERSION ×3"
-      }
-    },
-    {
-      "voz": "No trackouts, no exclusive.",
-      "pieza": "chat",
-      "datos": {
-        "nombre": "kvng.rell",
-        "mensajes": [
-          {
-            "de": "yo",
-            "texto": "gimme a sec, looking for it...",
-            "palabra": "No"
-          },
-          {
-            "de": "ellos",
-            "texto": "nah nvm, **i'll get another one**",
-            "palabra": "exclusive"
-          }
-        ]
-      }
-    },
-    {
       "voz": "I lost a 2k deal because of that.",
       "pieza": "texto",
       "datos": {
@@ -104,17 +70,13 @@
         ],
         "seleccionar": 1
       }
-    },
-    {
-      "voz": "Somebody asks, I hit download, done.",
-      "pieza": "gallery",
-      "datos": {
-        "seleccionar": 1
-      }
     }
   ],
   "cta": {
-    "voz": "Comment galer and I'll send you the link.",
-    "pieza": "cta"
+    "voz": "Comment galer and I'll send you a code. It's free until 2027.",
+    "pieza": "cta",
+    "datos": {
+      "extra": "FREE UNTIL 2027"
+    }
   }
 }

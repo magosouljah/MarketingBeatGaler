@@ -71,21 +71,7 @@
       }
     },
     {
-      "voz": "And no, the lesson ain't carry a USB.",
-      "pieza": "texto",
-      "datos": {
-        "texto": "NOT A USB"
-      }
-    },
-    {
-      "voz": "The lesson is: you only got the beats you can play in ten seconds.",
-      "pieza": "texto",
-      "datos": {
-        "texto": "10 SECONDS"
-      }
-    },
-    {
-      "voz": "Now every beat I got is on my phone in BeatGaler.",
+      "voz": "Now every beat I got is also on my phone in BeatGaler.",
       "pieza": "gallery"
     },
     {
@@ -100,7 +86,10 @@
     }
   ],
   "cta": {
-    "voz": "Comment galer and I'll send you the link.",
-    "pieza": "cta"
+    "voz": "Comment galer and I'll send you a code. It's free until 2027.",
+    "pieza": "cta",
+    "datos": {
+      "extra": "FREE UNTIL 2027"
+    }
   }
 }

@@ -9,47 +9,7 @@
       }
     },
     {
-      "voz": "Every beat you finished is a product.",
-      "pieza": "portada",
-      "datos": {
-        "texto": "FOR LEASE",
-        "tag": "finished",
-        "n": 3
-      }
-    },
-    {
-      "voz": "You can lease it again and again, it don't run out.",
-      "pieza": "chat",
-      "datos": {
-        "nombre": "artists",
-        "mensajes": [
-          {
-            "de": "ellos",
-            "texto": "can I lease **midnight**?",
-            "palabra": "lease"
-          },
-          {
-            "de": "ellos",
-            "texto": "need a lease on **midnight** too",
-            "palabra": "again"
-          },
-          {
-            "de": "ellos",
-            "texto": "**midnight** still available?",
-            "palabra": "run"
-          }
-        ]
-      }
-    },
-    {
-      "voz": "So why ain't it paying?",
-      "pieza": "texto",
-      "datos": {
-        "texto": "$0.00"
-      }
-    },
-    {
-      "voz": "Cuz a beat nobody can find is worth zero.",
+      "voz": "All them beats you got?",
       "pieza": "finder",
       "datos": {
         "titulo": "Beats",
@@ -57,64 +17,45 @@
       }
     },
     {
-      "voz": "Buried in a folder, it's just a file.",
-      "pieza": "chat",
-      "datos": {
-        "nombre": "artist",
-        "mensajes": [
-          {
-            "de": "ellos",
-            "texto": "send me that **dark** one",
-            "palabra": "buried"
-          },
-          {
-            "de": "yo",
-            "texto": "hold on, looking for it...",
-            "palabra": "folder"
-          },
-          {
-            "de": "ellos",
-            "texto": "nvm bro",
-            "palabra": "file"
-          }
-        ]
-      }
-    },
-    {
-      "voz": "Every beat needs a cover, tags,",
+      "voz": "Put 'em to work. Publish 'em.",
       "pieza": "portada",
       "datos": {
-        "texto": "MIDNIGHT",
-        "tag": "dark",
-        "n": 7
+        "texto": "PUBLISH",
+        "tag": "finished",
+        "n": 3
       }
     },
     {
-      "voz": "and a place you can find it and play it in seconds.",
-      "pieza": "gallery",
+      "voz": "Cuz if nobody can see 'em,",
+      "pieza": "texto",
       "datos": {
-        "filtrar": [
-          "dark"
-        ],
-        "seleccionar": 1
+        "texto": "0 VIEWS"
       }
     },
     {
-      "voz": "That's what my BeatGaler is.",
+      "voz": "nobody can buy 'em.",
+      "pieza": "texto",
+      "datos": {
+        "texto": "$0.00"
+      }
+    },
+    {
+      "voz": "Store all your beats in BeatGaler,",
       "pieza": "gallery"
     },
     {
-      "voz": "Every time you finish one, your catalog gets a little more valuable.",
-      "pieza": "portada",
+      "voz": "and upload 'em to YouTube in bulk.",
+      "pieza": "gallery",
       "datos": {
-        "texto": "+1",
-        "tag": "catalog",
-        "n": 11
+        "seleccionar": 12
       }
     }
   ],
   "cta": {
-    "voz": "Comment galer and I'll send you the link.",
-    "pieza": "cta"
+    "voz": "Comment galer and I'll send you a code. It's free until 2027.",
+    "pieza": "cta",
+    "datos": {
+      "extra": "FREE UNTIL 2027"
+    }
   }
 }

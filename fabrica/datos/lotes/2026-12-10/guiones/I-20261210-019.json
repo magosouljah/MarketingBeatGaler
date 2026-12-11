@@ -36,60 +36,8 @@
       "pieza": "finder",
       "datos": {
         "titulo": "Unfinished ideas",
-        "items": 312
-      }
-    },
-    {
-      "voz": "Nah, those were trash?",
-      "pieza": "chat",
-      "datos": {
-        "nombre": "me, 2 years ago",
-        "mensajes": [
-          {
-            "de": "ellos",
-            "texto": "this melody is **mid**",
-            "palabra": "those"
-          },
-          {
-            "de": "ellos",
-            "texto": "never finishing this",
-            "palabra": "trash"
-          }
-        ]
-      }
-    },
-    {
-      "voz": "Back then, maybe.",
-      "pieza": "portada",
-      "datos": {
-        "texto": "2024",
-        "tag": "skipped",
-        "n": 2
-      }
-    },
-    {
-      "voz": "Your ears changed since.",
-      "pieza": "portada",
-      "datos": {
-        "texto": "2026",
-        "tag": "wait...",
-        "n": 2
-      }
-    },
-    {
-      "voz": "What sounded wrong then is a starting point now.",
-      "pieza": "texto",
-      "datos": {
-        "texto": "TRASH → SAMPLE"
-      }
-    },
-    {
-      "voz": "Don't open FL thirty times.",
-      "pieza": "finder",
-      "datos": {
-        "titulo": "Projects",
-        "items": 30,
-        "vuelan": "thirty"
+        "items": 312,
+        "vuelan": "old"
       }
     },
     {
@@ -117,7 +65,10 @@
     }
   ],
   "cta": {
-    "voz": "Comment galer and I'll send you the link.",
-    "pieza": "cta"
+    "voz": "Comment galer and I'll send you a code. It's free until 2027.",
+    "pieza": "cta",
+    "datos": {
+      "extra": "FREE UNTIL 2027"
+    }
   }
 }

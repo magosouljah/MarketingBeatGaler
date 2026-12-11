@@ -66,19 +66,19 @@
       }
     },
     {
-      "voz": "So I uploaded it again.",
+      "voz": "I fixed it,",
       "pieza": "finder",
       "datos": {
-        "titulo": "Uploading again...",
+        "titulo": "Sharing: anyone with link",
         "items": 48,
-        "vuelan": "uploaded"
+        "vuelan": "fixed"
       }
     },
     {
-      "voz": "And it took too long.",
+      "voz": "but it was too late.",
       "pieza": "texto",
       "datos": {
-        "texto": "12%... 13%..."
+        "texto": "⌛ TOO LATE"
       }
     },
     {
@@ -123,7 +123,10 @@
     }
   ],
   "cta": {
-    "voz": "Comment galer and I'll send you the link.",
-    "pieza": "cta"
+    "voz": "Comment galer and I'll send you a code. It's free until 2027.",
+    "pieza": "cta",
+    "datos": {
+      "extra": "FREE UNTIL 2027"
+    }
   }
 }

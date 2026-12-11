@@ -24,86 +24,40 @@
       }
     },
     {
-      "voz": "That's exactly how producers lose years of beats in one morning.",
-      "pieza": "finder",
-      "datos": {
-        "titulo": "BEATS 2019-2025",
-        "items": 1264,
-        "vuelan": "lose"
-      }
-    },
-    {
-      "voz": "And it's not your fault.",
-      "pieza": "chat",
-      "datos": {
-        "nombre": "producer friend",
-        "mensajes": [
-          {
-            "de": "yo",
-            "texto": "my drive just **died**",
-            "palabra": "not"
-          },
-          {
-            "de": "ellos",
-            "texto": "you had a backup right?",
-            "palabra": "fault"
-          }
-        ]
-      }
-    },
-    {
-      "voz": "Nobody teaches us backups, we just save and pray.",
-      "pieza": "texto",
-      "datos": {
-        "texto": "SAVE & PRAY 🙏"
-      }
-    },
-    {
       "voz": "So here's the rule.",
       "pieza": "portada",
       "datos": {
-        "texto": "3-2-1",
+        "texto": "THE RULE",
         "tag": "SAVE THIS",
         "n": 1
       }
     },
     {
-      "voz": "Three copies.",
+      "voz": "Two copies.",
       "pieza": "portada",
       "datos": {
-        "texto": "3",
+        "texto": "2",
         "tag": "COPIES",
         "n": 2
       }
     },
     {
-      "voz": "Two different places.",
-      "pieza": "portada",
+      "voz": "One on your laptop.",
+      "pieza": "finder",
       "datos": {
-        "texto": "2",
-        "tag": "PLACES",
-        "n": 3
+        "titulo": "BEATS 2019-2025",
+        "items": 1264
       }
     },
     {
-      "voz": "One outside your house.",
-      "pieza": "portada",
-      "datos": {
-        "texto": "1",
-        "tag": "OUTSIDE",
-        "n": 4
-      }
-    },
-    {
-      "voz": "Your laptop, an external drive, and the cloud.",
+      "voz": "And one in the cloud.",
       "pieza": "texto",
       "datos": {
-        "texto": "💻 LAPTOP\n💾 DRIVE\n☁️ CLOUD",
-        "alinear": "izquierda"
+        "texto": "☁️ CLOUD"
       }
     },
     {
-      "voz": "For that last one I use BeatGaler, beats and project files together.",
+      "voz": "For that one I use BeatGaler, beats and project files together.",
       "pieza": "gallery",
       "datos": {
         "filtrar": [
@@ -111,29 +65,13 @@
         ],
         "seleccionar": 3
       }
-    },
-    {
-      "voz": "Drive dies, you don't even flinch.",
-      "pieza": "chat",
-      "datos": {
-        "nombre": "producer friend",
-        "mensajes": [
-          {
-            "de": "ellos",
-            "texto": "bro your drive **died??**",
-            "palabra": "dies"
-          },
-          {
-            "de": "yo",
-            "texto": "yeah. anyway, new beat tonight 😎",
-            "palabra": "flinch"
-          }
-        ]
-      }
     }
   ],
   "cta": {
-    "voz": "Comment galer and I'll send you the link, it's free to try.",
-    "pieza": "cta"
+    "voz": "Comment galer and I'll send you a code. It's free until 2027.",
+    "pieza": "cta",
+    "datos": {
+      "extra": "FREE UNTIL 2027"
+    }
   }
 }

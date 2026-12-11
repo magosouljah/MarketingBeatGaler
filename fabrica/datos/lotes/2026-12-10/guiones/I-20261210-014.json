@@ -1,0 +1,48 @@
+{
+  "id": "I-20261210-014",
+  "escenas": [
+    {
+      "voz": "Unfortunately, producers still send beats in drive folders.",
+      "pieza": "finder",
+      "datos": {
+        "titulo": "Shared folder · Download all",
+        "items": 47
+      }
+    },
+    {
+      "voz": "You can do so much better,",
+      "pieza": "portada",
+      "datos": {
+        "texto": "LEVEL UP",
+        "tag": "your sound, your cover",
+        "n": 1
+      }
+    },
+    {
+      "voz": "and stand out from everyone else.",
+      "pieza": "texto",
+      "datos": {
+        "texto": "NOT JUST ANOTHER FOLDER"
+      }
+    },
+    {
+      "voz": "Use BeatGaler to create packs fast, with your own tags.",
+      "pieza": "gallery",
+      "datos": {
+        "filtrar": [
+          "trap",
+          "dark"
+        ],
+        "seleccionar": 3,
+        "pack": true
+      }
+    }
+  ],
+  "cta": {
+    "voz": "Comment galer and I'll send you a code. It's free until 2027.",
+    "pieza": "cta",
+    "datos": {
+      "extra": "FREE UNTIL 2027"
+    }
+  }
+}

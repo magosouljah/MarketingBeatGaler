@@ -63,12 +63,7 @@
     },
     {
       "voz": "All right, so look.",
-      "pieza": "portada",
-      "datos": {
-        "texto": "0:30",
-        "tag": "the fix",
-        "n": 4
-      }
+      "pieza": "gallery"
     },
     {
       "voz": "Export.",
@@ -88,26 +83,32 @@
       }
     },
     {
-      "voz": "Drop it in BeatGaler, put a cover on it, tag the mood.",
+      "voz": "Drop it in BeatGaler, put a cover on it,",
+      "pieza": "gallery",
+      "datos": {
+        "seleccionar": 1
+      }
+    },
+    {
+      "voz": "tag the mood.",
       "pieza": "gallery",
       "datos": {
         "filtrar": [
           "dark"
-        ],
-        "seleccionar": 1
+        ]
       }
     },
     {
       "voz": "Thirty seconds.",
       "pieza": "portada",
       "datos": {
-        "texto": "MIDNIGHT",
+        "texto": "0:30",
         "tag": "dark",
         "n": 1
       }
     },
     {
-      "voz": "Now when he opens it, it looks like you take this serious.",
+      "voz": "Now when he opens it,",
       "pieza": "chat",
       "datos": {
         "nombre": "artist",
@@ -119,20 +120,29 @@
           },
           {
             "de": "ellos",
-            "texto": "ok this looks **serious**",
-            "palabra": "looks"
-          },
-          {
-            "de": "ellos",
-            "texto": "▶ playing it now",
-            "palabra": "serious"
+            "texto": "opening it",
+            "palabra": "opens"
           }
         ]
+      }
+    },
+    {
+      "voz": "it looks like you take this serious.",
+      "pieza": "gallery",
+      "datos": {
+        "filtrar": [
+          "trap",
+          "dark"
+        ],
+        "seleccionar": 1
       }
     }
   ],
   "cta": {
-    "voz": "Comment galer and I'll send you the link.",
-    "pieza": "cta"
+    "voz": "Comment galer and I'll send you a code. It's free until 2027.",
+    "pieza": "cta",
+    "datos": {
+      "extra": "FREE UNTIL 2027"
+    }
   }
 }

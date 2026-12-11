@@ -18,25 +18,25 @@
       }
     },
     {
-      "voz": "You only send artists what you made this month.",
+      "voz": "You send artists beats that don't fit them.",
       "pieza": "chat",
       "datos": {
         "nombre": "noirvelle",
         "mensajes": [
           {
-            "de": "ellos",
-            "texto": "send me something",
+            "de": "yo",
+            "texto": "pack for u: **12 beats**",
             "palabra": "send"
           },
           {
             "de": "yo",
-            "texto": "new_beat_dec_02.mp3",
-            "palabra": "made"
+            "texto": "drill, rnb, hyperpop, boom bap",
+            "palabra": "beats"
           },
           {
-            "de": "yo",
-            "texto": "new_beat_dec_07.mp3",
-            "palabra": "month"
+            "de": "ellos",
+            "texto": "bro I do **dark trap**",
+            "palabra": "fit"
           }
         ]
       }
@@ -46,40 +46,57 @@
       "pieza": "portada",
       "datos": {
         "texto": "FIRE",
-        "tag": "made this week",
+        "tag": "hyperpop",
         "n": 1
       }
     },
     {
-      "voz": "But here's the problem.",
+      "voz": "But if they don't care about those beats,",
+      "pieza": "portada",
+      "datos": {
+        "texto": "SKIP",
+        "tag": "not their style",
+        "n": 3
+      }
+    },
+    {
+      "voz": "or they're made for a bunch of different artists, they notice.",
+      "pieza": "portada",
+      "datos": {
+        "texto": "FOR EVERYONE?",
+        "tag": "random pack",
+        "n": 5
+      }
+    },
+    {
+      "voz": "And they stop opening your packs.",
       "pieza": "chat",
       "datos": {
         "nombre": "noirvelle",
         "mensajes": [
           {
-            "de": "ellos",
-            "texto": "nah, not my style",
-            "palabra": "problem"
+            "de": "yo",
+            "texto": "new pack 🔥",
+            "palabra": "stop"
+          },
+          {
+            "de": "yo",
+            "texto": "you check it?",
+            "palabra": "opening"
+          },
+          {
+            "de": "yo",
+            "texto": "yo??",
+            "palabra": "packs"
           }
         ]
       }
     },
     {
-      "voz": "The beat that fits that artist might be two years old,",
-      "pieza": "portada",
+      "voz": "Sending exactly what fits that artist is huge.",
+      "pieza": "texto",
       "datos": {
-        "texto": "2 YEARS OLD",
-        "tag": "perfect fit",
-        "n": 4
-      }
-    },
-    {
-      "voz": "and you forgot it exists.",
-      "pieza": "finder",
-      "datos": {
-        "titulo": "Old Beats",
-        "items": 847,
-        "vuelan": "forgot"
+        "texto": "ONLY WHAT FITS"
       }
     },
     {
@@ -101,7 +118,7 @@
       }
     },
     {
-      "voz": "I do it in BeatGaler, and the old heat pops up right next to the new stuff.",
+      "voz": "My beats are tagged in BeatGaler, so I only send what they'd actually want.",
       "pieza": "gallery",
       "datos": {
         "filtrar": [
@@ -111,7 +128,7 @@
       }
     },
     {
-      "voz": "My beats are tagged, so I only send what they'd actually want.",
+      "voz": "And that means better chances.",
       "pieza": "chat",
       "datos": {
         "nombre": "noirvelle",
@@ -119,26 +136,22 @@
           {
             "de": "yo",
             "texto": "3 beats, picked for **you**",
-            "palabra": "send"
+            "palabra": "means"
           },
           {
             "de": "ellos",
             "texto": "yo the second one. **I need it**",
-            "palabra": "want"
+            "palabra": "chances"
           }
         ]
-      }
-    },
-    {
-      "voz": "And that means better chances.",
-      "pieza": "texto",
-      "datos": {
-        "texto": "BETTER CHANCES"
       }
     }
   ],
   "cta": {
-    "voz": "Comment galer and I'll send you the link.",
-    "pieza": "cta"
+    "voz": "Comment galer and I'll send you a code. It's free until 2027.",
+    "pieza": "cta",
+    "datos": {
+      "extra": "FREE UNTIL 2027"
+    }
   }
 }

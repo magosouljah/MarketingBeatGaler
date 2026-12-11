@@ -148,15 +148,18 @@
       }
     },
     {
-      "voz": "If you can't hear it, you'll never use it.",
+      "voz": "If you can't see it, you'll never hear it.",
       "pieza": "texto",
       "datos": {
-        "texto": "UNHEARD = UNUSED"
+        "texto": "UNSEEN = UNHEARD"
       }
     }
   ],
   "cta": {
-    "voz": "Comment galer and I'll send you the link.",
-    "pieza": "cta"
+    "voz": "Comment galer and I'll send you a code. It's free until 2027.",
+    "pieza": "cta",
+    "datos": {
+      "extra": "FREE UNTIL 2027"
+    }
   }
 }
