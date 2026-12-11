@@ -725,9 +725,10 @@ def a_pistas(g):
             frases.append(v or {'texto': '', 'segundos': e.get('segundos', 1.5)})
             escenas.append({**{k: x for k, x in e.items() if k != 'voz'}, 'frase': len(frases) - 1, 'palabra': 0})
     if g.get('cta'):
-        frases.append(str(g['cta'].get('voz') or CTA_VOZ))
-        escenas.append({**{k: x for k, x in g['cta'].items() if k != 'voz'}, 'pieza': 'cta', 'frase': len(frases) - 1,
-                        'palabra': 0, 'cta': True})
+        voz = str(g['cta'].get('voz') or CTA_VOZ)
+        frases.append({'texto': voz, 'pausa': g['cta']['pausa']} if numero(g['cta'].get('pausa'), 0, 10) is not None else voz)
+        escenas.append({**{k: x for k, x in g['cta'].items() if k not in ('voz', 'pausa')}, 'pieza': 'cta',
+                        'frase': len(frases) - 1, 'palabra': 0, 'cta': True})
     return frases, escenas
 
 
@@ -739,6 +740,16 @@ def es_entero(x):
     return isinstance(x, int) and not isinstance(x, bool)
 
 
+def numero(x, minimo, maximo):
+    """x si es un número en [minimo, maximo]; si no, None."""
+    return round(float(x), 3) if isinstance(x, (int, float)) and not isinstance(x, bool) and minimo <= x <= maximo else None
+
+
+def con_tiempo(base, /, **campos):
+    """base más los campos de tiempo válidos (pausa de una frase, desfase de una escena...); los None se omiten."""
+    return {**base, **{k: v for k, v in campos.items() if v is not None}}
+
+
 def ordenar_escenas(escenas, frases):
     """Escenas en el orden de la voz, una por palabra de arranque (gana la última), la primera desde el inicio."""
     por_ancla = {}
@@ -748,7 +759,8 @@ def ordenar_escenas(escenas, frases):
             continue
         n = len(texto_de(frases[f]).split())
         w = e['palabra'] if es_entero(e.get('palabra')) and 0 <= e['palabra'] < max(n, 1) else 0
-        por_ancla[(f, w)] = {**e, 'frase': f, 'palabra': w}
+        d = numero(e.get('desfase'), -10, 10) or 0.0
+        por_ancla[(f, w, d)] = {**e, 'frase': f, 'palabra': w}
     salida = [por_ancla[k] for k in sorted(por_ancla)]
     if salida:
         salida[0] = {**salida[0], 'frase': 0, 'palabra': 0}
@@ -777,10 +789,11 @@ def validar_guion(g, vid, piezas=None, cta_fija=True):
     for k, f in enumerate(frases):
         t = texto_de(f).strip()
         seg = f.get('segundos') if isinstance(f, dict) else None
+        pausa = numero(f.get('pausa'), 0, 10) if isinstance(f, dict) else None
         if t:
-            limpias.append(t)
+            limpias.append(con_tiempo({'texto': t}, pausa=pausa) if pausa is not None else t)
         elif isinstance(seg, (int, float)) and not isinstance(seg, bool) and 0.3 <= seg <= 10:
-            limpias.append({'texto': '', 'segundos': seg})
+            limpias.append(con_tiempo({'texto': '', 'segundos': seg}, pausa=pausa))
         else:
             continue
         mapa[k] = len(limpias) - 1
@@ -808,15 +821,16 @@ def validar_guion(g, vid, piezas=None, cta_fija=True):
             s['datos'] = datos
         return s
 
-    escenas = ordenar_escenas([{**pieza(e), 'frase': destino(e.get('frase')), 'palabra': e.get('palabra', 0)}
-                               for e in escenas], limpias)
+    escenas = ordenar_escenas([con_tiempo({**pieza(e), 'frase': destino(e.get('frase')), 'palabra': e.get('palabra', 0)},
+                                          desfase=numero(e.get('desfase'), -10, 10) or None) for e in escenas], limpias)
     if not escenas:
         raise ValueError('el guion no tiene escenas válidas')
     cta = g.get('cta') if isinstance(g.get('cta'), dict) else None
     if cta_fija or not cta or not str(cta.get('voz') or '').strip():
         cta = json.loads(json.dumps(CTA))
     else:
-        cta = {'voz': str(cta['voz']).strip(), **pieza(cta, True)}
+        cta = con_tiempo({'voz': str(cta['voz']).strip(), **pieza(cta, True)}, pausa=numero(cta.get('pausa'), 0, 10),
+                         desfase=numero(cta.get('desfase'), -10, 10) or None)
         cta.pop('visual', None)
     salida = {'id': vid, 'frases': limpias, 'escenas': escenas, 'cta': cta}
     for k in ('voz', 'velocidad', 'subtitulos', 'modelo'):
@@ -863,7 +877,9 @@ def render_boceto(guion_path, destino_dir, vid):
         py = Path(sys.executable)
     temporal = destino_dir.parent / f'.trabajo-{vid}'
     shutil.rmtree(temporal, ignore_errors=True)
-    r = subprocess.run([str(py), 'boceto.py', str(guion_path), '--salida', str(temporal)], cwd=BOCETO,
+    previo = re.search(r' · beat: (.+)$', leer(destino_dir / f'{vid}.txt').split('\n')[0])   # al rehacer, el mismo beat
+    r = subprocess.run([str(py), 'boceto.py', str(guion_path), '--salida', str(temporal),
+                        *(['--beat', previo.group(1).strip()] if previo else [])], cwd=BOCETO,
                        capture_output=True, text=True, encoding='utf-8', errors='replace')
     try:
         if r.returncode:
@@ -957,8 +973,8 @@ def pistas_video(etapa, vid, mp4):
     if tiempos:
         dur = tiempos.get('duracion', dur)
         frases = [{k: f.get(k) for k in ('texto', 'ini', 'fin', 'palabras')} for f in tiempos['frases']]
-        escenas = [{'visual': e.get('visual', ''), 'frase': e['frase'], 'palabra': e['palabra'], 'ini': e['ini'], 'fin': e['fin'],
-                    'cta': False} for e in tiempos['escenas']]
+        escenas = [{'visual': e.get('visual', ''), 'frase': e['frase'], 'palabra': e['palabra'], 'desfase': e.get('desfase') or 0,
+                    'ini': e['ini'], 'fin': e['fin'], 'cta': False} for e in tiempos['escenas']]
     else:
         frases = [{'texto': v, 'ini': t, 'fin': voces[k + 1][0] if k + 1 < len(voces) else dur, 'palabras': None}
                   for k, (t, v) in enumerate(voces)]
@@ -966,17 +982,20 @@ def pistas_video(etapa, vid, mp4):
         for k, (t, desc) in enumerate(visual):
             ini = t if t is not None else (voces[k][0] if k < len(voces) else None)
             f = max([j for j, (tv, _) in enumerate(voces) if ini is not None and tv <= ini + 0.01] or [0])
-            escenas.append({'visual': desc, 'frase': f, 'palabra': 0, 'ini': ini, 'fin': None, 'cta': False})
+            escenas.append({'visual': desc, 'frase': f, 'palabra': 0, 'desfase': 0, 'ini': ini, 'fin': None, 'cta': False})
         for a, b in zip(escenas, escenas[1:] + [None]):
             a['fin'] = b['ini'] if b else dur
+    velocidad = None
     if etapa == 'boceto' and escenas:
         g = leer_json(carpeta(buscar_idea(vid)[0]) / 'guiones' / f'{vid}.json') or {}
+        v = re.fullmatch(r'\+?(\d+)%', str((tiempos or {}).get('velocidad') or g.get('velocidad') or '+10%'))
+        velocidad = int(v.group(1)) if v else 10
         _, ge = a_pistas(g) if g.get('escenas') else ([], [])
         if len(ge) == len(escenas):          # el guion es el de este mp4: trae lo que pidió ver el propietario
             for e, o in zip(escenas, ge):
                 e['visual'] = o.get('visual') or e['visual']
         escenas[-1]['cta'] = True
-    return {'duracion': dur, 'frases': frases, 'escenas': escenas}
+    return {'duracion': dur, 'frases': frases, 'escenas': escenas, 'velocidad': velocidad, 'con_tiempos': bool(tiempos)}
 
 
 def leer_borrador(etapa, vid):
@@ -1013,8 +1032,9 @@ def guardar_edicion(etapa, vid, borrador):
         if not t and not f.get('cta'):
             continue
         mapa[k] = len(frases)
-        frases.append({'texto': t or CTA_VOZ, 'de': f['de'] if es_entero(f.get('de')) and f['de'] >= 0 else None,
-                       **({'cta': True} if f.get('cta') else {})})
+        frases.append(con_tiempo({'texto': t or CTA_VOZ, 'de': f['de'] if es_entero(f.get('de')) and f['de'] >= 0 else None,
+                                  **({'cta': True} if f.get('cta') else {})},
+                                 pausa=numero(f.get('pausa'), 0, 10), t=numero(f.get('t'), 0, 600), d=numero(f.get('d'), 0, 600)))
     if not any(not f.get('cta') for f in frases):
         raise ValueError('el video se quedaría sin voz')
 
@@ -1025,14 +1045,17 @@ def guardar_edicion(etapa, vid, borrador):
         f = destino(e.get('frase'))
         if f is None:
             continue
-        escenas.append({'visual': str(e.get('visual') or '').strip(), 'frase': f, 'palabra': e.get('palabra', 0),
-                        'de': e['de'] if es_entero(e.get('de')) and e['de'] >= 0 else None,
-                        **({'cta': True} if e.get('cta') else {})})
+        escenas.append(con_tiempo({'visual': str(e.get('visual') or '').strip(), 'frase': f, 'palabra': e.get('palabra', 0),
+                                   'de': e['de'] if es_entero(e.get('de')) and e['de'] >= 0 else None,
+                                   **({'cta': True} if e.get('cta') else {})},
+                                  desfase=numero(e.get('desfase'), -10, 10) or None,
+                                  t=numero(e.get('t'), 0, 600), d=numero(e.get('d'), 0, 600)))
     cta = next((k for k, f in enumerate(frases) if f.get('cta')), None)
+    previa = next((e for e in escenas if e.get('cta')), {})
     escenas = [e for e in escenas if not e.get('cta')]
     if cta is not None:      # el cierre: siempre una escena propia en su frase
-        escenas.append({'visual': '', 'frase': cta, 'palabra': 0, 'de': next(
-            (e['de'] for e in borrador['escenas'] if e.get('cta')), None), 'cta': True})
+        escenas.append(con_tiempo({'visual': '', 'frase': cta, 'palabra': 0, 'de': previa.get('de'), 'cta': True},
+                                  desfase=previa.get('desfase'), t=previa.get('t'), d=previa.get('d')))
     escenas = ordenar_escenas(escenas, [f['texto'] for f in frases])
     salida = {'fecha': ahora(), 'frases': frases, 'escenas': escenas}
     v = borrador.get('velocidad')
@@ -1066,7 +1089,7 @@ def aplicar_edicion(g, ed, visual_actual, idea, comentarios, modelo, llm=claude)
                      'cambiar': not e.get('cta') and (o is None or propio or bool(comentarios)),
                      'actual': {x: o[x] for x in ('pieza', 'datos') if x in o} if o else None,
                      'guardar': propio or bool(o and o.get('visual') and e['visual'] == o.get('visual')),
-                     'o': o, 'frase': e['frase'], 'palabra': e['palabra']})
+                     'o': o, 'frase': e['frase'], 'palabra': e['palabra'], 'desfase': e.get('desfase')})
     nuevas = {}
     if any(p['cambiar'] for p in plan):
         pedir = [{x: p[x] for x in ('indice', 'voz', 'visual', 'actual', 'cambiar')} for p in plan if not p['cta']]
@@ -1074,18 +1097,21 @@ def aplicar_edicion(g, ed, visual_actual, idea, comentarios, modelo, llm=claude)
         nuevas = {x['indice']: x for x in (r.get('escenas') or []) if isinstance(x, dict) and es_entero(x.get('indice'))}
     salida, cta = [], None
     voz_cta = next((f['texto'] for f in ed['frases'] if f.get('cta')), CTA_VOZ)
+    pausa_cta = next((f.get('pausa') for f in ed['frases'] if f.get('cta')), None)
     for p in plan:
         if p['cta']:
-            cta = {'voz': voz_cta, 'pieza': 'cta', 'datos': ((p['o'] or {}).get('datos') or CTA['datos'])}
+            cta = con_tiempo({'voz': voz_cta, 'pieza': 'cta', 'datos': ((p['o'] or {}).get('datos') or CTA['datos'])},
+                             desfase=p['desfase'], pausa=pausa_cta)
             continue
         n = nuevas.get(p['indice']) if p['cambiar'] else None
         base = n if n and n.get('pieza') else (p['actual'] or {'pieza': 'texto', 'datos': {'texto': (p['visual'] or p['voz']).upper()}})
-        s = {'frase': p['frase'], 'palabra': p['palabra'], 'pieza': base['pieza'], 'datos': base.get('datos') or {}}
+        s = con_tiempo({'frase': p['frase'], 'palabra': p['palabra'], 'pieza': base['pieza'], 'datos': base.get('datos') or {}},
+                       desfase=p['desfase'])
         if p['guardar'] and p['visual']:
             s['visual'] = p['visual']
         salida.append(s)
-    nuevo = {'frases': [f['texto'] for f in ed['frases'] if not f.get('cta')], 'escenas': salida,
-             'cta': cta or {**CTA, 'voz': voz_cta},
+    nuevo = {'frases': [con_tiempo({'texto': f['texto']}, pausa=f.get('pausa')) for f in ed['frases'] if not f.get('cta')],
+             'escenas': salida, 'cta': cta or con_tiempo({**CTA, 'voz': voz_cta}, pausa=pausa_cta),
              **{k: g[k] for k in ('voz', 'velocidad', 'subtitulos', 'modelo') if k in g}}
     if es_entero(ed.get('velocidad')):
         nuevo['velocidad'] = f'+{ed["velocidad"]}%'
@@ -1192,9 +1218,10 @@ def preparar_final(vid):
     editado = leer_borrador('final', vid)
     if editado:     # legible: la voz y, por escena, lo que se ve y lo que se oye mientras
         oye = voz_de_escenas([f['texto'] for f in editado['frases']], editado['escenas'])
-        editado = {'voz': [f['texto'] for f in editado['frases']],
+        editado = {'voz': [con_tiempo({'frase': f['texto']}, empieza_s=f.get('t'), dura_s=f.get('d')) for f in editado['frases']],
                    **({'velocidad': f'{1 + editado["velocidad"] / 100:.1f}x'} if es_entero(editado.get('velocidad')) else {}),
-                   'escenas': [{'se_ve': e['visual'] or '(decide tú)', 'se_oye': o} for e, o in zip(editado['escenas'], oye)]}
+                   'escenas': [con_tiempo({'se_ve': e['visual'] or '(decide tú)', 'se_oye': o}, empieza_s=e.get('t'), dura_s=e.get('d'))
+                               for e, o in zip(editado['escenas'], oye)]}
     previo = ultimo_final_aprobado(vid)
     previo_mp4 = buscar_video('finales', previo['id']) if previo else None
     boceto = buscar_video('bocetos', vid)
@@ -1209,7 +1236,9 @@ def preparar_final(vid):
         '## Duración (regla fija del propietario)',
         '- Lo más corto posible: cada escena dura lo que necesita su voz, sin silencios ni planos que se alarguen; cortes pegados a la voz.',
         '- Voz a 1,15–1,2x.',
-        '- Si el boceto o el guion editado ya recortan algo, eso es el máximo: el final nunca dura más.', '',
+        '- Si el boceto o el guion editado ya recortan algo, eso es el máximo: el final nunca dura más.',
+        '- Los audios no se cortan: se mueven. Si el guion editado trae `empieza_s`/`dura_s`, son los tiempos que eligió el propietario '
+        '(escenas recortadas y voz corrida): respetarlos.', '',
         'Reglas: AGENTS.md del repo (revisión con contador de frames, caso en learning/cases/, no inventar).', '',
         '## Regla principal', 'Superar al último final aprobado'
         + (f' (`{previo["id"]}`, {previo_mp4 or "mp4 no encontrado"}): verlo antes de empezar y mejorar ritmo, hook y acabado.'

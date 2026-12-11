@@ -86,16 +86,26 @@ def a_pistas(guion):
             frases.append({'texto': e.get('voz') or '', **({'segundos': e['segundos']} if e.get('segundos') else {})})
             escenas.append({**e, 'frase': len(frases) - 1, 'palabra': 0})
     if guion.get('cta'):
-        frases.append({'texto': guion['cta'].get('voz') or ''})
-        escenas.append({**guion['cta'], 'pieza': guion['cta'].get('pieza', 'cta'), 'frase': len(frases) - 1, 'palabra': 0})
+        c = guion['cta']
+        frases.append({'texto': c.get('voz') or '', **({'pausa': c['pausa']} if 'pausa' in c else {})})
+        escenas.append({**{k: v for k, v in c.items() if k not in ('voz', 'pausa')}, 'pieza': c.get('pieza', 'cta'),
+                        'frase': len(frases) - 1, 'palabra': 0})
     return frases, escenas
 
 
+def numero(x, minimo, maximo):
+    return float(x) if isinstance(x, (int, float)) and not isinstance(x, bool) and minimo <= x <= maximo else None
+
+
 def preparar(guion, trabajo):
-    """Voz frase a frase (con el instante de cada palabra) y escenas que empiezan en una palabra."""
+    """Voz frase a frase (con el instante de cada palabra) y escenas que empiezan en una palabra.
+    Una frase puede traer `pausa` (silencio antes de ella; si no, INICIO o PAUSA): mover el audio sin cortarlo.
+    Una escena puede traer `desfase` (segundos desde su palabra): cortes que no caen en una palabra."""
     frases, crudas = a_pistas(guion)
-    t, voces = INICIO, []
+    fin, voces = 0.0, []
     for i, f in enumerate(frases):
+        pausa = numero(f.get('pausa'), 0, 10)
+        t = fin + (pausa if pausa is not None else (INICIO if i == 0 else PAUSA))
         mp3 = trabajo / f'voz_{i}.mp3'
         if str(f.get('texto') or '').strip():
             seg, palabras = voz.sintetizar(f['texto'], mp3, guion.get('voz', voz.VOZ), guion.get('velocidad', voz.VELOCIDAD))
@@ -103,8 +113,8 @@ def preparar(guion, trabajo):
             seg, palabras, mp3 = float(f.get('segundos') or MUDA), [], None
         voces.append({'texto': f.get('texto') or '', 'ini': round(t, 3), 'fin': round(t + seg, 3), 'mp3': mp3.name if mp3 else None,
                       'palabras': [{'texto': p['texto'], 'ini': round(t + p['ini'], 3), 'fin': round(t + p['fin'], 3)} for p in palabras]})
-        t += seg + PAUSA
-    duracion = round(t + COLA, 3)
+        fin = t + seg
+    duracion = round(fin + COLA, 3)
 
     def instante(e):
         f = voces[min(max(int(e.get('frase') or 0), 0), len(voces) - 1)]
@@ -121,10 +131,13 @@ def preparar(guion, trabajo):
                 (trabajo / 'assets' / 'broll').mkdir(parents=True, exist_ok=True)
                 shutil.copy(origen, trabajo / destino)
                 datos[clave] = destino
-        salida.append({'ini': 0.0 if not salida else round(instante(e), 3), 'texto': e.get('texto', ''),
+        desfase = numero(e.get('desfase'), -10, 10) or 0.0
+        ini = min(max(instante(e) + desfase, 0.0), duracion - 0.2)
+        salida.append({'ini': 0.0 if not salida else round(ini, 3), 'desfase': desfase, 'texto': e.get('texto', ''),
                        'pieza': e.get('pieza') or 'texto', 'datos': datos or None, 'visual': e.get('visual', ''),
                        'frase': e.get('frase', 0), 'palabra': e.get('palabra', 0)})
     salida.sort(key=lambda s: s['ini'])
+    salida = [s for k, s in enumerate(salida) if k == 0 or s['ini'] >= salida[k - 1]['ini'] + 0.1]
     todas = [p for f in voces for p in f['palabras']]
     for a, b in zip(salida, salida[1:] + [None]):
         a['dur'] = round((b['ini'] if b else duracion) - a['ini'], 3)
@@ -158,6 +171,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('guion')
     ap.add_argument('--semilla', type=int)
+    ap.add_argument('--beat', help='nombre del archivo del beat (al rehacer un video se conserva el suyo)')
     ap.add_argument('--salida', type=Path, default=SALIDA)
     a = ap.parse_args()
     guion = json.loads(Path(a.guion).read_text(encoding='utf-8'))
@@ -183,7 +197,7 @@ def main():
     npx = shutil.which('npx') or 'npx'
     ejecutar([npx, '--yes', HYPERFRAMES, 'render', '--fps', '15', '-o', 'video.mp4', '--quiet'], cwd=trabajo, env=env)
 
-    beat = beats.elegir(a.semilla)
+    beat = (beats.por_nombre(a.beat) if a.beat else None) or beats.elegir(a.semilla)
     mezclar(trabajo, voces, duracion, beat, trabajo / 'audio.m4a')
 
     dia = a.salida / dt.date.today().isoformat()
@@ -193,10 +207,10 @@ def main():
               '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'copy', '-shortest',
               '-movflags', '+faststart', str(final)])
     final.with_suffix('.txt').write_text(texto_guion(vid, duracion, escenas, voces, Path(beat['ruta']).name), encoding='utf-8')
-    tiempos = {'duracion': duracion,
+    tiempos = {'duracion': duracion, 'velocidad': guion.get('velocidad', voz.VELOCIDAD),
                'frases': [{k: f[k] for k in ('texto', 'ini', 'fin', 'palabras')} for f in voces],
                'escenas': [{'ini': e['ini'], 'fin': round(e['ini'] + e['dur'], 3), 'frase': e['frase'], 'palabra': e['palabra'],
-                            'visual': describir(e)} for e in escenas]}
+                            'desfase': e['desfase'], 'visual': describir(e)} for e in escenas]}
     final.with_name(f'{vid}.tiempos.json').write_text(json.dumps(tiempos, ensure_ascii=False), encoding='utf-8')
     print(final)
 

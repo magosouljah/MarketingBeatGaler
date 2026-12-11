@@ -49,6 +49,13 @@ def elegir(semilla=None):
     return random.Random(semilla).choice(beats)
 
 
+def por_nombre(nombre):
+    """El beat con ese nombre de archivo (para conservar el de un video al rehacerlo), o None."""
+    if not INDICE.exists():
+        return None
+    return next((b for b in json.loads(INDICE.read_text(encoding='utf-8')) if Path(b['ruta']).name == nombre), None)
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('orden', choices=['indexar', 'elegir'])

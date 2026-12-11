@@ -436,6 +436,36 @@ class Editor(Aislado):
         g = json.loads(self.gp.read_text(encoding='utf-8'))
         self.assertEqual(g['escenas'], [{'pieza': 'chat', 'datos': {'nombre': 'kvng'}, 'frase': 0, 'palabra': 0}])
 
+    def test_mover_y_recortar_sin_modelo(self):
+        # el propietario corre audios (pausa) y recorta escenas (desfase): no se llama al modelo y el guion lo lleva
+        self.borrador([{'texto': 'Somebody wants your beat.', 'de': 0, 'pausa': 0.05, 't': 0.05, 'd': 1.4},
+                       {'texto': 'Wrong version.', 'de': 1, 'pausa': 0},
+                       {'texto': fb.CTA_VOZ, 'de': 3, 'cta': True, 'pausa': 0.3}],
+                      [{'visual': 'Chat con kvng: ellos: yo', 'frase': 0, 'palabra': 0, 'de': 0},
+                       {'visual': '', 'frase': 0, 'palabra': 3, 'desfase': 0.2, 'de': 1, 't': 1.0, 'd': 0.8},
+                       {'visual': '', 'frase': 2, 'palabra': 0, 'desfase': -0.4, 'de': 3, 'cta': True}])
+        ed = fb.leer_borrador('boceto', self.VID)
+        self.assertEqual((ed['frases'][0]['t'], ed['escenas'][1]['d']), (0.05, 0.8))
+        fb.rehacer_boceto(self.VID, llm=lambda *a: self.fail('no debe llamar al modelo'), render=lambda *a: None)
+        g = json.loads(self.gp.read_text(encoding='utf-8'))
+        self.assertEqual(g['frases'], [{'texto': 'Somebody wants your beat.', 'pausa': 0.05}, {'texto': 'Wrong version.', 'pausa': 0.0}])
+        self.assertEqual([(e['frase'], e['palabra'], e.get('desfase')) for e in g['escenas']], [(0, 0, None), (0, 3, 0.2)])
+        self.assertEqual((g['cta']['pausa'], g['cta']['desfase']), (0.3, -0.4))
+        frases, escenas = fb.a_pistas(g)                    # el cierre conserva su pausa al pasar al boceto
+        self.assertEqual(frases[-1], {'texto': fb.CTA_VOZ, 'pausa': 0.3})
+        self.assertEqual(escenas[-1]['desfase'], -0.4)
+
+    def test_rehacer_conserva_el_beat(self):
+        llamadas = []
+        orig = fb.subprocess.run
+        fb.subprocess.run = lambda cmd, **kw: llamadas.append(cmd) or fb.subprocess.CompletedProcess(cmd, 1, '', 'x')
+        try:
+            with self.assertRaises(RuntimeError):
+                fb.render_boceto(self.gp, self.mp4.parent, self.VID)
+        finally:
+            fb.subprocess.run = orig
+        self.assertEqual(llamadas[0][-2:], ['--beat', 'x.mp3'])
+
     def test_lanzar_en_segundo_plano(self):
         hecho = threading.Event()
         fb.lanzar('boceto', self.VID, hacer=hecho.wait)

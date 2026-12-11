@@ -76,11 +76,25 @@ function seg(t) {
 // La voz es una lista de frases; cada escena empieza en una palabra de la voz (frase, palabra) y dura hasta la siguiente.
 // Colores del arcoíris (rojo = hook … violeta = cierre), los mismos en los bloques y en la línea de tiempo.
 const VELOCIDADES = [0, 10, 20, 30, 40];
+const INICIO = 0.10, PAUSA = 0.15, COLA = 0.5;   // los mismos que boceto.py
 const palabrasDe = (t) => String(t || '').trim().split(/\s+/).filter(Boolean);
-const clave = (f, w) => f * 10000 + w;
+const r3 = (x) => Math.round(x * 1000) / 1000;
 
 function color(k, n) {
   return `hsl(${Math.round(n > 1 ? (k * 280) / (n - 1) : 0)} 78% 56%)`;
+}
+
+function pausaOriginal(v, k) {   // silencio antes de la frase k del video (null si el video no trae tiempos)
+  const f = v.frases[k];
+  if (!v.con_tiempos || !f) return null;
+  return r3(k ? f.ini - v.frases[k - 1].fin : f.ini);
+}
+
+function duracionOriginal(v, k) {   // lo que dura el audio de la frase k del video
+  const f = v.frases[k];
+  if (!f || f.ini == null) return null;
+  if (v.con_tiempos) return f.fin - f.ini;
+  return Math.max(0.3, (f.fin ?? v.duracion) - f.ini - (k === v.frases.length - 1 ? COLA : PAUSA));
 }
 
 function borrador(v) {   // copia de trabajo: el borrador guardado o el video tal como está
@@ -90,67 +104,94 @@ function borrador(v) {   // copia de trabajo: el borrador guardado o el video ta
     estado.borradores[v.id] = ed ? {
       frases: ed.frases.map((f) => ({ ...f })), escenas: ed.escenas.map((e) => ({ ...e })), velocidad: ed.velocidad ?? null,
     } : {
-      frases: v.frases.map((f, k) => ({ texto: f.texto, de: k, ...(v.escenas.some((e) => e.cta) && k === ultima ? { cta: true } : {}) })),
-      escenas: v.escenas.map((e, k) => ({ visual: e.visual, frase: e.frase, palabra: e.palabra, de: k, ...(e.cta ? { cta: true } : {}) })),
+      frases: v.frases.map((f, k) => ({ texto: f.texto, de: k, pausa: pausaOriginal(v, k), ...(v.escenas.some((e) => e.cta) && k === ultima ? { cta: true } : {}) })),
+      escenas: v.escenas.map((e, k) => ({ visual: e.visual, frase: e.frase, palabra: e.palabra, desfase: e.desfase || 0, de: k, ...(e.cta ? { cta: true } : {}) })),
       velocidad: null,
     };
   }
   return estado.borradores[v.id];
 }
 
-function ordenar(b) {   // como el servidor: por palabra de arranque, sin repetidas, la primera desde el inicio
-  const unicas = new Map();
-  for (const e of b.escenas) {
-    if (!(e.frase >= 0 && e.frase < b.frases.length)) continue;
-    const n = palabrasDe(b.frases[e.frase].texto).length;
-    e.palabra = Math.max(0, Math.min(e.palabra || 0, Math.max(n - 1, 0)));
-    unicas.set(clave(e.frase, e.palabra), e);
-  }
-  b.escenas = [...unicas.entries()].sort((x, y) => x[0] - y[0]).map((x) => x[1]);
-  if (b.escenas.length) Object.assign(b.escenas[0], { frase: 0, palabra: 0 });
-}
-
-function oye(b) {   // palabras que suenan durante cada escena
-  const todas = b.frases.flatMap((f, fi) => palabrasDe(f.texto).map((p, wi) => ({ f: fi, w: wi, p })));
-  return b.escenas.map((e, k) => {
-    const sig = b.escenas[k + 1];
-    const desde = clave(e.frase, e.palabra), hasta = sig ? clave(sig.frase, sig.palabra) : Infinity;
-    return todas.filter((x) => clave(x.f, x.w) >= desde && clave(x.f, x.w) < hasta);
+function medirVoz(v, b) {   // cuándo suena cada frase del borrador y cada palabra: los audios no se cortan, se mueven
+  const v0 = v.velocidad, v1 = b.velocidad ?? v0;
+  const factor = v0 != null && v1 != null ? (1 + v0 / 100) / (1 + v1 / 100) : 1;
+  let pal = 0, segs = 0;
+  v.frases.forEach((f, k) => {
+    const n = palabrasDe(f.texto).length, d = duracionOriginal(v, k);
+    if (n && d) { pal += n; segs += d; }
+  });
+  const porPalabra = pal ? segs / pal : 0.3;
+  let fin = 0;
+  return b.frases.map((f, k) => {
+    const o = f.de != null ? v.frases[f.de] : null;
+    const n = palabrasDe(f.texto).length;
+    const igual = !!o && o.texto === f.texto && duracionOriginal(v, f.de) != null;
+    const dur = igual ? duracionOriginal(v, f.de) * factor : Math.max(0.4, n * porPalabra * factor);   // texto nuevo: estimado
+    const rel = igual && o.palabras && o.palabras.length === n ? o.palabras.map((p) => (p.ini - o.ini) * factor)
+      : Array.from({ length: n }, (_, i) => (i * dur) / Math.max(n, 1));
+    const pausa = f.pausa ?? pausaOriginal(v, f.de) ?? (k ? PAUSA : INICIO);
+    const ini = fin + pausa;
+    fin = ini + dur;
+    return { ini, fin, pausa, palabras: rel.map((x) => ini + x) };
   });
 }
 
-function trozo(v, f) {   // [inicio, fin) de las palabras originales que conserva la frase del borrador, o null si se reescribió
-  if (f.de == null || !v.frases[f.de]) return null;
-  const orig = palabrasDe(v.frases[f.de].texto), hoy = palabrasDe(f.texto);
-  for (let s = 0; s + hoy.length <= orig.length; s++) {
-    if (hoy.every((p, k) => p === orig[s + k])) return [s, s + hoy.length];
+function instante(voz, e) {   // segundo en que empieza una escena: su palabra más el desfase
+  const f = voz[e.frase];
+  return f ? (f.palabras[e.palabra] ?? f.ini) + (e.desfase || 0) : 0;
+}
+
+function medir(v, b) {   // tiempos del borrador (escenas ya ordenadas)
+  const voz = medirVoz(v, b);
+  const dur = (voz.length ? voz[voz.length - 1].fin : 0) + COLA;
+  const escenas = b.escenas.map((e, k) => ({ ini: k ? Math.min(Math.max(instante(voz, e), 0), dur - 0.2) : 0 }));
+  escenas.forEach((e, k) => { e.fin = escenas[k + 1] ? escenas[k + 1].ini : dur; });
+  return { voz, escenas, dur };
+}
+
+function ordenar(v, b) {   // como boceto.py: escenas por el segundo en que empiezan, sin dos casi juntas, la primera desde 0
+  b.escenas = b.escenas.filter((e) => e.frase >= 0 && e.frase < b.frases.length);
+  for (const e of b.escenas) {
+    const n = palabrasDe(b.frases[e.frase].texto).length;
+    e.palabra = Math.max(0, Math.min(e.palabra || 0, Math.max(n - 1, 0)));
   }
-  return null;
+  const voz = medirVoz(v, b);
+  const orden = b.escenas.map((e, i) => ({ e, i, t: instante(voz, e) })).sort((x, y) => x.t - y.t || x.i - y.i);
+  const quedan = [];
+  for (const x of orden) {
+    if (quedan.length && x.t < quedan[quedan.length - 1].t + 0.1) quedan[quedan.length - 1] = x;   // gana la última
+    else quedan.push(x);
+  }
+  b.escenas = quedan.map((x) => x.e);
+  if (b.escenas.length) Object.assign(b.escenas[0], { frase: 0, palabra: 0, desfase: 0 });
+}
+
+function oye(b, m) {   // palabras que suenan durante cada escena
+  const todas = b.frases.flatMap((f, fi) => palabrasDe(f.texto).map((p, wi) => ({ f: fi, w: wi, p, t: m.voz[fi].palabras[wi] })));
+  return m.escenas.map((e, k) => todas.filter((x) => (k === 0 || x.t >= e.ini - 1e-6) && (k === m.escenas.length - 1 || x.t < e.fin - 1e-6)));
 }
 
 function colorEscena(v, e) {
   return e.de != null && v.escenas[e.de] ? color(e.de, v.escenas.length) : '#5b5f67';
 }
 
-function filaEscena(v, e, k, sonido) {
+function filaEscena(v, e, k, sonido, m) {
   const hecha = e.de != null && v.escenas[e.de];
+  const ini = m.escenas[k].ini;
   const palabras = sonido.map((x) => `<span class="pal" data-f="${x.f}" data-w="${x.w}">${esc(x.p)}</span>`).join(' ');
   return `<div class="esc ${hecha ? '' : 'nueva'}" data-k="${k}" style="--c:${colorEscena(v, e)}">
-      <button class="num" data-ir="${hecha && hecha.ini != null ? hecha.ini : ''}" title="Ir a esta escena">${k + 1}<small>${hecha && hecha.ini != null ? seg(hecha.ini) : 'nueva'}</small></button>
+      <button class="num" data-ir="${ini}" title="Ir a esta escena">${k + 1}<small>${seg(ini)} · ${(m.escenas[k].fin - ini).toFixed(1)}s</small></button>
       <div class="cuerpo"><textarea data-campo="visual" rows="1" placeholder="(vacío: la IA decide qué se ve)">${esc(e.visual)}</textarea>
         <div class="oye" title="Clic en una palabra: nueva escena desde ahí">${palabras || '<i>sin voz</i>'}</div></div>
       ${e.cta ? '<span class="fijo" title="El cierre no se borra">cierre</span>' : `<button class="borrar" data-borrar-escena="${k}" title="Borrar escena (su tiempo pasa a la anterior)">✕</button>`}
     </div>`;
 }
 
-function filaFrase(v, b, f, k) {
-  const hecha = f.de != null && v.frases[f.de];
-  const cubren = b.escenas.filter((e, j) => {
-    const sig = b.escenas[j + 1];
-    return clave(e.frase, e.palabra) < clave(k + 1, 0) && (!sig || clave(sig.frase, sig.palabra) > clave(k, 0));
-  });
+function filaFrase(v, b, f, k, m) {
+  const x = m.voz[k];
+  const cubren = b.escenas.filter((e, j) => m.escenas[j].ini < x.fin && m.escenas[j].fin > x.ini);
   return `<div class="fra" data-k="${k}">
-      <button class="num" data-ir="${hecha && hecha.ini != null ? hecha.ini : ''}" title="Ir a esta frase">${k + 1}<small>${hecha && hecha.ini != null ? seg(hecha.ini) : 'nueva'}</small></button>
+      <button class="num" data-ir="${x.ini}" title="Ir a esta frase">${k + 1}<small>${seg(x.ini)}</small></button>
       <span class="chips">${cubren.map((e) => `<i style="background:${colorEscena(v, e)}"></i>`).join('')}</span>
       <textarea data-campo="texto" rows="1" placeholder="(vacía = se borra)">${esc(f.texto)}</textarea>
       ${f.cta ? '<span class="fijo" title="El cierre no se borra">cierre</span>' : `<button class="borrar" data-borrar-frase="${k}" title="Borrar frase">✕</button>`}
@@ -159,47 +200,41 @@ function filaFrase(v, b, f, k) {
 
 function bloques(v) {
   const b = borrador(v);
-  ordenar(b);
-  const sonido = oye(b);
-  const vel = b.velocidad ?? 10;
+  ordenar(v, b);
+  const m = medir(v, b);
+  const sonido = oye(b, m);
+  const vel = b.velocidad ?? v.velocidad ?? 10;
   return `<section class="bloque-e"><h3>Escenas <small>clic en una palabra = nueva escena desde ahí</small></h3>
-      ${b.escenas.map((e, k) => filaEscena(v, e, k, sonido[k])).join('')}</section>
+      ${b.escenas.map((e, k) => filaEscena(v, e, k, sonido[k], m)).join('')}</section>
     <section class="bloque-v"><h3>Voz <label>velocidad <select data-velocidad>${VELOCIDADES.map((x) => `<option value="${x}" ${x === vel ? 'selected' : ''}>${(1 + x / 100).toFixed(1)}x</option>`).join('')}</select></label></h3>
       <button class="mas" data-mas-frase="-1" title="Añadir frase al principio">+</button>
-      ${b.frases.map((f, k) => filaFrase(v, b, f, k)).join('')}</section>`;
+      ${b.frases.map((f, k) => filaFrase(v, b, f, k, m)).join('')}</section>`;
 }
 
-function lineaTiempo(v) {
-  const dur = v.duracion || (v.frases.length && v.frases[v.frases.length - 1].fin) || 0;
+function lineaTiempo(v, b = borrador(v), escala = null) {   // dibuja el borrador: lo que se recorta o se mueve se ve ya
+  const m = medir(v, b);
+  const dur = escala || Math.max(m.dur, v.duracion || 0);
   if (!dur) return '';
   const pc = (s) => `${Math.max(0, Math.min(100, (s / dur) * 100))}%`;
-  const n = v.escenas.length;
-  const b = borrador(v);
-  const carrilE = v.escenas.map((e, k) => e.ini == null ? '' : `<div class="bloque" data-k="${k}" style="left:${pc(e.ini)};width:calc(${pc((e.fin ?? dur) - e.ini)} - 2px);background:${color(k, n)}" title="${esc(e.visual)}">${k ? `<i class="borde" data-borde="${k}" title="Arrastra: mover el corte"></i>` : ''}<span>${k + 1}</span></div>`).join('');
-  const carrilV = v.frases.map((f, k) => {
-    if (f.ini == null) return '';
-    const d = b.frases.find((x) => x.de === k);
-    const fin = f.fin ?? dur;
-    let tapas = '', clase = '';
-    if (!d) tapas = `<b class="tapa" style="left:0;width:100%"></b>`;
-    else if (d.texto !== f.texto) {
-      const r = trozo(v, d);
-      if (r && f.palabras && f.palabras.length === palabrasDe(f.texto).length) {
-        const a = r[0] ? f.palabras[r[0]].ini : f.ini, z = r[1] < f.palabras.length ? f.palabras[r[1] - 1].fin : fin;
-        const rel = (t) => `${((t - f.ini) / (fin - f.ini)) * 100}%`;
-        tapas = `<b class="tapa" style="left:0;width:${rel(a)}"></b><b class="tapa" style="left:${rel(z)};right:0"></b>`;
-      } else clase = 'reescrita';
-    }
-    const asas = f.palabras && f.palabras.length ? `<i class="asa izq" data-asa="izq" data-k="${k}"></i><i class="asa der" data-asa="der" data-k="${k}"></i>` : '';
-    return `<div class="frase-b ${clase}" data-k="${k}" style="left:${pc(f.ini)};width:calc(${pc(fin - f.ini)} - 2px)" title="${esc(f.texto)}">${tapas}${asas}<span>${esc(f.texto)}</span></div>`;
+  const carrilE = b.escenas.map((e, k) => {
+    const x = m.escenas[k];
+    return `<div class="bloque ${e.de != null && v.escenas[e.de] ? '' : 'nueva'}" data-k="${k}" data-de="${e.de ?? ''}" style="left:${pc(x.ini)};width:calc(${pc(x.fin - x.ini)} - 2px);background:${colorEscena(v, e)}" title="${esc(e.visual)}">${k ? `<i class="borde" data-corte="${k}" title="Arrastra: recortar o alargar la escena anterior (lo de después se corre; el audio no se corta) · con Alt: solo mover el corte"></i>` : ''}<span>${k + 1}</span></div>`;
+  }).join('');
+  const carrilV = b.frases.map((f, k) => {
+    const x = m.voz[k];
+    const o = f.de != null ? v.frases[f.de] : null;
+    const clase = !o ? 'nueva' : o.texto !== f.texto ? 'reescrita' : '';
+    return `<div class="frase-b ${clase}" data-frase="${k}" data-de="${f.de ?? ''}" style="left:${pc(x.ini)};width:calc(${pc(x.fin - x.ini)} - 2px)" title="${esc(f.texto)} · arrastra para moverla (lo de después se corre con ella)"><span>${esc(f.texto)}</span></div>`;
   }).join('');
   const pines = (v.notas || []).filter((x) => x.momento && x.veredicto === 'ajustar' && !x.aplicada).map((x) =>
     `<div class="banda" style="left:${pc(x.momento.desde)};width:${pc(Math.max(0.15, x.momento.hasta - x.momento.desde))}"></div>
      <button class="pin" data-desde="${x.momento.desde}" data-hasta="${x.momento.hasta}" style="left:${pc(x.momento.desde)}" title="${esc(seg(x.momento.desde) + ' · ' + x.frase)}"></button>`).join('');
   const regla = Array.from({ length: Math.floor(dur / 5) + 1 }, (_, k) => `<span style="left:${pc(k * 5)}">${k * 5}s</span>`).join('');
-  return `<div class="linea" data-dur="${dur}"><div class="regla">${regla}</div><div class="pistas">${pines}</div>
+  const total = v.duracion && Math.abs(m.dur - v.duracion) > 0.05 ? `<span class="total">${seg(v.duracion)} → ${seg(m.dur)}</span>` : '';
+  return `<div class="linea" data-dur="${dur}"><div class="regla">${regla}${total}</div><div class="pistas">${pines}</div>
     <div class="carril-e">${carrilE}</div><div class="carril-v">${carrilV}</div>
-    <div class="seleccion" hidden></div><div class="guia" hidden></div><div class="cabezal"></div></div>`;
+    <div class="fin-b" style="left:${pc(m.dur)}" title="Aquí acaba el video editado"></div>
+    <div class="seleccion" hidden></div><div class="cabezal"></div></div>`;
 }
 
 function notas(v) {
@@ -215,7 +250,7 @@ function notas(v) {
 
 function marcaTexto(id) {
   const m = estado.marca && estado.marca.id === id ? estado.marca : null;
-  if (!m) return 'Línea de tiempo: clic = ir · arrastrar = elegir tramo (c lo comenta) · bordes de una frase = recortarla · borde de una escena = mover el corte';
+  if (!m) return 'Línea de tiempo: clic = ir · arrastrar = elegir tramo (c lo comenta) · arrastrar una frase = moverla · arrastrar el borde de una escena = recortarla (Alt: solo mover el corte)';
   return `Tramo: ${m.desde != null ? seg(m.desde) : '…'} – ${m.hasta != null ? seg(m.hasta) : '…'}`;
 }
 
@@ -267,9 +302,10 @@ function repintar(t) {   // bloques y línea de tiempo de una tarjeta, tras un c
 }
 
 function cambio(t, f) {   // aplica f al borrador, ordena, repinta y guarda
-  const b = borrador(datosDe(t.dataset.id));
+  const v = datosDe(t.dataset.id);
+  const b = borrador(v);
   f(b);
-  ordenar(b);
+  ordenar(v, b);
   repintar(t);
   guardarPronto(t.dataset.id);
 }
@@ -277,7 +313,7 @@ function cambio(t, f) {   // aplica f al borrador, ordena, repinta y guarda
 function quitarFrase(b, k) {   // sus escenas pasan al principio de la frase siguiente
   b.frases.splice(k, 1);
   for (const e of b.escenas) {
-    if (e.frase === k) e.palabra = 0;
+    if (e.frase === k) Object.assign(e, { palabra: 0, desfase: 0 });
     else if (e.frase > k) e.frase -= 1;
   }
 }
@@ -287,35 +323,40 @@ function meterFrase(b, k) {   // frase nueva detrás de k
   for (const e of b.escenas) if (e.frase > k) e.frase += 1;
 }
 
-function recortarFrase(v, b, k, lado, t) {   // asa de la frase k del video: quita palabras del principio o del final
-  const f = v.frases[k];
-  const i = b.frases.findIndex((x) => x.de === k);
-  if (i < 0) return;
-  const r = trozo(v, b.frases[i]);
-  if (!r || !f.palabras || f.palabras.length !== palabrasDe(f.texto).length) { alert('Esta frase ya se reescribió: recórtala editando el texto.'); return; }
-  const orig = palabrasDe(f.texto);
-  const corte = f.palabras.filter((p) => (p.ini + p.fin) / 2 < t).length;
-  let [s, e] = r;
-  if (lado === 'izq') s = Math.min(Math.max(0, corte), e - 1);
-  else e = Math.max(Math.min(orig.length, corte), s + 1);
-  const mueve = s - r[0];
-  b.frases[i].texto = orig.slice(s, e).join(' ');
-  for (const x of b.escenas) if (x.frase === i) x.palabra = Math.max(0, Math.min(x.palabra - mueve, e - s - 1));
+function moverFrase(v, b, k, delta) {   // corre la frase k y todo lo de después (sin montarse sobre la anterior)
+  const m = medir(v, b);
+  b.frases[k].pausa = r3(Math.max(0, m.voz[k].pausa + delta));
 }
 
-function moverCorte(v, b, k, t) {   // borde de la escena k del video: empieza en la palabra más cercana a t
-  const esc_ = b.escenas.find((x) => x.de === k);
-  if (!esc_) return;
+function anclar(v, b, e, s) {   // la escena empieza en s: se ata a la última palabra que suena antes de s, más un desfase
+  const voz = medirVoz(v, b);
+  const cta = e.cta ? b.frases.findIndex((f) => f.cta) : -1;
   let mejor = null;
-  v.frases.forEach((f, fi) => (f.palabras || []).forEach((p, wi) => {
-    if (!mejor || Math.abs(p.ini - t) < Math.abs(mejor.t - t)) mejor = { fi, wi, t: p.ini };
+  voz.forEach((f, fi) => f.palabras.forEach((t, wi) => {
+    if (cta >= 0 ? fi === cta && wi === 0 : t <= s + 1e-6 && (!mejor || t >= mejor.t)) mejor = { frase: fi, palabra: wi, t };
   }));
-  if (!mejor) return;
-  const i = b.frases.findIndex((x) => x.de === mejor.fi);
-  const r = i >= 0 ? trozo(v, b.frases[i]) : null;
-  if (!r || mejor.wi < r[0] || mejor.wi >= r[1]) { alert('Esa palabra ya no está en la voz editada.'); return; }
-  esc_.frase = i;
-  esc_.palabra = mejor.wi - r[0];
+  mejor = mejor || { frase: 0, palabra: 0, t: voz.length ? voz[0].ini : 0 };
+  Object.assign(e, { frase: mejor.frase, palabra: mejor.palabra, desfase: r3(s - mejor.t) });
+}
+
+function recortarEscena(v, b, k, s, soloCorte) {   // corte entre las escenas k-1 y k llevado al segundo s
+  const m = medir(v, b);
+  const corte = m.escenas[k].ini;
+  s = Math.max(m.escenas[k - 1].ini + 0.2, s);
+  const p = soloCorte ? -1 : m.voz.findIndex((f) => f.ini >= corte - 0.01);   // primera frase que suena después del corte
+  const sig = b.escenas[k + 1];
+  if (sig && !(p >= 0 && sig.frase >= p)) s = Math.min(s, m.escenas[k + 1].ini - 0.2);
+  if (p >= 0) {   // recortar quita silencio antes de esa frase (el audio no se corta); alargar lo añade
+    const quita = corte - s;
+    const hueco = m.voz[p].pausa;
+    b.frases[p].pausa = r3(hueco - (quita > 0 ? Math.min(quita, hueco) : quita));
+  }
+  anclar(v, b, b.escenas[k], s);
+}
+
+function arrastrar(v, b, ar, s) {
+  if (ar.frase != null) moverFrase(v, b, ar.frase, s - ar.a);
+  else recortarEscena(v, b, ar.corte, s, ar.alt);
 }
 
 let guardando = {};
@@ -328,6 +369,12 @@ async function guardarEdicion(id, borradorNuevo) {
   clearTimeout(guardando[id]);
   delete guardando[id];
   const v = datosDe(id);
+  const b = estado.borradores[id];
+  if (b && borradorNuevo === undefined) {   // tiempos que salen del borrador: el final los respeta
+    const m = medir(v, b);
+    b.frases.forEach((f, k) => Object.assign(f, { t: r3(m.voz[k].ini), d: r3(m.voz[k].fin - m.voz[k].ini) }));
+    b.escenas.forEach((e, k) => Object.assign(e, { t: r3(m.escenas[k].ini), d: r3(m.escenas[k].fin - m.escenas[k].ini) }));
+  }
   const r = await fetch('/api/edicion', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ id, etapa: ETAPA[estado.pestana], borrador: borradorNuevo === undefined ? estado.borradores[id] : borradorNuevo }),
@@ -395,12 +442,6 @@ function pintarSeleccion(linea, a, b) {
   s.style.width = (Math.abs(b - a) / dur) * 100 + '%';
 }
 
-function pintarGuia(linea, t) {
-  const g = linea.querySelector('.guia');
-  g.hidden = t == null;
-  if (t != null) g.style.left = (t / +linea.dataset.dur) * 100 + '%';
-}
-
 let arrastre = null;
 document.addEventListener('mousedown', (e) => {
   if (!(e.target instanceof Element)) return;
@@ -409,32 +450,36 @@ document.addEventListener('mousedown', (e) => {
   e.preventDefault();
   const t = linea.closest('.tarjeta');
   enfocar(tarjetas().indexOf(t), false);
-  const asa = e.target.closest('[data-asa]');
-  const borde = e.target.closest('[data-borde]');
-  arrastre = { linea, t, x: e.clientX, a: segundoEn(linea, e.clientX),
-    asa: asa ? { lado: asa.dataset.asa, k: +asa.dataset.k } : null, borde: borde ? +borde.dataset.borde : null };
+  const corte = e.target.closest('[data-corte]');
+  const frase = !corte && e.target.closest('[data-frase]');
+  arrastre = { linea, t, x: e.clientX, a: segundoEn(linea, e.clientX), escala: +linea.dataset.dur, alt: e.altKey,
+    corte: corte ? +corte.dataset.corte : null, frase: frase ? +frase.dataset.frase : null };
 });
 document.addEventListener('mousemove', (e) => {
   if (!arrastre || Math.abs(e.clientX - arrastre.x) < 4) return;
   arrastre.movido = true;
   const s = segundoEn(arrastre.linea, e.clientX);
-  if (arrastre.asa || arrastre.borde != null) pintarGuia(arrastre.linea, s);
-  else pintarSeleccion(arrastre.linea, arrastre.a, s);
+  if (arrastre.corte == null && arrastre.frase == null) { pintarSeleccion(arrastre.linea, arrastre.a, s); return; }
+  arrastre.alt = e.altKey;   // vista previa: la línea se redibuja con el cambio, sin guardarlo aún
+  const v = datosDe(arrastre.t.dataset.id);
+  const b = structuredClone(borrador(v));
+  arrastrar(v, b, arrastre, s);
+  ordenar(v, b);
+  arrastre.linea.outerHTML = lineaTiempo(v, b, arrastre.escala);
+  arrastre.linea = arrastre.t.querySelector('.linea');
 });
 document.addEventListener('mouseup', (e) => {
   if (!arrastre) return;
-  const { linea, t, a, movido, asa, borde } = arrastre;
+  const ar = arrastre;
   arrastre = null;
-  const b = segundoEn(linea, e.clientX);
-  const video = t.querySelector('video');
-  pintarGuia(linea, null);
-  if (!movido) { video.currentTime = a; return; }
-  const v = datosDe(t.dataset.id);
-  if (asa) return cambio(t, (bo) => recortarFrase(v, bo, asa.k, asa.lado, b));
-  if (borde != null) return cambio(t, (bo) => moverCorte(v, bo, borde, b));
-  estado.marca = { id: t.dataset.id, desde: Math.min(a, b), hasta: Math.max(a, b) };
+  const s = segundoEn(ar.linea, e.clientX);
+  const video = ar.t.querySelector('video');
+  if (!ar.movido) { video.currentTime = ar.a; return; }
+  const v = datosDe(ar.t.dataset.id);
+  if (ar.corte != null || ar.frase != null) return cambio(ar.t, (bo) => arrastrar(v, bo, ar, s));
+  estado.marca = { id: ar.t.dataset.id, desde: Math.min(ar.a, s), hasta: Math.max(ar.a, s) };
   video.currentTime = estado.marca.desde;
-  t.querySelector('.marca').textContent = marcaTexto(t.dataset.id) + ' · c para comentarlo';
+  ar.t.querySelector('.marca').textContent = marcaTexto(ar.t.dataset.id) + ' · c para comentarlo';
 });
 
 function seguirCabezal() {   // cabezal, escena y frase activas del video que suena
@@ -452,8 +497,8 @@ function seguirCabezal() {   // cabezal, escena y frase activas del video que su
       if (t.dataset.activa !== marca) {
         t.dataset.activa = marca;
         const b = borrador(v);
-        t.querySelectorAll('.bloque').forEach((x) => x.classList.toggle('activa', +x.dataset.k === ke));
-        t.querySelectorAll('.frase-b').forEach((x) => x.classList.toggle('activa', +x.dataset.k === kf));
+        t.querySelectorAll('.bloque').forEach((x) => x.classList.toggle('activa', x.dataset.de !== '' && +x.dataset.de === ke));
+        t.querySelectorAll('.frase-b').forEach((x) => x.classList.toggle('activa', x.dataset.de !== '' && +x.dataset.de === kf));
         t.querySelectorAll('.esc[data-k]').forEach((x) => x.classList.toggle('activa', b.escenas[+x.dataset.k] && b.escenas[+x.dataset.k].de === ke));
         t.querySelectorAll('.fra[data-k]').forEach((x) => x.classList.toggle('activa', b.frases[+x.dataset.k] && b.frases[+x.dataset.k].de === kf));
       }
@@ -613,7 +658,7 @@ $('#lista').addEventListener('click', (e) => {
     const f = +pal.dataset.f, w = +pal.dataset.w;
     const b = borrador(datosDe(id));
     if (b.escenas.some((x) => x.frase === f && x.palabra === w)) return;
-    cambio(t, (bo) => bo.escenas.push({ visual: '', frase: f, palabra: w, de: null }));
+    cambio(t, (bo) => bo.escenas.push({ visual: '', frase: f, palabra: w, desfase: 0, de: null }));
     const k = borrador(datosDe(id)).escenas.findIndex((x) => x.frase === f && x.palabra === w);
     t.querySelector(`.esc[data-k="${k}"] textarea`)?.focus();
     return;

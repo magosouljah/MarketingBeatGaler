@@ -96,11 +96,11 @@
   .frase-b span { pointer-events:none; position:relative; }
   .frase-b.activa { background:#3d4350; color:#fff; }
   .frase-b.reescrita { outline:1px dashed var(--aviso); }
-  .tapa { position:absolute; top:0; bottom:0; background:repeating-linear-gradient(45deg,#0008 0 4px,#e5534b55 4px 8px); pointer-events:none; }
-  .asa { position:absolute; top:0; bottom:0; width:7px; cursor:ew-resize; background:#ffffff22; z-index:1; }
-  .asa.izq { left:0; border-radius:4px 0 0 4px; }
-  .asa.der { right:0; border-radius:0 4px 4px 0; }
-  .asa:hover { background:var(--foco); }
+  .frase-b { cursor:grab; }
+  .frase-b.nueva { outline:1px dashed var(--foco); }
+  .bloque.nueva { opacity:.6; }
+  .regla .total { right:0; left:auto !important; transform:none; color:var(--foco); font-weight:600; }
+  .fin-b { position:absolute; top:18px; bottom:0; width:2px; background:var(--aviso); pointer-events:none; }
   .seleccion { position:absolute; top:14px; bottom:0; background:#6aa6ff33; border:1px solid var(--foco); border-radius:4px; pointer-events:none; }
   .guia { position:absolute; top:14px; bottom:0; width:2px; margin-left:-1px; background:var(--aviso); pointer-events:none; }
   .cabezal { position:absolute; top:14px; bottom:0; width:2px; margin-left:-1px; background:#fff; pointer-events:none; left:0; }
