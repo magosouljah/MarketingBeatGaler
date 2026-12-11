@@ -464,7 +464,7 @@ class Editor(Aislado):
                 fb.render_boceto(self.gp, self.mp4.parent, self.VID)
         finally:
             fb.subprocess.run = orig
-        self.assertEqual(llamadas[0][-2:], ['--beat', 'x.mp3'])
+        self.assertEqual(llamadas[0][-1], '--beat=x.mp3')
 
     def test_lanzar_en_segundo_plano(self):
         hecho = threading.Event()

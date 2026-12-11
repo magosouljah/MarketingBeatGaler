@@ -879,7 +879,7 @@ def render_boceto(guion_path, destino_dir, vid):
     shutil.rmtree(temporal, ignore_errors=True)
     previo = re.search(r' · beat: (.+)$', leer(destino_dir / f'{vid}.txt').split('\n')[0])   # al rehacer, el mismo beat
     r = subprocess.run([str(py), 'boceto.py', str(guion_path), '--salida', str(temporal),
-                        *(['--beat', previo.group(1).strip()] if previo else [])], cwd=BOCETO,
+                        *([f'--beat={previo.group(1).strip()}'] if previo else [])], cwd=BOCETO,
                        capture_output=True, text=True, encoding='utf-8', errors='replace')
     try:
         if r.returncode:
