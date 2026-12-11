@@ -128,6 +128,24 @@
   .trabajo.error { border-color:var(--mal); }
   .guion-boceto { margin:0; font:12px/1.5 ui-monospace, Consolas, monospace; color:#cfd1d6; white-space:pre-wrap; max-height:420px; overflow:auto; }
   button.accion:disabled { opacity:.4; cursor:default; }
+  .bib h2 { font-size:16px; margin:0 0 4px; }
+  .suave { color:var(--suave); font-size:13px; margin:0 0 10px; }
+  .rejilla { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:10px; margin:8px 0; }
+  .rejilla figure { margin:0; background:#1d2024; border:1px solid var(--borde); border-radius:8px; padding:6px; font-size:12px; overflow:hidden; }
+  .rejilla img, .rejilla video { width:100%; aspect-ratio:1; object-fit:contain; background:#000; border-radius:4px; display:block; }
+  .rejilla figure.audio audio { width:100%; height:32px; }
+  .rejilla figcaption { word-break:break-all; color:#cfd1d6; margin-top:4px; }
+  .anim .sin { aspect-ratio:9/16; display:grid; place-items:center; color:var(--suave); background:#111; }
+  .anim pre, .catalogo { white-space:pre-wrap; font:12px/1.5 ui-monospace, Consolas, monospace; color:#cfd1d6; }
+  details.carpeta { margin:6px 0; } details.carpeta summary { cursor:pointer; }
+  .subir { display:flex; gap:12px; align-items:center; padding:14px; border:2px dashed var(--borde); border-radius:8px; margin:8px 0 12px; }
+  .subir.encima { border-color:var(--foco); background:#1a2233; }
+  .subir input, .form-ref input, .form-ref select { background:#0f1012; color:var(--texto); border:1px solid var(--borde); border-radius:6px; padding:6px 8px; font:inherit; }
+  .form-ref { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0 12px; }
+  .form-ref .ancho { flex:1; min-width:260px; }
+  table.refs { width:100%; border-collapse:collapse; font-size:13px; }
+  .refs th, .refs td { text-align:left; padding:5px 8px; border-top:1px solid var(--borde); vertical-align:top; }
+  .refs a { color:var(--foco); }
   .vacio { color:var(--suave); padding:40px 0; text-align:center; }
   dialog { background:var(--panel); color:var(--texto); border:1px solid var(--borde); border-radius:10px; width:min(560px, 90vw); }
   dialog::backdrop { background:#000a; }
@@ -141,6 +159,7 @@
   <button class="pestana" data-pestana="ideas">Ideas<span class="cuenta" id="n-ideas"></span></button>
   <button class="pestana" data-pestana="bocetos">Bocetos<span class="cuenta" id="n-bocetos"></span></button>
   <button class="pestana" data-pestana="finales">Finales<span class="cuenta" id="n-finales"></span></button>
+  <button class="pestana" data-pestana="biblioteca">Biblioteca</button>
   <select id="fecha" title="Lote"></select>
   <span class="trabajos" id="trabajos" title="Lo que se está haciendo ahora"></span>
   <span class="espacio"></span>

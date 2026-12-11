@@ -1327,6 +1327,80 @@ def lista_assets():
     return '\n'.join(lineas)
 
 
+ANIMACIONES = REPO / 'content' / 'animaciones'
+REFERENCIAS = CONOCIMIENTO / 'referencias.csv'
+VIDEOS_REFERENCIA = VIDEOS / 'referencias-visuales'
+
+
+def catalogo_animaciones():
+    return leer(ANIMACIONES / 'CATALOGO.md').strip() or '(aún no hay catálogo de animaciones)'
+
+
+def titulo_md(p):
+    for linea in leer(p).splitlines():
+        if linea.startswith('# '):
+            return linea[2:].strip()
+    return ''
+
+
+def biblioteca():
+    """Lo que enseña la pestaña Biblioteca: animaciones guardadas, assets por carpeta y referencias."""
+    anim = [{'nombre': d.name, 'titulo': titulo_md(d / 'README.md') or d.name,
+             'muestra': f'/animaciones/{d.name}/muestra.jpg' if (d / 'muestra.jpg').is_file() else None,
+             'readme': leer(d / 'README.md')[:1500]}
+            for d in sorted(ANIMACIONES.iterdir()) if d.is_dir()] if ANIMACIONES.is_dir() else []
+    carpetas = []
+    for d in sorted(x for x in ASSETS.rglob('*') if x.is_dir()) if ASSETS.is_dir() else []:
+        archivos = sorted(f for f in d.iterdir() if f.is_file() and f.name != 'README.md')
+        if archivos:
+            rel = d.relative_to(ASSETS).as_posix()
+            carpetas.append({'carpeta': rel, 'archivos': [
+                {'nombre': f.name, 'url': f'/assets/{rel}/{f.name}', 'tipo': (mimetypes.guess_type(f.name)[0] or '').split('/')[0]}
+                for f in archivos]})
+    return {'animaciones': anim, 'catalogo': catalogo_animaciones(), 'assets': carpetas, 'referencias': leer_csv(REFERENCIAS)}
+
+
+RE_NOMBRE = re.compile(r'^[\w .()+&,-]{1,120}$')
+
+
+def destino_subida(donde, nombre):
+    """Ruta libre para un archivo subido: un asset en content/assets/<carpeta> o un video de referencia (fuera de Git)."""
+    nombre = Path(str(nombre or '')).name
+    if not RE_NOMBRE.match(nombre) or nombre.startswith('.'):
+        raise ValueError('nombre de archivo no válido')
+    if donde == 'referencia':
+        base = VIDEOS_REFERENCIA / hoy() / 'videos'
+    else:
+        partes = [x for x in str(donde or '').replace('\\', '/').split('/') if x]
+        if not partes or any(not re.match(r'^[\w-]{1,40}$', x) for x in partes):
+            raise ValueError('carpeta no válida (letras, números, - y _; subcarpetas con /)')
+        base = ASSETS.joinpath(*partes)
+    base.mkdir(parents=True, exist_ok=True)
+    p, k = base / nombre, 2
+    while p.exists():      # nunca se pisa un archivo
+        p, k = base / f'{Path(nombre).stem} ({k}){Path(nombre).suffix}', k + 1
+    return p
+
+
+def anadir_referencia(d):
+    """Fila nueva en referencias.csv (REF-NNN siguiente). `gusta` y `nota` son palabras del propietario."""
+    url = str(d.get('url') or '').strip()
+    if not url:
+        raise ValueError('falta el enlace o el video')
+    filas = leer_csv(REFERENCIAS)
+    n = max([int(m[1]) for f in filas if (m := re.match(r'REF-(\d+)$', f.get('id', '')))] or [0]) + 1
+    fila = {'id': f'REF-{n:03d}', 'url': url, 'creador': str(d.get('creador') or '').strip(),
+            'tipo': str(d.get('tipo') or 'visual (solo estilo)').strip(), 'gusta': str(d.get('gusta') or '').strip(),
+            'nota': str(d.get('nota') or '').strip() + f' Añadida {hoy()} desde la Biblioteca.', 'analisis': ''}
+    nuevo = not REFERENCIAS.is_file()
+    with REFERENCIAS.open('a', encoding='utf-8', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=['id', 'url', 'creador', 'tipo', 'gusta', 'nota', 'analisis'])
+        if nuevo:
+            w.writeheader()
+        w.writerow(fila)
+    return fila
+
+
 def preparar_final(vid):
     fecha, idea = buscar_idea(vid)
     gp = carpeta(fecha) / 'guiones' / f'{vid}.json'
@@ -1357,6 +1431,12 @@ def preparar_final(vid):
         'Usar siempre los de `content/assets/` (ver su README.md): un icono, sonido, textura, portada o fuente que esté ahí no se '
         'redibuja ni se sustituye. Archivos de proyecto en pantalla (Finder, archivos que vuelan o se juntan) = `iconos/flp.png` '
         '(FL Studio) o `iconos/als.png` (Ableton); efectos de `sfx/`; texto con `fuentes/`.', lista_assets(), '',
+        '## Animaciones reutilizables (obligatorio)',
+        'Leer `content/animaciones/README.md` y `CATALOGO.md` antes de empezar. Si una animación guardada sirve, usarla y variarla; '
+        'si una «por extraer» sirve, extraerla primero. Cada animación nueva de este final se guarda allí como pieza '
+        '(`content/animaciones/<nombre>/` con `<nombre>.js`, `README.md` y `muestra.jpg`) y se añade su fila al catálogo; '
+        'el `final.js` del video solo compone. Al terminar, decir en el README del video qué animaciones usó y cuáles creó.',
+        catalogo_animaciones(), '',
         '## Duración (regla fija del propietario)',
         '- Lo más corto posible: cada escena dura lo que necesita su voz, sin silencios ni planos que se alarguen; cortes pegados a la voz.',
         '- Voz a 1,15–1,2x. Cada frase sin silencio propio delante ni detrás (recortada al sonido); la pausa entre frases la decide el guion.',
@@ -1578,6 +1658,15 @@ class Revision(BaseHTTPRequestHandler):
             if not RE_FECHA.match(fecha):
                 return self.responder(400, {'error': 'fecha'})
             return self.responder(200, datos_revision(fecha))
+        if u.path == '/api/biblioteca':
+            return self.responder(200, biblioteca())
+        m = re.match(r'^/(assets|animaciones)/(.+)$', unquote(u.path))
+        if m:
+            base = (ASSETS if m[1] == 'assets' else ANIMACIONES).resolve()
+            p = (base / m[2]).resolve()
+            if base not in p.parents:
+                return self.responder(404, {'error': 'no existe'})
+            return self.archivo(p, mimetypes.guess_type(p.name)[0] or 'application/octet-stream')
         m = re.match(r'^/videos/(bocetos|finales)/([A-Za-z0-9_-]+)/(I-\d{8}-\d{3})\.mp4$', unquote(u.path))
         if m:
             return self.archivo(VIDEOS / m[1] / m[2] / f'{m[3]}.mp4', 'video/mp4')
@@ -1645,6 +1734,27 @@ class Revision(BaseHTTPRequestHandler):
                 resto -= len(trozo)
 
     def do_POST(self):
+        u = urlparse(self.path)
+        if u.path == '/api/subir':      # cuerpo = el archivo tal cual
+            try:
+                q = parse_qs(u.query)
+                largo = int(self.headers.get('Content-Length') or 0)
+                if not 0 < largo <= 2 << 30:
+                    raise ValueError('archivo vacío o de más de 2 GB')
+                p = destino_subida(q.get('donde', [''])[0], q.get('nombre', [''])[0])
+                with p.open('wb') as f:
+                    while largo:
+                        trozo = self.rfile.read(min(1 << 20, largo))
+                        if not trozo:
+                            break
+                        f.write(trozo)
+                        largo -= len(trozo)
+                if largo:
+                    p.unlink(missing_ok=True)
+                    raise ValueError('subida cortada')
+                return self.responder(200, {'ruta': str(p), 'url': f'/assets/{p.relative_to(ASSETS).as_posix()}' if ASSETS in p.parents else None})
+            except ValueError as e:
+                return self.responder(400, {'error': str(e)})
         try:
             cuerpo = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
         except json.JSONDecodeError:
@@ -1668,6 +1778,11 @@ class Revision(BaseHTTPRequestHandler):
             try:
                 return self.responder(200, voz_vivo(cuerpo.get('texto'), cuerpo.get('velocidad')))
             except (ValueError, RuntimeError, subprocess.TimeoutExpired) as e:
+                return self.responder(400, {'error': str(e)})
+        if self.path == '/api/referencia':
+            try:
+                return self.responder(200, anadir_referencia(cuerpo))
+            except ValueError as e:
                 return self.responder(400, {'error': str(e)})
         if self.path == '/api/cerrar':
             fecha = str(cuerpo.get('fecha') or '')

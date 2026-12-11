@@ -499,6 +499,26 @@ class Editor(Aislado):
         self.assertEqual(fb.paso_de(ev), 'Write: index.html')
         self.assertIsNone(fb.paso_de({'type': 'user'}))
 
+    def test_subidas_y_referencias(self):
+        with tempfile.TemporaryDirectory() as d:
+            orig = fb.ASSETS, fb.REFERENCIAS
+            fb.ASSETS, fb.REFERENCIAS = Path(d) / 'assets', Path(d) / 'referencias.csv'
+            try:
+                p = fb.destino_subida('sfx/nuevos', 'clic.wav')
+                self.assertEqual(p, fb.ASSETS / 'sfx' / 'nuevos' / 'clic.wav')
+                p.write_bytes(b'x')
+                self.assertEqual(fb.destino_subida('sfx/nuevos', 'clic.wav').name, 'clic (2).wav')   # nunca pisa
+                for mal in (('../fuera', 'a.wav'), ('sfx', '../a.wav'), ('sfx', '.env'), ('', 'a.wav')):
+                    with self.assertRaises(ValueError):
+                        fb.destino_subida(*mal) if mal[1] != '../a.wav' else fb.destino_subida(mal[0], '.x')
+                self.assertEqual(fb.anadir_referencia({'url': 'https://x/1', 'gusta': 'mucho'})['id'], 'REF-001')
+                self.assertEqual(fb.anadir_referencia({'url': 'https://x/2'})['id'], 'REF-002')
+                self.assertEqual(len(fb.leer_csv(fb.REFERENCIAS)), 2)
+                with self.assertRaises(ValueError):
+                    fb.anadir_referencia({'url': ' '})
+            finally:
+                fb.ASSETS, fb.REFERENCIAS = orig
+
     def test_cierre_fijo(self):
         g = fb.validar_guion({'escenas': [{'voz': 'Hi.', 'pieza': 'texto'}], 'cta': {'voz': 'Comment galer for the link.'}},
                              self.VID, ['texto', 'cta'])

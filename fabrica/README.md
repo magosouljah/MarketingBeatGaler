@@ -18,7 +18,11 @@ python fabrica/fabrica.py modelos          # qué modelo lo hace mejor (ideas qu
 python -m unittest discover -s fabrica/pruebas   # pruebas (sin llamar a Claude ni renderizar)
 ```
 
-Los finales se hacen desde la página: «Hacer final» (en un boceto aprobado) o «Rehacer final» lanza Claude Code sin supervisión (`claude -p`, Fable 5.2) con el encargo de `fabrica.py final <id>` (`datos/lotes/F/finales/<id>.md`; registro en `<id>.log`). La versión anterior del mp4 pasa a `finales/F/anteriores/`.
+**Flujo en la página:** Ideas → Bocetos → (aprobar) → Finales → (aprobar) → publicar. Un boceto aprobado sale de Bocetos y espera en Finales como «boceto aprobado, falta el final» con «Hacer final» (`r`) o «Devolver a Bocetos» (`e`, pide qué cambiar). Cada tarjeta dice en qué punto está y qué toca: por revisar, cambios o comentarios sin rehacer, rehaciéndose / haciendo el final (desde qué hora, cuánto lleva y, en el final, pasos dados y el último), falló (con el motivo) o aprobado. Arriba, la barra de trabajos enseña lo que está en marcha en cualquier lote («Nada en marcha» si no hay nada); clic = ir a la tarjeta. Los trabajos viven en la memoria del servidor: reiniciarlo corta los que estén en marcha.
+
+Los finales lanzan Claude Code sin supervisión (`claude -p`, Fable 5.2, salida `stream-json` para seguir sus pasos) con el encargo de `fabrica.py final <id>` (`datos/lotes/F/finales/<id>.md`; registro en `<id>.log`). La versión anterior del mp4 pasa a `finales/F/anteriores/`. El encargo obliga a usar `content/assets/` y a guardar cada animación nueva como pieza reutilizable en [`content/animaciones/`](../content/animaciones/README.md).
+
+**Biblioteca** (pestaña `l`): animaciones guardadas (con su muestra y el catálogo de las «por extraer»), assets de `content/assets/` por carpeta (ver, oír; soltar archivos = subirlos a la carpeta escrita; nunca pisa uno existente) y referencias visuales (`conocimiento/referencias.csv`; enlace o video propio, que se guarda en `marketing-videos/referencias-visuales/<hoy>/videos/`, fuera de Git).
 
 **Modelos a ciegas.** Por defecto (`--modelo comparar`) las ideas se reparten entre Fable 5.2, Opus 5.5 y Sonnet 5.5 (7/7/6; pares A/B 2/1/1), cada uno revisa las suyas y el lote se baraja; el guion de cada idea lo escribe un modelo por turno, y sus ajustes, el mismo. La página no dice quién hizo qué; `fabrica.py modelos` lo cuenta con lo que elige el propietario. Los finales, siempre Fable 5.2.
 
@@ -30,7 +34,7 @@ Los finales se hacen desde la página: «Hacer final» (en un boceto aprobado) o
 
 Cierre fijo de todos los videos (`CTA` en `fabrica.py`): «Comment galer and I'll send you a code. It's free until 2027.» (el propietario da los códigos en los comentarios).
 
-Revisión con teclado: `1/2/3` pestañas, `j/k` moverse, `x` basura (pide frase), `s` seguir, `e` ajustar también en ideas, `a` aprobar, `e` ajustar (pide frase), espacio reproduce. «Cerrar lote» anota `seguir` en las ideas no marcadas.
+Revisión con teclado: `i/b/f/l` pestañas, `j/k` moverse, `x` basura (pide frase), `s` seguir, `e` ajustar también en ideas, `a` aprobar, `e` ajustar (pide frase), espacio reproduce. «Cerrar lote» anota `seguir` en las ideas no marcadas.
 Los prompts son editables: [`prompts/ideas.md`](prompts/ideas.md) y [`prompts/guion.md`](prompts/guion.md) (marcadores `{{...}}`); los usados quedan en `datos/lotes/F/prompts/`.
 
 ## Contrato de datos

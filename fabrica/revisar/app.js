@@ -2,13 +2,15 @@
 // ideas: 1–4 basura rápida, x otra razón, e ajustar (frase para el guion), s recuperar · bocetos y finales: a aprobar, e ajustar,
 // arrastrar en la línea de tiempo (o [ y ]) elige un tramo, c lo comenta, r rehace el video, espacio reproducir.
 // Las escenas se editan ahí mismo (voz y guion visual); se guardan solas y «Rehacer» las aplica.
-const estado = { pestana: ['ideas', 'bocetos', 'finales'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'ideas', fecha: null, datos: null, foco: 0, marca: null, borradores: {}, modos: {}, hasta: null };
+const PESTANAS = ['ideas', 'bocetos', 'finales', 'biblioteca'];
+const estado = { pestana: PESTANAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'ideas', fecha: null, datos: null, foco: 0, marca: null, borradores: {}, modos: {}, hasta: null };
 const $ = (s) => document.querySelector(s);
 const MOTIVOS = ['No se entiende', 'Aburrida', 'No vende BeatGaler', 'Repetida'];
 const ETAPA = { ideas: 'idea', bocetos: 'boceto', finales: 'final' };
 const AYUDA = {
   ideas: 'Lo que no marques sigue · 1–4 basura rápida · x otra razón · e ajustar · j/k moverse',
   bocetos: 'j/k moverse · a aprobar · e ajustar · arrastra en la línea de tiempo y c comenta · r rehacer · espacio reproducir',
+  biblioteca: 'Animaciones guardadas para reutilizar · assets (suelta archivos para subirlos) · referencias',
   finales: 'Aquí llegan los bocetos aprobados · r hace (o rehace) el final · a aprobar · e ajustar · j/k moverse · espacio reproducir',
 };
 
@@ -26,7 +28,7 @@ async function cargar(fecha) {
 }
 
 function elementos() {
-  return estado.datos ? estado.datos[estado.pestana] : [];
+  return (estado.datos && estado.datos[estado.pestana]) || [];
 }
 
 function etiqueta(d) {
@@ -804,6 +806,7 @@ function pintar() {
   document.querySelectorAll('.pestana').forEach((b) => b.classList.toggle('activa', b.dataset.pestana === estado.pestana));
   $('#ayuda').textContent = AYUDA[estado.pestana];
   $('#cerrar').hidden = !(estado.pestana === 'ideas' && d.ideas.length && !d.cerrado);
+  if (estado.pestana === 'biblioteca') { pintarTrabajos(); vigilar(); pintarBiblioteca(); return; }
   const lista = elementos();
   $('#lista').innerHTML = lista.length
     ? lista.map(estado.pestana === 'ideas' ? tarjetaIdea : tarjetaVideo).join('')
@@ -1044,7 +1047,7 @@ document.addEventListener('keydown', (e) => {
   const ideas = estado.pestana === 'ideas';
   const t = tarjetas()[estado.foco];
   const acciones = {
-    i: () => cambiar('ideas'), b: () => cambiar('bocetos'), f: () => cambiar('finales'),
+    i: () => cambiar('ideas'), b: () => cambiar('bocetos'), f: () => cambiar('finales'), l: () => cambiar('biblioteca'),
     j: () => enfocar(estado.foco + 1), k: () => enfocar(estado.foco - 1),
     x: () => ideas && decidir('descartar'), s: () => ideas && decidir('seguir'),
     ...Object.fromEntries(MOTIVOS.map((m, k) => [String(k + 1), () => ideas && decidir('descartar', m)])),
@@ -1053,8 +1056,78 @@ document.addEventListener('keydown', (e) => {
     r: () => !ideas && t && rehacer(t, datosDe(t.dataset.id).pendiente ? 'final' : ETAPA[estado.pestana]),
     ' ': () => { const v = t && t.querySelector('video') && reproductor(t); if (v) v.paused ? v.play() : v.pause(); },
   };
+  if (estado.pestana === 'biblioteca' && !'ibfl'.includes(e.key)) return;
   const f = acciones[e.key];
   if (f) { e.preventDefault(); f(); }
+});
+
+// ---------- biblioteca: animaciones guardadas, assets y referencias ----------
+async function pintarBiblioteca() {
+  const r = await fetch('/api/biblioteca');
+  const b = await r.json();
+  if (estado.pestana !== 'biblioteca') return;
+  const asset = (f) => f.tipo === 'image' ? `<figure><img src="${esc(f.url)}" loading="lazy"><figcaption>${esc(f.nombre)}</figcaption></figure>`
+    : f.tipo === 'audio' ? `<figure class="audio"><figcaption>${esc(f.nombre)}</figcaption><audio src="${esc(f.url)}" controls preload="none"></audio></figure>`
+    : f.tipo === 'video' ? `<figure><video src="${esc(f.url)}" controls preload="none"></video><figcaption>${esc(f.nombre)}</figcaption></figure>`
+    : `<figure class="otro"><figcaption>${esc(f.nombre)}</figcaption></figure>`;
+  $('#lista').innerHTML = `
+  <section class="tarjeta bib"><h2>Animaciones guardadas <span class="cuenta">${b.animaciones.length}</span></h2>
+    <p class="suave">Cada final deja aquí sus animaciones nuevas para reutilizarlas (carpeta <code>content/animaciones/</code>). Las «por extraer» ya existen dentro de un video.</p>
+    <div class="rejilla">${b.animaciones.map((a) => `<figure class="anim">${a.muestra ? `<img src="${esc(a.muestra)}" loading="lazy">` : '<div class="sin">sin muestra</div>'}
+      <figcaption><b>${esc(a.titulo)}</b> <span class="id">${esc(a.nombre)}</span></figcaption><details><summary>Detalles</summary><pre>${esc(a.readme)}</pre></details></figure>`).join('') || '<div class="suave">Todavía ninguna guardada.</div>'}</div>
+    <details><summary>Catálogo completo (con las por extraer)</summary><pre class="catalogo">${esc(b.catalogo)}</pre></details></section>
+  <section class="tarjeta bib"><h2>Assets</h2>
+    <p class="suave">Lo que dejes aquí entra solo en el encargo de cada final. Suelta archivos en el recuadro o elígelos.</p>
+    <div class="subir" id="soltar">
+      <label>Carpeta <input id="carpeta" list="carpetas" value="${esc((b.assets[0] || {}).carpeta || 'iconos')}" placeholder="p. ej. sfx o fondos/nuevos"></label>
+      <datalist id="carpetas">${b.assets.map((c) => `<option>${esc(c.carpeta)}</option>`).join('')}</datalist>
+      <input type="file" id="archivos" multiple> <span id="estado-subida" class="suave">o suéltalos aquí</span></div>
+    ${b.assets.map((c) => `<details class="carpeta"><summary>${esc(c.carpeta)} <span class="cuenta">${c.archivos.length}</span></summary><div class="rejilla">${c.archivos.map(asset).join('')}</div></details>`).join('')}</section>
+  <section class="tarjeta bib"><h2>Referencias <span class="cuenta">${b.referencias.length}</span></h2>
+    <p class="suave">Solo cómo se ve (no qué dice). Un enlace o un video tuyo; tu opinión con tus palabras.</p>
+    <form id="form-ref" class="form-ref">
+      <input name="url" placeholder="Enlace (Instagram, TikTok, YouTube…)">
+      <label>o video <input type="file" name="video" accept="video/*"></label>
+      <input name="creador" placeholder="Creador (opcional)">
+      <select name="gusta"><option value="">¿Te gusta?</option><option>mucho</option><option>maso</option><option>no</option></select>
+      <input name="nota" placeholder="Qué te gusta o qué copiarías" class="ancho">
+      <button class="accion fuerte">Añadir referencia</button></form>
+    <table class="refs"><tr><th>id</th><th>enlace</th><th>gusta</th><th>nota</th><th>análisis</th></tr>
+      ${b.referencias.slice().reverse().map((x) => `<tr><td class="id">${esc(x.id)}</td><td>${/^https?:/.test(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.creador || x.url)}</a>` : esc(x.url)}</td><td>${esc(x.gusta)}</td><td>${esc(x.nota)}</td><td>${x.analisis ? 'sí' : '<span class="suave">pendiente</span>'}</td></tr>`).join('')}</table></section>`;
+}
+
+async function subir(archivo, donde) {
+  const r = await fetch(`/api/subir?donde=${encodeURIComponent(donde)}&nombre=${encodeURIComponent(archivo.name)}`, { method: 'POST', body: archivo });
+  const j = await r.json();
+  if (!r.ok) throw new Error(`${archivo.name}: ${j.error}`);
+  return j;
+}
+
+async function subirAssets(lista) {
+  const donde = $('#carpeta').value.trim();
+  const aviso = $('#estado-subida');
+  try {
+    for (const [k, f] of [...lista].entries()) { aviso.textContent = `Subiendo ${k + 1}/${lista.length}: ${f.name}…`; await subir(f, donde); }
+    pintarBiblioteca();
+  } catch (err) { aviso.textContent = err.message; }
+}
+
+$('#lista').addEventListener('change', (e) => { if (e.target.id === 'archivos') subirAssets(e.target.files); });
+$('#lista').addEventListener('dragover', (e) => { if (e.target.closest('#soltar')) { e.preventDefault(); e.target.closest('#soltar').classList.add('encima'); } });
+$('#lista').addEventListener('dragleave', (e) => { e.target.closest('#soltar')?.classList.remove('encima'); });
+$('#lista').addEventListener('drop', (e) => { if (!e.target.closest('#soltar')) return; e.preventDefault(); subirAssets(e.dataTransfer.files); });
+$('#lista').addEventListener('submit', async (e) => {
+  if (e.target.id !== 'form-ref') return;
+  e.preventDefault();
+  const f = e.target, boton = f.querySelector('button');
+  const datos = Object.fromEntries(['url', 'creador', 'gusta', 'nota'].map((k) => [k, f[k].value.trim()]));
+  boton.disabled = true;
+  try {
+    if (f.video.files[0]) { boton.textContent = 'Subiendo video…'; datos.url = (await subir(f.video.files[0], 'referencia')).ruta; }
+    const r = await fetch('/api/referencia', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
+    if (!r.ok) throw new Error((await r.json()).error);
+    pintarBiblioteca();
+  } catch (err) { alert(err.message); boton.disabled = false; boton.textContent = 'Añadir referencia'; }
 });
 
 cargar();
