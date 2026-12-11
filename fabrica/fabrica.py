@@ -1143,9 +1143,12 @@ def rehacer_boceto(vid, modelo=None, llm=claude, render=render_boceto):
     return render(gp, destino, vid)
 
 
-def hacer_final(vid, modelo=MODELO_FINAL):
-    """Produce el final desde la app: Claude Code sin supervisión con el encargo de preparar_final."""
+def hacer_final(vid, modelo=MODELO_FINAL, rehacer=None):
+    """Produce el final desde la app: Claude Code sin supervisión con el encargo de preparar_final.
+    Si el boceto tiene cambios sin rehacer, primero se rehace con ellos: el final parte del guion editado."""
     fecha, _ = buscar_idea(vid)
+    if ruta_edicion('boceto', vid).is_file():
+        (rehacer or rehacer_boceto)(vid)
     encargo = preparar_final(vid)
     mp4 = VIDEOS / 'finales' / fecha / f'{vid}.mp4'
     if mp4.is_file():          # la versión anterior se guarda aparte (no aparece en la lista)

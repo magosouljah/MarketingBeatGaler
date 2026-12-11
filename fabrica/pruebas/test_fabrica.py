@@ -466,6 +466,20 @@ class Editor(Aislado):
             fb.subprocess.run = orig
         self.assertEqual(llamadas[0][-1], '--beat=x.mp3')
 
+    def test_final_rehace_antes_el_borrador(self):
+        self.borrador([{'texto': 'Somebody wants it.', 'de': 0}, {'texto': fb.CTA_VOZ, 'de': 3, 'cta': True}],
+                      [{'visual': 'Chat con kvng: ellos: yo', 'frase': 0, 'palabra': 0, 'de': 0},
+                       {'visual': '', 'frase': 1, 'palabra': 0, 'de': 3, 'cta': True}])
+        orden = []
+        orig = fb.preparar_final
+        fb.preparar_final = lambda vid: orden.append('encargo') or (_ for _ in ()).throw(RuntimeError('alto'))
+        try:
+            with self.assertRaises(RuntimeError):
+                fb.hacer_final(self.VID, rehacer=lambda vid: orden.append('rehacer'))
+        finally:
+            fb.preparar_final = orig
+        self.assertEqual(orden, ['rehacer', 'encargo'])
+
     def test_lanzar_en_segundo_plano(self):
         hecho = threading.Event()
         fb.lanzar('boceto', self.VID, hacer=hecho.wait)

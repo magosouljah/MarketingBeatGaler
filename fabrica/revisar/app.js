@@ -596,7 +596,8 @@ function crecer(ta) {
 async function rehacer(t, etapa) {
   const id = t.dataset.id;
   if (guardando[id] && !(await guardarEdicion(id))) return;
-  if (etapa === 'final' && !confirm(`Hacer el final de ${id} con Fable 5.2: Claude trabaja solo y puede tardar un buen rato. ¿Seguir?`)) return;
+  const pendiente = etapa === 'final' && datosDe(id) && datosDe(id).edicion;
+  if (etapa === 'final' && !confirm(`Hacer el final de ${id} con Fable 5.2${pendiente ? ' (antes se rehace el boceto con tus cambios)' : ''}: Claude trabaja solo y puede tardar un buen rato. ¿Seguir?`)) return;
   const r = await fetch('/api/rehacer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, etapa }) });
   if (!r.ok) { alert((await r.json()).error); return; }
   estado.datos.trabajos = { ...(estado.datos.trabajos || {}), [`${etapa}:${id}`]: await r.json() };
