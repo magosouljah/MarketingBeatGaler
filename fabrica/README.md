@@ -40,15 +40,22 @@ IDEA:
 | `fuente` | `adaptada` \| `mezclada` \| `propia` |
 | `referencias` | ids de los reels de Research de los que sale (p. ej. `2_DdAPkf_MLG0`); vacía si es propia |
 | `concepto` | una frase: de qué trata el video |
-| `hook_idea` | lo que se dice o lee en los primeros 3 s (inglés) |
-| `hook_visual` | lo que se ve en los primeros 2 s |
+| `deseo` | qué quiere o teme el comprador (árbol, C3/C4) |
+| `hook_idea` | lo que se dice o lee en el primer segundo y medio (inglés) |
+| `hook_visual` | lo que se ve en el primer segundo y medio |
+| `loops` | 2–4 pasos `{"abre", "cierra"}`: cada cierre abre el siguiente; solo el último cierra |
+| `valor` | lo que el último cierre le da y querría guardar o mandar |
 | `cuerpo` | cómo mantiene la atención hasta el final |
 | `estrategias` | ids de `conocimiento/estrategias-retencion.csv` que usa |
-| `beatgaler` | qué se ve de BeatGaler y cómo resuelve el problema |
+| `beatgaler` | en qué cierre entra BeatGaler y qué resuelve (nunca al abrir) |
+| `guion_hablado` | guion hablado completo en inglés, una frase por línea; el boceto lo usa como voz |
 | `v2` | `true` si muestra una función aún no publicada (se produce, se publica cuando exista) |
 | `cta` | cómo se pide «comment galer» (breve, sin estorbar) |
 | `formato` | `hyperframes` (por ahora el único) |
 | `receta` | receta de `conocimiento/recetas/` que sigue (nombre del archivo sin `.md`), o vacío si es un formato nuevo |
+| `prueba` | solo en pares A/B: `{"pregunta", "variable", "par", "version": "A"\|"B", "como"}`; los dos del par son iguales salvo en la variable |
+
+Cómo se hace un lote: las ideas salen del árbol (`conocimiento/ARBOL.md`), de cómo habla el comprador y de las cadenas de loops de las referencias. Con 20 ideas, 8 son 4 pares A/B sobre la pregunta de `conocimiento/pruebas-activas.json` y 12 son libres. Después, el **revisor** (`prompts/revisor.md`) comprueba la cadena de cada idea: que la apertura se entienda, que cada promesa se cumpla, que cada cierre abra el siguiente, que el cierre final valga la pena, que BeatGaler no aparezca al abrir y que el guion no narre. Lo que falla lo corrige o lo quita (`--sin-revisor` lo salta). Un par al que le falta una versión se quita entero.
 
 ### Decisiones — `datos/decisiones.jsonl`
 
@@ -78,6 +85,9 @@ Formato de [`../pipeline/4-produccion/boceto/`](../pipeline/4-produccion/boceto/
 
 | archivo | qué es |
 | --- | --- |
+| `ARBOL.md` | árbol de preguntas: qué sabemos, qué creemos y qué probamos; base de las ideas |
+| `pruebas-activas.json` | pregunta del árbol que se prueba con pares A/B: `pares`, `pregunta`, `variable`, `A`, `B` |
+| `como-habla.md`, `loops-referencias.md` | cómo habla el comprador; cadenas de loops medidas en reels de referencia |
 | `comprador.md` | quién es el comprador y qué le duele |
 | `estrategias-retencion.csv` | `id,nombre,descripcion,ejemplo,fuente,exitos,normales,estado` (`R-NNN`; `estado`: `probada` \| `sin_probar`) |
 | `research-reels.json` | **fuente de las ideas**: reels de la biblioteca de Research con sus números (lo genera `research.py`; `ideas` lo refresca si tiene más de un día) |

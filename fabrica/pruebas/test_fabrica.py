@@ -10,6 +10,7 @@ import sys
 import tempfile
 import threading
 import unittest
+import unittest.mock
 import urllib.request
 from pathlib import Path
 
@@ -19,8 +20,10 @@ import fabrica as fb  # noqa: E402
 
 def idea(n=1, **cambios):
     i = {'id': f'I-20261210-{n:03d}', 'fuente': 'propia', 'referencias': [], 'concepto': f'concepto {n}',
-         'hook_idea': f'hook number {n}', 'hook_visual': 'algo grande', 'cuerpo': 'ritmo', 'estrategias': [],
-         'beatgaler': 'Gallery filtra', 'v2': False, 'cta': 'Comment GALER', 'formato': 'hyperframes'}
+         'deseo': 'ingresos', 'hook_idea': f'hook number {n}', 'hook_visual': 'algo grande',
+         'loops': [{'abre': '¿qué error?', 'cierra': 'este; ¿cómo se arregla?'}, {'abre': '¿cómo?', 'cierra': 'así'}],
+         'valor': 'el arreglo', 'cuerpo': 'ritmo', 'estrategias': [], 'beatgaler': 'Gallery filtra',
+         'guion_hablado': 'You lose money.\nHere is why.', 'v2': False, 'cta': 'Comment GALER', 'formato': 'hyperframes'}
     i.update(cambios)
     return i
 
@@ -62,6 +65,42 @@ class Contrato(unittest.TestCase):
         self.assertTrue(fb.validar_idea(idea(v2='no')))
         self.assertTrue(fb.validar_idea(idea(formato='remotion')))
         self.assertTrue(fb.validar_idea({**idea(), 'extra': 1}))
+
+    def test_loops_y_prueba(self):
+        self.assertTrue(fb.validar_idea(idea(loops=[{'abre': 'a', 'cierra': 'b'}])))            # menos de 2
+        self.assertTrue(fb.validar_idea(idea(loops=[{'abre': 'a', 'cierra': ''}] * 2)))         # sin cierre
+        pr = {'pregunta': 'B5', 'variable': 'app', 'par': 'P1', 'version': 'A'}
+        self.assertEqual(fb.validar_idea(idea(prueba=pr)), [])
+        self.assertTrue(fb.validar_idea(idea(prueba={**pr, 'version': 'C'})))
+        lote = {'fecha': '2026-12-10', 'generador': 'claude-cli', 'ideas': [idea(1, prueba=pr)]}
+        self.assertTrue(any('incompleto' in e for e in fb.validar_lote(lote)))
+
+    def test_pares_completos(self):
+        pr = lambda par, v: {'pregunta': 'B5', 'variable': 'app', 'par': par, 'version': v}
+        ideas = [idea(1, prueba=pr('x', 'A')), idea(2, prueba=pr('x', 'B')), idea(3, prueba=pr('y', 'A')), idea(4)]
+        pares, libres = fb.pares_completos(ideas)
+        self.assertEqual([(i['id'], i['prueba']['par']) for i in pares], [('I-20261210-001', 'P1'), ('I-20261210-002', 'P1')])
+        self.assertEqual([i['id'] for i in libres], ['I-20261210-004'])
+
+    def test_aplicar_revision(self):
+        con = {'ids_estrategias': set(), 'ids_referencias': set(), 'prueba': None}
+        ideas = [{k: v for k, v in idea(n).items() if k != 'id'} for n in (1, 2, 3, 4)]
+        rev = {'ideas': [{'indice': 0, 'pasa': True},
+                         {'indice': 1, 'pasa': False, 'motivo': 'narra', 'corregida': {'guion_hablado': 'Better line.'}},
+                         {'indice': 2, 'pasa': False, 'motivo': 'sin arreglo', 'corregida': None}]}
+        salida, quitadas = fb.aplicar_revision(ideas, rev, con)
+        self.assertEqual([i['concepto'] for i in salida], ['concepto 1', 'concepto 2', 'concepto 4'])   # la 4 sin veredicto se queda
+        self.assertEqual(salida[1]['guion_hablado'], 'Better line.')
+        self.assertEqual(len(quitadas), 1)
+
+    def test_prompt_con_pares(self):
+        con = {'ids_estrategias': set(), 'ids_referencias': {'1_x'}, 'comprador': '', 'estrategias': '',
+               'referencias': '', 'recetas': '', 'estilo': '',
+               'prueba': {'pares': 4, 'pregunta': 'B5', 'variable': 'app', 'A': 'sí', 'B': 'no'}}
+        with unittest.mock.patch.object(fb, 'opiniones', return_value=''):
+            texto = fb.prompt_ideas(1, 20, con)
+            self.assertIn('8 more ideas forming 4 A/B pairs', texto)
+            self.assertIn('0 more ideas forming 0 A/B pairs', fb.prompt_ideas(2, 20, con))
 
     def test_lote_ids_unicos(self):
         lote = {'fecha': '2026-12-10', 'generador': 'claude-cli', 'ideas': [idea(1), idea(1)]}

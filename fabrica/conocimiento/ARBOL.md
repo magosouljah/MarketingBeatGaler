@@ -44,8 +44,8 @@ Datos: `E:\777\marketing-videos\referencias-loops\2026-12-10\LOOPS.md` (97 reels
 |---|---|---|---|---|
 | A1 | ¿Qué abre un loop? | Un hueco entre lo que sabe y lo que quiere saber, sobre algo que le importa (C3, C4). Hueco sin importancia, se va; importancia sin hueco («organize your beats»), también se va | creemos | A/B |
 | A2 | ¿Qué pasa en el primer segundo y medio? | Entiende de qué va y se reconoce («esto es para mí»). No hace falta que note el hueco de forma consciente. Intriga sí, confusión no. La forma de lograrlo queda libre. Dato: 22 de 24 llevan texto desde el primer segundo | creemos más dato | Curva de retención de los primeros 3 s |
-| A3 | ¿Cómo se encadenan? | Cada cierre abre bien el siguiente loop. Dato: 66 de 87 loops abren el siguiente; mediana de 3 por video. Reabrir antes de cerrar («but…», «unless…») da ×1,32 en 6 creadores. **Hipótesis principal** | creemos (n pequeño) | A/B con cadena frente a sin cadena |
-| A4 | ¿Qué tipos de loop hay? | Error, pregunta, historia, lista o cuenta atrás, antes y después, revelación, reto, secreto, dilema, objeción anticipada, loop prestado, falso final, contador, autodiagnóstico, serie. Ningún tipo gana de forma clara | no sabemos (cuál funciona mejor) | Vistas de los 24 reels guardados más A/B |
+| A3 | ¿Cómo se encadenan? | Cada cierre abre bien el siguiente loop. Dato: 66 de 87 loops abren el siguiente; mediana de 3 por video. Reabrir antes de cerrar («but…», «unless…») da ×1,32 en 6 creadores. Vistas reales (25 reels): más loops no da más alcance (Spearman −0,13); la cadena sostiene la atención, no la difusión. **Hipótesis principal** | creemos (n pequeño) | A/B con cadena frente a sin cadena |
+| A4 | ¿Qué tipos de loop hay? | Error, pregunta, historia, lista o cuenta atrás, antes y después, revelación, reto, secreto, dilema, objeción anticipada, loop prestado, falso final, contador, autodiagnóstico, serie. Ningún tipo gana de forma clara, tampoco con las vistas reales | no sabemos (cuál funciona mejor) | A/B |
 | A5 | ¿Se cumple cada promesa? | Sí, y en el momento correcto. Si se promete un error, se enseña cómo arreglarlo, claro hasta para quien no sabe | decisión | — |
 | A6 | ¿Cómo suena la voz? | Un productor o exproductor veterano, uno de ellos pero con más conciencia. Pocas palabras, enseña y puede dar lecciones. Se puede exagerar. Habla como ellos (C5) | decisión | — |
 | A7 | ¿Abrimos con el dolor de organizar? | No como primera opción. En nuestra cuenta da ×0,4–0,7, aunque son pocas vistas y es poco válido. Abrir con lo que quiere o teme; la organización es parte de la respuesta | creemos | A/B frente al gancho actual |
@@ -66,7 +66,7 @@ Datos: `E:\777\marketing-videos\referencias-loops\2026-12-10\LOOPS.md` (97 reels
 ## Rama C: que Instagram se lo enseñe a compradores
 | # | Pregunta | Respuesta actual | Marca | Cómo averiguarlo |
 |---|---|---|---|---|
-| C-1 | ¿Qué señales usa Instagram? | Tiempo de visionado, envíos, comentarios, guardados. Nuestro reel de 458k destacó por los envíos | dato parcial | Estadísticas de cada video |
+| C-1 | ¿Qué señales usa Instagram? | Tiempo de visionado, envíos, comentarios, guardados. Nuestro reel de 458k destacó por los envíos. En los 25 reels guardados, los más vistos tienen 8–17 % de likes por vista y 4–10 reshares por 1.000; los de abajo, 2–5 % y menos de 2,5. Sin seguidores de cada creador, es orientativo | dato parcial | Estadísticas de cada video |
 | C-2 | ¿Hace falta un motivo para compartir? | Ayuda, pero no siempre lo hay ni es obligatorio. Motivos posibles: útil, identidad o humor, señalar a alguien | creemos | Envíos por cada 1.000 vistas según el motivo |
 
 ## Método (cómo se aprende)
@@ -74,6 +74,9 @@ Datos: `E:\777\marketing-videos\referencias-loops\2026-12-10\LOOPS.md` (97 reels
 2. **Método científico siempre que se pueda:** dos versiones con una sola diferencia; Trial Reels para probar.
 3. **Azar:** dos reels idénticos dieron ×1,40 y ×0,68. Un resultado cuenta solo si se repite (3 pares o más) o supera ×2 en varias pruebas. Un video solo no demuestra nada.
 4. **Al final de cada prueba:** se actualiza la marca de la pregunta en este árbol.
+
+## Pruebas en marcha
+- B5 (app real en pantalla o no): 4 pares A/B por lote desde el 2026-12-10. Definición en `pruebas-activas.json`.
 
 ## Preguntas abiertas más importantes
 - B5: qué le hace creer.

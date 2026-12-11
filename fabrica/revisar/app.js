@@ -42,12 +42,17 @@ function origen(i) {
 function tarjetaIdea(i) {
   const d = i.decision;
   return `<article class="tarjeta ${d ? d.veredicto : ''}" data-id="${i.id}">
-    <div class="cabeza"><span class="id">${i.id.slice(-3)}</span>${i.v2 ? '<span class="etiqueta v2">v2</span>' : ''}${etiqueta(d)}</div>
+    <div class="cabeza"><span class="id">${i.id.slice(-3)}</span>${i.v2 ? '<span class="etiqueta v2">v2</span>' : ''}${i.prueba ? `<span class="etiqueta v2" title="${esc(i.prueba.como || '')}">${esc(i.prueba.pregunta)} ${esc(i.prueba.par)}-${esc(i.prueba.version)}</span>` : ''}${etiqueta(d)}</div>
     <div class="concepto">${esc(i.concepto)}</div>
+    ${i.deseo ? `<div class="ve">Toca: ${esc(i.deseo)}</div>` : ''}
     <div class="hook">“${esc(i.hook_idea)}”</div>
     <div class="ve">Se ve: ${esc(i.hook_visual)}</div>
     ${origen(i)}
+    ${(i.loops || []).length ? `<ol class="loops">${i.loops.map((l) => `<li>${esc(l.abre)} → ${esc(l.cierra)}</li>`).join('')}</ol>` : ''}
+    ${i.valor ? `<div class="ve">Se lleva: ${esc(i.valor)}</div>` : ''}
     <details><summary>Más</summary><dl>
+      ${i.guion_hablado ? `<dt>Guion</dt><dd><pre>${esc(i.guion_hablado)}</pre></dd>` : ''}
+      ${i.prueba ? `<dt>Prueba A/B</dt><dd>${esc(i.prueba.variable)}: ${esc(i.prueba.como || i.prueba.version)}</dd>` : ''}
       <dt>Por qué se queda</dt><dd>${esc(i.cuerpo)}</dd>
       <dt>BeatGaler</dt><dd>${esc(i.beatgaler)}</dd>
       <dt>Final</dt><dd>${esc(i.cta)}</dd></dl></details>

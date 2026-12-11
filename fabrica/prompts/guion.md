@@ -11,7 +11,7 @@ You write the script for a cheap sketch video (boceto) of a short vertical video
 ## Available pieces (only these: {{NOMBRES_PIEZAS}})
 {{PIEZAS}}
 
-Piece actions fire when the voice says the word (a click on `trap` when "trap" is heard). Use words in `voz` that match the actions.
+Piece actions fire when the voice says the word (a click on `trap` when "trap" is heard). The voice is never changed to fit a piece: choose pieces that fit what is said.
 `imagen` is a PLACEHOLDER box with text, not a picture: it looks bad. Use it at most once per script, never in the first scene, and only for a real-world photo (a person, a place, a physical object) that no other piece can draw. For it use only `pedido`, never `archivo`. Do not use `avatar`.
 Beat covers, numbers, rankings and "beat 1 / beat 2" moments are `portada` (a real cover full screen with a word or number). Words and slogans are `texto`. The app is `gallery`, files are `finder`, messages are `chat`.
 
@@ -25,8 +25,10 @@ Beat covers, numbers, rankings and "beat 1 / beat 2" moments are `portada` (a re
 {{ESTILO}}
 
 ## Rules
-- English voice. Short scenes: one short sentence each (2–9 words). 4–9 scenes. Total under ~20 s.
-- Something big happens in the first scene. No preamble.
+- The voice lines ARE the idea's `guion_hablado`, in order, one scene per sentence (split long sentences). You may cut words, never add new claims or change the meaning.
+- The pieces show what the voice does not say (the proof, the reaction, the screen); they never just illustrate the sentence word for word.
+- The idea's `hook_visual` is the first scene; its `loops` are the order of the video.
+- If the idea has `prueba`, it is an A/B test: do exactly what `prueba.como` says about `prueba.variable`, and nothing else differs from its pair.
 - High rhythm; vary pieces; do not repeat words without a reason.
 - The `cta` is short: a variant of "Comment galer and I'll send you the link." with `"pieza": "cta"`.
 - Do not invent product features. If the idea is v2, show the feature as the idea describes it.

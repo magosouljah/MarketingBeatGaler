@@ -40,10 +40,12 @@ PIEZAS = PRODUCCION / 'piezas'
 ESTILO = PRODUCCION / 'ESTILO-REFERENCIAS.md'
 VIDEOS = Path(os.environ.get('FABRICA_VIDEOS', r'E:\777\marketing-videos'))
 
-CAMPOS = ('id', 'fuente', 'referencias', 'concepto', 'hook_idea', 'hook_visual', 'cuerpo',
-          'estrategias', 'beatgaler', 'v2', 'cta', 'formato')
-OPCIONALES = ('receta',)
-TEXTOS = ('concepto', 'hook_idea', 'hook_visual', 'cuerpo', 'beatgaler', 'cta')
+CAMPOS = ('id', 'fuente', 'referencias', 'concepto', 'deseo', 'hook_idea', 'hook_visual', 'loops', 'valor',
+          'cuerpo', 'estrategias', 'beatgaler', 'guion_hablado', 'v2', 'cta', 'formato')
+OPCIONALES = ('receta', 'prueba')
+TEXTOS = ('concepto', 'deseo', 'hook_idea', 'hook_visual', 'valor', 'cuerpo', 'beatgaler', 'guion_hablado', 'cta')
+LOOPS_MIN, LOOPS_MAX = 2, 4
+PRUEBAS = CONOCIMIENTO / 'pruebas-activas.json'   # pregunta del árbol que se prueba con pares A/B
 FUENTES = ('adaptada', 'mezclada', 'propia')
 VEREDICTOS = {'idea': ('descartar', 'seguir'), 'boceto': ('aprobar', 'ajustar'), 'final': ('aprobar', 'ajustar')}
 CON_FRASE = ('descartar', 'ajustar')
@@ -158,6 +160,15 @@ def validar_idea(d):
         err.append('v2 debe ser true/false')
     if d['formato'] != 'hyperframes':
         err.append(f'formato no válido: {d["formato"]!r}')
+    lp = d['loops']
+    if not (isinstance(lp, list) and LOOPS_MIN <= len(lp) <= LOOPS_MAX
+            and all(isinstance(x, dict) and str(x.get('abre') or '').strip() and str(x.get('cierra') or '').strip() for x in lp)):
+        err.append(f'loops: {LOOPS_MIN}–{LOOPS_MAX} pasos con abre y cierra')
+    if 'prueba' in d:
+        pr = d['prueba']
+        if not (isinstance(pr, dict) and pr.get('version') in ('A', 'B')
+                and all(isinstance(pr.get(k), str) and pr[k].strip() for k in ('pregunta', 'variable', 'par'))):
+            err.append('prueba: pregunta, variable, par y version A|B')
     return err
 
 
@@ -167,12 +178,15 @@ def validar_lote(lote):
     err = []
     if not re.match(r'^\d{4}-\d{2}-\d{2}$', str(lote['fecha'])):
         err.append('fecha del lote no válida')
-    vistos = set()
+    vistos, pares = set(), {}
     for i in lote['ideas']:
         err += [f'{i.get("id", "?")}: {e}' for e in validar_idea(i)]
         if i.get('id') in vistos:
             err.append(f'id repetido: {i["id"]}')
         vistos.add(i.get('id'))
+        if isinstance(i.get('prueba'), dict):
+            pares.setdefault(i['prueba'].get('par'), []).append(i['prueba'].get('version'))
+    err += [f'par {k} incompleto: {sorted(v)}' for k, v in pares.items() if sorted(v) != ['A', 'B']]
     return err
 
 
@@ -317,6 +331,10 @@ def conocimiento():
     reels = reels_research()
     return {
         'comprador': leer(CONOCIMIENTO / 'comprador.md'),
+        'arbol': leer(CONOCIMIENTO / 'ARBOL.md'),
+        'como_habla': leer(CONOCIMIENTO / 'como-habla.md'),
+        'loops': leer(CONOCIMIENTO / 'loops-referencias.md'),
+        'prueba': prueba_activa(),
         'estrategias': leer(CONOCIMIENTO / 'estrategias-retencion.csv'),
         'referencias': texto_reels(reels),
         'recetas': '\n\n'.join(f'### {p.stem}\n{leer(p).strip()}' for p in recetas),
@@ -369,10 +387,36 @@ def tandas(n):
     return [min(TANDA, n - k) for k in range(0, n, TANDA)]
 
 
+def prueba_activa():
+    """{"pares": 4, "pregunta": "B5", "titulo", "variable", "A", "B"} o None si no hay prueba activa."""
+    try:
+        d = json.loads(leer(PRUEBAS) or 'null')
+    except json.JSONDecodeError:
+        return None
+    return d if isinstance(d, dict) and d.get('pares') and all(d.get(k) for k in ('pregunta', 'variable', 'A', 'B')) else None
+
+
+def pares_de(cantidad, prueba):
+    """Pares A/B que caben en una tanda: los pedidos, sin pasar de la mitad de la tanda."""
+    return min(int(prueba['pares']), cantidad // 2) if prueba else 0
+
+
+def texto_prueba(prueba, pares):
+    if not pares:
+        return '(no A/B test in this batch: write 0 pair ideas)'
+    return (f'Tree question {prueba["pregunta"]}: {prueba.get("titulo", "")}\n'
+            f'The ONLY difference between A and B: {prueba["variable"]}\n'
+            f'- Version A: {prueba["A"]}\n- Version B: {prueba["B"]}')
+
+
 def prompt_ideas(numero, cantidad, con):
-    a, m, p = reparto(cantidad, bool(con['ids_referencias']))
+    pares = pares_de(cantidad, con.get('prueba')) if numero == 1 else 0
+    a, m, p = reparto(cantidad - 2 * pares, bool(con['ids_referencias']))
     return plantilla('ideas', {
         'TANDA': numero, 'CANTIDAD': cantidad, 'ADAPTADAS': a, 'MEZCLADAS': m, 'PROPIAS': p,
+        'PARES': pares, 'IDEAS_PAR': 2 * pares, 'PRUEBA': texto_prueba(con.get('prueba'), pares),
+        'ARBOL': o_nada(con.get('arbol', '')), 'COMO_HABLA': o_nada(con.get('como_habla', '')),
+        'LOOPS': o_nada(con.get('loops', '')),
         'COMPRADOR': o_nada(con['comprador']), 'ESTRATEGIAS': o_nada(con['estrategias']),
         'REFERENCIAS': o_nada(con['referencias'], '(no references yet: all ideas are `propia`)'),
         'RECETAS': o_nada(con['recetas']), 'ESTILO': o_nada(con['estilo']),
@@ -396,6 +440,13 @@ def normalizar(cruda, con):
         i['referencias'] = []
     i['v2'] = i['v2'] is True
     i['formato'] = 'hyperframes'
+    i['loops'] = [{'abre': str(x.get('abre') or '').strip(), 'cierra': str(x.get('cierra') or '').strip()}
+                  for x in (i['loops'] or []) if isinstance(x, dict)]
+    pr = cruda.get('prueba')
+    if isinstance(pr, dict) and pr.get('version') in ('A', 'B') and con.get('prueba'):
+        i['prueba'] = {'pregunta': con['prueba']['pregunta'], 'variable': con['prueba']['variable'],
+                       'par': str(pr.get('par') or '').strip(), 'version': pr['version'],
+                       'como': con['prueba'][pr['version']]}
     nombre = str(cruda.get('receta') or '').strip()
     i['receta'] = nombre if nombre in recetas_disponibles() else ''
     return i
@@ -413,7 +464,69 @@ def quitar_parecidas(ideas, umbral=PARECIDO):
     return salida
 
 
-def generar_ideas(fecha, n, modelo, llm=claude, hilos=4, refrescar=True):
+def pares_completos(ideas):
+    """Ideas libres + pares A/B completos (renumerados P1, P2...). Un par al que le falta una versión se quita."""
+    libres, grupos = [], {}
+    for i in ideas:
+        if 'prueba' in i:
+            grupos.setdefault(i['prueba']['par'], {})[i['prueba']['version']] = i
+        else:
+            libres.append(i)
+    pares = []
+    for k, g in enumerate((g for g in grupos.values() if set(g) == {'A', 'B'}), 1):
+        for v in ('A', 'B'):
+            pares.append({**g[v], 'prueba': {**g[v]['prueba'], 'par': f'P{k}'}})
+    return pares, libres
+
+
+def prompt_revisor(ideas):
+    return plantilla('revisor', {'IDEAS': json.dumps(ideas, ensure_ascii=False, indent=1)})
+
+
+def aplicar_revision(ideas, revision, con):
+    """Aplica el veredicto del revisor: pasa → igual; corregida y válida → la corregida (conserva la prueba);
+    si no, fuera. Un veredicto que falta deja la idea como estaba."""
+    veredictos = {}
+    for r in (revision.get('ideas') if isinstance(revision, dict) else None) or []:
+        if isinstance(r, dict) and isinstance(r.get('indice'), int):
+            veredictos[r['indice']] = r
+    salida, quitadas = [], []
+    for k, i in enumerate(ideas):
+        r = veredictos.get(k)
+        if not r or r.get('pasa') is True:
+            salida.append(i)
+            continue
+        c = normalizar({**i, **r['corregida']}, con) if isinstance(r.get('corregida'), dict) else None
+        if c is not None:
+            if 'prueba' in i:
+                c['prueba'] = i['prueba']
+            c['fuente'], c['referencias'] = i['fuente'], i['referencias']
+        if c is not None and not validar_idea({'id': 'I-00000000-000', **c}):
+            salida.append(c)
+        else:
+            quitadas.append(f'{i["concepto"][:60]} → {r.get("motivo", "")}')
+    return salida, quitadas
+
+
+def revisar_ideas(ideas, modelo, llm, prompts, con):
+    """Una pasada del revisor sobre el lote. Si falla, el lote sigue sin revisar (se avisa)."""
+    if not ideas:
+        return ideas
+    texto = prompt_revisor(ideas)
+    (prompts / 'revisor.md').write_text(texto, encoding='utf-8')
+    try:
+        resp = llm(texto, modelo)
+        (prompts / 'revisor.respuesta.txt').write_text(resp, encoding='utf-8')
+        salida, quitadas = aplicar_revision(ideas, extraer_json(resp), con)
+    except Exception as e:  # noqa: BLE001 — el lote vale aunque el revisor falle
+        print(f'revisor falló, lote sin revisar: {e}', file=sys.stderr)
+        return ideas
+    for q in quitadas:
+        print(f'quitada por el revisor: {q}', file=sys.stderr)
+    return salida
+
+
+def generar_ideas(fecha, n, modelo, llm=claude, hilos=4, refrescar=True, revisor=True):
     destino = carpeta(fecha) / 'ideas.json'
     if destino.exists():
         sys.exit(f'Ya existe {destino}; bórralo o usa otra --fecha.')
@@ -449,14 +562,17 @@ def generar_ideas(fecha, n, modelo, llm=claude, hilos=4, refrescar=True):
             print(f'descartada por contrato: {"; ".join(err)}', file=sys.stderr)
             continue
         validas.append(i)
-    unicas = quitar_parecidas(validas)
+    if revisor:
+        validas = revisar_ideas(validas, modelo, llm, prompts, con)
+    pares, libres = pares_completos(validas)
+    unicas = pares + quitar_parecidas(libres)
     ideas = [{'id': f'I-{prefijo}-{k:03d}', **i} for k, i in enumerate(unicas, 1)]
     lote = {'fecha': fecha[:10], 'generador': 'claude-cli', 'ideas': ideas}
     err = validar_lote(lote)
     if err:
         sys.exit('Lote no válido: ' + '; '.join(err[:5]))
     escribir_json(destino, lote)
-    print(f'{len(ideas)} ideas ({len(crudas)} recibidas, {len(validas) - len(unicas)} casi iguales) → {destino}')
+    print(f'{len(ideas)} ideas, {len(pares) // 2} pares A/B ({len(crudas)} recibidas) → {destino}')
     return lote
 
 
@@ -869,6 +985,7 @@ def main(argv=None):
     o.add_argument('--n', type=int, default=20)
     o.add_argument('--modelo', default='opus')
     o.add_argument('--sin-jueces', action='store_true')
+    o.add_argument('--sin-revisor', action='store_true', help='no pasar las ideas por el revisor de la cadena')
     o = sub.add_parser('revisar', help='página local de revisión')
     o.add_argument('--puerto', type=int, default=5170)
     o.add_argument('--no-abrir', action='store_true')
@@ -886,7 +1003,7 @@ def main(argv=None):
 
     if a.orden == 'ideas':
         fecha = comprobar_fecha(a.fecha)
-        generar_ideas(fecha, a.n, a.modelo)
+        generar_ideas(fecha, a.n, a.modelo, revisor=not a.sin_revisor)
         if not a.sin_jueces:   # puntuar siempre: las notas guardadas sirven luego para calibrar
             r = subprocess.run([sys.executable, str(RAIZ / 'jueces' / 'jueces.py'), 'puntuar',
                                 str(carpeta(fecha) / 'ideas.json')])
