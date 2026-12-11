@@ -38,4 +38,4 @@ El video entero sale de la voz. Cada frase se recorta a su sonido (edge-tts deja
 
 ## Voz de los finales (ElevenLabs)
 
-El boceto usa edge-tts (`voz.py`, gratis). Los finales usan ElevenLabs con la voz «Ken» (elegida por el propietario el 2026-12-11): `voz_eleven.py`, con la misma forma que `voz.sintetizar` (mp3 y el instante de cada palabra) y caché en `.cache/elevenlabs/`. La voz, el modelo y los ajustes están en `elevenlabs.json`. La clave es secreta y está en la variable de entorno `ELEVENLABS_API_KEY`; nunca se escribe en el repositorio. Sin `voice_id` la fábrica no lanza ningún final.
+El boceto usa edge-tts (`voz.py`, gratis). Los finales usan ElevenLabs con la voz «Ken» (elegida por el propietario el 2026-12-11; Turbo 2.5, estabilidad 0,6): `voz_eleven.py`, con la misma forma que `voz.sintetizar` (mp3 y el instante de cada palabra) y caché en `.cache/elevenlabs/`. La voz, el modelo y los ajustes están en `elevenlabs.json`. La clave es secreta y está en la variable de entorno `ELEVENLABS_API_KEY`; nunca se escribe en el repositorio. Sin `voice_id` la fábrica no lanza ningún final.

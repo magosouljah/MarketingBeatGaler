@@ -1,7 +1,10 @@
 {
   "voz": "Ken",
   "voice_id": "UwYZo61f8CUbJDbL8gb3",
-  "modelo": "eleven_multilingual_v2",
-  "ajustes": {"stability": 0.5, "similarity_boost": 0.75},
-  "nota": "Voz de los finales elegida por el propietario el 2026-12-11. voice_id: el de «Ken» en ElevenLabs (Voices → Copy voice ID). La clave NO va aquí: variable de entorno ELEVENLABS_API_KEY."
+  "modelo": "eleven_turbo_v2_5",
+  "ajustes": {
+    "stability": 0.6,
+    "similarity_boost": 0.75
+  },
+  "nota": "Voz de los finales elegida por el propietario el 2026-12-11: Ken con Turbo 2.5, estabilidad 0,6 (la 0,5 de multilingual_v2 metía pausas dentro de la frase). La clave NO va aquí: variable de entorno ELEVENLABS_API_KEY."
 }

@@ -67,9 +67,9 @@ def palabras_de(alineacion):
     return salida
 
 
-def pedir(texto, voz, modelo, velocidad):
+def pedir(texto, voz, modelo, velocidad, ajustes):
     cuerpo = {'text': texto, 'model_id': modelo,
-              'voice_settings': {**CONFIG.get('ajustes', {}), 'speed': velocidad}}
+              'voice_settings': {**ajustes, 'speed': velocidad}}
     req = urllib.request.Request(API.format(voz), data=json.dumps(cuerpo).encode('utf-8'),
                                  headers={'xi-api-key': clave(), 'Content-Type': 'application/json'})
     for espera in (3, 10, 30, None):
@@ -86,17 +86,18 @@ def pedir(texto, voz, modelo, velocidad):
         time.sleep(espera)
 
 
-def sintetizar(texto, destino, voz=None, velocidad='+18%', modelo=None):
+def sintetizar(texto, destino, voz=None, velocidad='+18%', modelo=None, ajustes=None):
     """Escribe `destino` (mp3) y devuelve (segundos, palabras con ini/fin relativos), como voz.sintetizar."""
     voz = voz or CONFIG.get('voice_id')
     if not voz:
         raise RuntimeError(f'falta voice_id de «{CONFIG.get("voz")}» en elevenlabs.json')
     modelo = modelo or CONFIG.get('modelo', 'eleven_multilingual_v2')
     vel = factor(velocidad)
-    h = hashlib.sha256(json.dumps([texto, voz, modelo, vel, CONFIG.get('ajustes')], ensure_ascii=False).encode()).hexdigest()[:16]
+    ajustes = CONFIG.get('ajustes', {}) if ajustes is None else ajustes
+    h = hashlib.sha256(json.dumps([texto, voz, modelo, vel, ajustes], ensure_ascii=False).encode()).hexdigest()[:16]
     mp3, meta = CACHE / f'{h}.mp3', CACHE / f'{h}.json'
     if not (mp3.is_file() and meta.is_file()):
-        d = pedir(texto, voz, modelo, vel)
+        d = pedir(texto, voz, modelo, vel, ajustes)
         CACHE.mkdir(parents=True, exist_ok=True)
         mp3.write_bytes(base64.b64decode(d['audio_base64']))
         meta.write_text(json.dumps({'texto': texto, 'palabras': palabras_de(d.get('alignment') or d['normalized_alignment'])},
