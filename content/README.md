@@ -5,7 +5,7 @@ Lo que usa el [bloque 4 (Producción)](../pipeline/4-produccion/README.md) para 
 | Carpeta | Qué hay |
 |---|---|
 | [videos/](videos/README.md) | Un directorio por video, con `BRIEF.md`, `project/` y `tools/` |
-| [assets/](assets/) | Portadas, voces en off, frases grabadas y recursos de audio reutilizables |
+| [assets/](assets/README.md) | **La** carpeta de recursos: iconos (FLP, ALS), portadas, efectos, grano, fuentes, voces y frases grabadas. Los videos los usan siempre |
 | [research/](research/INBOX.md) | Referencias visuales y su análisis fotograma a fotograma |
 | [design-references/](design-references/FIRST-VIDEO-REFERENCES.md) | Referencias de diseño |
 

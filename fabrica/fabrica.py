@@ -983,7 +983,8 @@ def pistas_video(etapa, vid, mp4):
         for k, (t, desc) in enumerate(visual):
             ini = t if t is not None else (voces[k][0] if k < len(voces) else None)
             f = max([j for j, (tv, _) in enumerate(voces) if ini is not None and tv <= ini + 0.01] or [0])
-            escenas.append({'visual': desc, 'frase': f, 'palabra': 0, 'desfase': 0, 'ini': ini, 'fin': None, 'cta': False})
+            desfase = round(ini - voces[f][0], 3) if ini is not None and voces else 0   # la escena empieza en su segundo, no en el de la frase
+            escenas.append({'visual': desc, 'frase': f, 'palabra': 0, 'desfase': desfase, 'ini': ini, 'fin': None, 'cta': False})
         for a, b in zip(escenas, escenas[1:] + [None]):
             a['fin'] = b['ini'] if b else dur
     velocidad = None
@@ -1274,6 +1275,22 @@ def buscar_video(etapa, vid):
     return hechos[-1] if hechos else None
 
 
+ASSETS = REPO / 'content' / 'assets'
+
+
+def lista_assets():
+    """Inventario de content/assets para el encargo del final: carpeta → archivos (las largas, resumidas)."""
+    if not ASSETS.is_dir():
+        return '(no hay carpeta de assets)'
+    lineas = []
+    for d in sorted(x for x in ASSETS.rglob('*') if x.is_dir()):
+        archivos = sorted(f.name for f in d.iterdir() if f.is_file())
+        if archivos:
+            muestra = ', '.join(archivos if len(archivos) <= 30 else archivos[:5] + [f'… ({len(archivos)} en total)'])
+            lineas.append(f'- `{d.relative_to(REPO).as_posix()}/`: {muestra}')
+    return '\n'.join(lineas)
+
+
 def preparar_final(vid):
     fecha, idea = buscar_idea(vid)
     gp = carpeta(fecha) / 'guiones' / f'{vid}.json'
@@ -1298,7 +1315,12 @@ def preparar_final(vid):
         f'primera línea `{vid} · <segundos> s`, luego `GUION VISUAL` con una línea por escena «1. [ 0.10s] lo que se ve» '
         '(el segundo en que empieza la escena), una línea vacía y `VOZ` con una línea por frase «[ 2.24s] frase» '
         '(el segundo en que empieza). Escenas y frases van por separado: una escena puede cubrir media frase o varias. '
-        'La página de revisión lee ese .txt para mostrar y editar el video.', '',
+        'La página de revisión lee ese .txt para mostrar y editar el video. Si tienes el instante de cada palabra, deja además '
+        f'`{vid}.tiempos.json` como el del boceto (`duracion`, `frases` [texto, ini, fin, palabras], `escenas` [ini, fin, visual]).', '',
+        '## Assets del propietario (obligatorio)',
+        'Usar siempre los de `content/assets/` (ver su README.md): un icono, sonido, textura, portada o fuente que esté ahí no se '
+        'redibuja ni se sustituye. Archivos de proyecto en pantalla (Finder, archivos que vuelan o se juntan) = `iconos/flp.png` '
+        '(FL Studio) o `iconos/als.png` (Ableton); efectos de `sfx/`; texto con `fuentes/`.', lista_assets(), '',
         '## Duración (regla fija del propietario)',
         '- Lo más corto posible: cada escena dura lo que necesita su voz, sin silencios ni planos que se alarguen; cortes pegados a la voz.',
         '- Voz a 1,15–1,2x. Cada frase sin silencio propio delante ni detrás (recortada al sonido); la pausa entre frases la decide el guion.',
