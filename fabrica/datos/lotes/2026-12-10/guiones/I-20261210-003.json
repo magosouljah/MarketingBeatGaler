@@ -1,0 +1,157 @@
+{
+  "id": "I-20261210-003",
+  "escenas": [
+    {
+      "voz": "If your laptop got stolen tonight, how much would you lose?",
+      "pieza": "texto",
+      "datos": {
+        "texto": "STOLEN",
+        "fondo": "#b3121b"
+      }
+    },
+    {
+      "voz": "Your MP3s?",
+      "pieza": "finder",
+      "datos": {
+        "titulo": "MP3 bounces",
+        "items": 214
+      }
+    },
+    {
+      "voz": "Nah.",
+      "pieza": "texto",
+      "datos": {
+        "texto": "NAH"
+      }
+    },
+    {
+      "voz": "Half of 'em are on your phone or on YouTube.",
+      "pieza": "portada",
+      "datos": {
+        "texto": "STILL OUT THERE",
+        "tag": "uploaded",
+        "n": 2
+      }
+    },
+    {
+      "voz": "That ain't the scary part.",
+      "pieza": "texto",
+      "datos": {
+        "texto": "WORSE",
+        "alinear": "izquierda"
+      }
+    },
+    {
+      "voz": "The projects are.",
+      "pieza": "finder",
+      "datos": {
+        "titulo": "FL Projects",
+        "items": 347,
+        "vuelan": "projects"
+      }
+    },
+    {
+      "voz": "Artist wants stems, a new mix, a longer version.",
+      "pieza": "chat",
+      "datos": {
+        "nombre": "noirvelle",
+        "mensajes": [
+          {
+            "de": "ellos",
+            "texto": "that beat is **the one**",
+            "palabra": "Artist"
+          },
+          {
+            "de": "ellos",
+            "texto": "send me the **stems**",
+            "palabra": "stems"
+          },
+          {
+            "de": "ellos",
+            "texto": "need a **new mix** too",
+            "palabra": "mix"
+          },
+          {
+            "de": "ellos",
+            "texto": "and a **longer** version",
+            "palabra": "longer"
+          }
+        ]
+      }
+    },
+    {
+      "voz": "Without the FLP, you can't give him nothing.",
+      "pieza": "chat",
+      "datos": {
+        "nombre": "noirvelle",
+        "mensajes": [
+          {
+            "de": "ellos",
+            "texto": "u there??",
+            "palabra": "Without"
+          },
+          {
+            "de": "yo",
+            "texto": "i lost the project...",
+            "palabra": "FLP"
+          },
+          {
+            "de": "ellos",
+            "texto": "nvm, i'll use another beat",
+            "palabra": "nothing"
+          }
+        ]
+      }
+    },
+    {
+      "voz": "So do this test today.",
+      "pieza": "texto",
+      "datos": {
+        "texto": "TEST IT TODAY"
+      }
+    },
+    {
+      "voz": "Go to another computer.",
+      "pieza": "imagen",
+      "datos": {
+        "pedido": "A different computer, not yours, open on a desk in another room"
+      }
+    },
+    {
+      "voz": "Try to download the project of your best beat.",
+      "pieza": "gallery",
+      "datos": {
+        "seleccionar": 1
+      }
+    },
+    {
+      "voz": "Can't?",
+      "pieza": "texto",
+      "datos": {
+        "texto": "CAN'T?"
+      }
+    },
+    {
+      "voz": "You're at risk.",
+      "pieza": "texto",
+      "datos": {
+        "texto": "AT RISK",
+        "fondo": "#b3121b"
+      }
+    },
+    {
+      "voz": "Mine are all in BeatGaler, so I pass that test from anywhere.",
+      "pieza": "gallery",
+      "datos": {
+        "filtrar": [
+          "trap"
+        ],
+        "seleccionar": 3
+      }
+    }
+  ],
+  "cta": {
+    "voz": "Comment galer and I'll send you the link, it's free to try.",
+    "pieza": "cta"
+  }
+}

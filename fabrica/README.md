@@ -62,11 +62,11 @@ Cómo se hace un lote: las ideas salen del árbol (`conocimiento/ARBOL.md`), de 
 Una línea por decisión del propietario; la última por `(id, etapa)` manda.
 
 ```json
-{"fecha": "2026-12-10T18:02:00", "id": "I-20261210-007", "etapa": "idea|boceto|final", "veredicto": "descartar|seguir|ajustar|aprobar", "frase": "por qué (opcional salvo al descartar o ajustar)"}
+{"fecha": "2026-12-10T18:02:00", "id": "I-20261210-007", "etapa": "idea|boceto|final", "veredicto": "descartar|seguir|ajustar|aprobar", "frase": "por qué (opcional salvo al descartar o ajustar)", "momento": {"desde": 2.0, "hasta": 5.5}}
 ```
 
 - Etapa `idea`: `descartar` (con frase), `seguir` o `ajustar` (con frase: sigue, y el guion del boceto se escribe ya con ese cambio). Lo no marcado al cerrar el lote cuenta como `seguir`.
-- Etapa `boceto` y `final`: `aprobar` o `ajustar` (con frase).
+- Etapa `boceto` y `final`: `aprobar` o `ajustar` (con frase). Un `ajustar` puede llevar `momento` (segundos del video): en la página se marca con `[` y `]` y se comenta con `c`. Cada comentario se guarda aparte; al rehacer el guion o preparar el final, cada uno va con las escenas que caen en ese tramo.
 - La frase es la opinión del propietario, no una ley: alimenta al juez de su gusto.
 
 ### Guion — `datos/lotes/AAAA-MM-DD/guiones/<id>.json`

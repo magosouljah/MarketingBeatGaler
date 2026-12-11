@@ -161,6 +161,23 @@ class Decisiones(Aislado):
         self.assertEqual(ult[(vid, 'idea')]['veredicto'], 'seguir')
         self.assertEqual(ult[(vid, 'boceto')]['frase'], 'más rápido')
 
+    def test_comentario_con_momento(self):
+        vid = 'I-20261210-001'
+        d = fb.anotar({'id': vid, 'etapa': 'boceto', 'veredicto': 'ajustar', 'frase': 'más rápido',
+                       'momento': {'desde': 2.04, 'hasta': 5.5}})
+        self.assertEqual(d['momento'], {'desde': 2.04, 'hasta': 5.5})
+        with self.assertRaises(ValueError):
+            fb.anotar({'id': vid, 'etapa': 'boceto', 'veredicto': 'ajustar', 'frase': 'x', 'momento': {'desde': 5, 'hasta': 2}})
+        with self.assertRaises(ValueError):
+            fb.anotar({'id': vid, 'etapa': 'idea', 'veredicto': 'ajustar', 'frase': 'x', 'momento': {'desde': 1, 'hasta': 2}})
+        visual = 'X · 12 s\n\n[ 0.10s] Line one.   (pantalla: a)\n[ 2.24s] Line two.\n[ 5.42s] Line three.\n[ 7.97s] Line four.'
+        t = fb.texto_frase(d, visual)
+        self.assertIn('[2.0–5.5 s', t)
+        self.assertIn('Line two.', t)
+        self.assertIn('Line three.', t)
+        self.assertNotIn('Line four.', t)
+        self.assertEqual(fb.texto_frase({'frase': 'general'}, visual), 'general')
+
     def test_anotar_rechaza(self):
         with self.assertRaises(ValueError):
             fb.anotar({'id': 'I-20261210-001', 'etapa': 'idea', 'veredicto': 'descartar'})

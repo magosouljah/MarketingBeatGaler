@@ -1,0 +1,156 @@
+{
+  "id": "I-20261210-013",
+  "escenas": [
+    {
+      "voz": "Why do the same producers always land the placement?",
+      "pieza": "chat",
+      "datos": {
+        "nombre": "noirvelle",
+        "mensajes": [
+          {
+            "de": "ellos",
+            "texto": "story: **need beats** 👀",
+            "palabra": "Why"
+          },
+          {
+            "de": "ellos",
+            "texto": "47 producers replied",
+            "palabra": "producers"
+          }
+        ]
+      }
+    },
+    {
+      "voz": "It's not better beats.",
+      "pieza": "texto",
+      "datos": {
+        "texto": "NOT BETTER BEATS"
+      }
+    },
+    {
+      "voz": "They send first.",
+      "pieza": "chat",
+      "datos": {
+        "nombre": "noirvelle",
+        "mensajes": [
+          {
+            "de": "yo",
+            "texto": "got you. sent 🔗",
+            "palabra": "send"
+          },
+          {
+            "de": "ellos",
+            "texto": "damn that was **quick**",
+            "palabra": "first"
+          }
+        ]
+      }
+    },
+    {
+      "voz": "And there's a trick to sending that fast.",
+      "pieza": "portada",
+      "datos": {
+        "texto": "TRICK #1",
+        "tag": "send faster",
+        "n": 1
+      }
+    },
+    {
+      "voz": "No digging through folders.",
+      "pieza": "finder",
+      "datos": {
+        "titulo": "Beats",
+        "items": 847
+      }
+    },
+    {
+      "voz": "They filter by sound. Dark, bouncy, for singers.",
+      "pieza": "gallery",
+      "datos": {
+        "filtrar": [
+          "dark",
+          "bouncy",
+          "singers"
+        ]
+      }
+    },
+    {
+      "voz": "That's my BeatGaler, tags on everything.",
+      "pieza": "gallery",
+      "datos": {
+        "filtrar": [
+          "dark",
+          "bouncy",
+          "singers"
+        ],
+        "seleccionar": 3
+      }
+    },
+    {
+      "voz": "But trick two is the one nobody tells you.",
+      "pieza": "texto",
+      "datos": {
+        "texto": "TRICK #2",
+        "fondo": "#000000"
+      }
+    },
+    {
+      "voz": "They send three, not ten.",
+      "pieza": "portada",
+      "datos": {
+        "texto": "3",
+        "tag": "not 10",
+        "n": 3
+      }
+    },
+    {
+      "voz": "Send ten beats, the artist skips half.",
+      "pieza": "chat",
+      "datos": {
+        "nombre": "noirvelle",
+        "mensajes": [
+          {
+            "de": "yo",
+            "texto": "beat_01 … beat_10 📎",
+            "palabra": "ten"
+          },
+          {
+            "de": "ellos",
+            "texto": "bro i only played like 4 😅",
+            "palabra": "skips"
+          }
+        ]
+      }
+    },
+    {
+      "voz": "But three picked for him?",
+      "pieza": "gallery",
+      "datos": {
+        "seleccionar": 3
+      }
+    },
+    {
+      "voz": "Feels like you made 'em for him.",
+      "pieza": "chat",
+      "datos": {
+        "nombre": "noirvelle",
+        "mensajes": [
+          {
+            "de": "yo",
+            "texto": "3 for you 🔗",
+            "palabra": "Feels"
+          },
+          {
+            "de": "ellos",
+            "texto": "wait… did you make these **for me**?? 🔥",
+            "palabra": "made"
+          }
+        ]
+      }
+    }
+  ],
+  "cta": {
+    "voz": "Comment galer and I'll send you the link.",
+    "pieza": "cta"
+  }
+}

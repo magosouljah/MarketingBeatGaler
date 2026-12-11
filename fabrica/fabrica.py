@@ -208,7 +208,32 @@ def validar_decision(d):
         err.append(f'veredicto no válido para {d["etapa"]}')
     if d['veredicto'] in CON_FRASE and not str(d.get('frase') or '').strip():
         err.append(f'«{d["veredicto"]}» necesita frase')
+    if 'momento' in d:
+        m = d['momento']
+        ok = isinstance(m, dict) and all(isinstance(m.get(k), (int, float)) and not isinstance(m.get(k), bool) for k in ('desde', 'hasta'))
+        if not ok or m['desde'] < 0 or m['hasta'] < m['desde'] or d['etapa'] == 'idea':
+            err.append('momento: {desde, hasta} en segundos, solo en boceto o final')
     return err
+
+
+RE_ESCENA = re.compile(r'^\[\s*([\d.]+)s\]\s*(.+)$')
+
+
+def escenas_txt(texto):
+    """[(segundo, línea)] del guion visual que boceto.py y los finales dejan junto al mp4."""
+    return [(float(m.group(1)), m.group(2).strip()) for m in map(RE_ESCENA.match, texto.splitlines()) if m]
+
+
+def texto_frase(d, guion_visual=''):
+    """Frase del propietario lista para un prompt; si señala un momento, dice qué escenas caen en él."""
+    m = d.get('momento')
+    if not m:
+        return d['frase']
+    escenas = escenas_txt(guion_visual)
+    dentro = [linea for k, (t, linea) in enumerate(escenas)
+              if t <= m['hasta'] and (escenas[k + 1][0] if k + 1 < len(escenas) else float('inf')) > m['desde']]
+    donde = f' (on screen then: {" / ".join(dentro)})' if dentro else ''
+    return f'[{m["desde"]:.1f}–{m["hasta"]:.1f} s{donde}] {d["frase"]}'
 
 
 def leer_decisiones(ruta=None):
@@ -235,6 +260,10 @@ def anotar(decision, ruta=None):
          'veredicto': decision.get('veredicto')}
     if str(decision.get('frase') or '').strip():
         d['frase'] = decision['frase'].strip()
+    if decision.get('momento') is not None:
+        m = decision['momento']
+        d['momento'] = {k: round(float(m[k]), 2) for k in ('desde', 'hasta')} if isinstance(m, dict) and all(
+            isinstance(m.get(k), (int, float)) for k in ('desde', 'hasta')) else m
     err = validar_decision(d)
     if err:
         raise ValueError('; '.join(err))
@@ -709,9 +738,11 @@ def hacer_bocetos(fecha, modelo, solo=None, llm=claude, render=render_boceto, hi
         gp = guiones / f'{vid}.json'
         if motivo != 'render':
             previo = json.loads(gp.read_text(encoding='utf-8')) if motivo == 'ajustar' and gp.is_file() else None
-            # los ajustes de la idea valen siempre; los del boceto, al rehacerlo
-            frases = [d['frase'] for d in decisiones if d['id'] == vid and d['veredicto'] == 'ajustar'
-                      and (d['etapa'] == 'idea' or (d['etapa'] == 'boceto' and motivo == 'ajustar'))]
+            # los ajustes de la idea valen siempre; los del boceto, los posteriores al guion actual
+            visual = leer(destino / f'{vid}.txt')
+            frases = [texto_frase(d, visual) for d in decisiones if d['id'] == vid and d['veredicto'] == 'ajustar'
+                      and (d['etapa'] == 'idea' or (d['etapa'] == 'boceto' and motivo == 'ajustar'
+                                                    and momento(d['fecha']) > mtime.get(vid, 0)))]
             texto = prompt_guion(ideas[vid], previo, frases)
             (prompts / f'guion-{vid}.md').write_text(texto, encoding='utf-8')
             resp = llm(texto, modelo)
@@ -751,7 +782,9 @@ def preparar_final(vid):
     fecha, idea = buscar_idea(vid)
     gp = carpeta(fecha) / 'guiones' / f'{vid}.json'
     decisiones = [d for d in leer_decisiones() if d['id'] == vid]
-    frases = [f'- [{d["etapa"]} {d["veredicto"]}] {d["frase"]}' for d in decisiones if d.get('frase')]
+    visual = {e: leer(v.with_suffix('.txt')) if (v := buscar_video(e, vid)) else '' for e in ('bocetos', 'finales')}
+    frases = [f'- [{d["etapa"]} {d["veredicto"]}] {texto_frase(d, visual["finales" if d["etapa"] == "final" else "bocetos"])}'
+              for d in decisiones if d.get('frase')]
     previo = ultimo_final_aprobado(vid)
     previo_mp4 = buscar_video('finales', previo['id']) if previo else None
     boceto = buscar_video('bocetos', vid)
@@ -837,6 +870,11 @@ def estado():
 
 def videos_de(etapa, fecha, ult):
     base = VIDEOS / etapa / fecha
+    nombre = 'boceto' if etapa == 'bocetos' else 'final'
+    notas = {}
+    for d in leer_decisiones():
+        if d['etapa'] == nombre and d.get('frase'):
+            notas.setdefault(d['id'], []).append({k: d[k] for k in ('fecha', 'veredicto', 'frase', 'momento') if k in d})
     conceptos = {}
     if leer_lote(fecha):
         conceptos = {i['id']: i for i in leer_lote(fecha)['ideas']}
@@ -851,7 +889,7 @@ def videos_de(etapa, fecha, ult):
                 idea = {}
         salida.append({'id': vid, 'video': f'/videos/{etapa}/{fecha}/{vid}.mp4', 'guion': leer(mp4.with_suffix('.txt')),
                        'concepto': idea.get('concepto', ''), 'hook_idea': idea.get('hook_idea', ''),
-                       'decision': ult.get((vid, 'boceto' if etapa == 'bocetos' else 'final'))})
+                       'decision': ult.get((vid, nombre)), 'notas': notas.get(vid, [])})
     return salida
 
 
@@ -949,7 +987,7 @@ class Revision(BaseHTTPRequestHandler):
             return self.responder(400, {'error': 'JSON no válido'})
         if self.path == '/api/decision':
             try:
-                return self.responder(200, anotar({k: cuerpo.get(k) for k in ('id', 'etapa', 'veredicto', 'frase')}))
+                return self.responder(200, anotar({k: cuerpo.get(k) for k in ('id', 'etapa', 'veredicto', 'frase', 'momento')}))
             except ValueError as e:
                 return self.responder(400, {'error': str(e)})
         if self.path == '/api/cerrar':

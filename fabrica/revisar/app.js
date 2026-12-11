@@ -1,13 +1,14 @@
 // Página de revisión de la fábrica. Teclado: i/b/f pestañas, j/k moverse,
-// ideas: 1–4 basura rápida, x otra razón, e ajustar (frase para el guion), s recuperar · bocetos y finales: a aprobar, e ajustar, espacio reproducir.
-const estado = { pestana: 'ideas', fecha: null, datos: null, foco: 0 };
+// ideas: 1–4 basura rápida, x otra razón, e ajustar (frase para el guion), s recuperar · bocetos y finales: a aprobar, e ajustar,
+// [ inicio, ] fin, c comentar ese tramo (o el segundo actual), espacio reproducir.
+const estado = { pestana: 'ideas', fecha: null, datos: null, foco: 0, marca: null };
 const $ = (s) => document.querySelector(s);
 const MOTIVOS = ['No se entiende', 'Aburrida', 'No vende BeatGaler', 'Repetida'];
 const ETAPA = { ideas: 'idea', bocetos: 'boceto', finales: 'final' };
 const AYUDA = {
   ideas: 'Lo que no marques sigue · 1–4 basura rápida · x otra razón · e ajustar · j/k moverse',
-  bocetos: 'j/k moverse · a aprobar · e ajustar · espacio reproducir',
-  finales: 'j/k moverse · a aprobar · e ajustar · espacio reproducir',
+  bocetos: 'j/k moverse · a aprobar · e ajustar · [ inicio · ] fin · c comentar ese momento · espacio reproducir',
+  finales: 'j/k moverse · a aprobar · e ajustar · [ inicio · ] fin · c comentar ese momento · espacio reproducir',
 };
 
 function esc(t) {
@@ -65,6 +66,24 @@ function tarjetaIdea(i) {
   </article>`;
 }
 
+function seg(t) {
+  return `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+}
+
+function notas(v) {
+  const n = (v.notas || []).filter((x) => x.veredicto === 'ajustar');
+  if (!n.length) return '';
+  return `<ul class="notas">${n.map((x) => x.momento
+    ? `<li><button class="tramo" data-desde="${x.momento.desde}" data-hasta="${x.momento.hasta}">${seg(x.momento.desde)}–${seg(x.momento.hasta)}</button> ${esc(x.frase)}</li>`
+    : `<li><span class="tramo">general</span> ${esc(x.frase)}</li>`).join('')}</ul>`;
+}
+
+function marcaTexto(id) {
+  const m = estado.marca && estado.marca.id === id ? estado.marca : null;
+  if (!m) return 'Sin tramo: c comenta el segundo actual';
+  return `Tramo: ${m.desde != null ? seg(m.desde) : '…'} – ${m.hasta != null ? seg(m.hasta) : '…'}`;
+}
+
 function tarjetaVideo(v) {
   const d = v.decision;
   return `<article class="tarjeta" data-id="${v.id}">
@@ -72,9 +91,13 @@ function tarjetaVideo(v) {
     <div class="concepto">${esc(v.concepto)}</div>
     <div class="video"><video src="${v.video}" controls preload="metadata" playsinline></video>
       <div><div class="hook">“${esc(v.hook_idea)}”</div><pre>${esc(v.guion || '(sin guion visual)')}</pre>
-        ${d && d.frase ? `<div class="frase">${esc(d.frase)}</div>` : ''}
+        ${notas(v)}
+        <div class="marca" data-marca="${v.id}">${marcaTexto(v.id)}</div>
         <div class="botones"><button class="accion" data-accion="aprobar">Aprobar <kbd>a</kbd></button>
-          <button class="accion" data-accion="ajustar">Ajustar <kbd>e</kbd></button></div></div></div>
+          <button class="accion" data-accion="ajustar">Ajustar general <kbd>e</kbd></button>
+          <button class="accion" data-tramo="desde">Inicio <kbd>[</kbd></button>
+          <button class="accion" data-tramo="hasta">Fin <kbd>]</kbd></button>
+          <button class="accion" data-comentar="1">Comentar aquí <kbd>c</kbd></button></div></div></div>
   </article>`;
 }
 
@@ -117,25 +140,71 @@ function pedirFrase(titulo) {
   });
 }
 
-async function decidir(veredicto, motivo = '') {
+async function decidir(veredicto, motivo = '', momento = null) {
   const t = tarjetas()[estado.foco];
   if (!t) return;
   const id = t.dataset.id;
   let frase = motivo;
   if (!frase && (veredicto === 'descartar' || veredicto === 'ajustar')) {
-    frase = await pedirFrase(`${veredicto === 'descartar' ? 'Basura' : 'Ajustar'} ${id}: ¿por qué?`);
+    const donde = momento ? ` en ${seg(momento.desde)}–${seg(momento.hasta)}` : '';
+    frase = await pedirFrase(`${veredicto === 'descartar' ? 'Basura' : 'Ajustar'} ${id}${donde}: ¿qué cambiarías?`);
     if (!frase) return;
   }
   const r = await fetch('/api/decision', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id, etapa: ETAPA[estado.pestana], veredicto, frase }),
+    body: JSON.stringify({ id, etapa: ETAPA[estado.pestana], veredicto, frase, momento }),
   });
   if (!r.ok) { alert((await r.json()).error); return; }
   const decision = await r.json();
-  elementos().find((x) => x.id === id).decision = decision;
+  const el = elementos().find((x) => x.id === id);
+  el.decision = decision;
+  if (decision.frase && el.notas) el.notas.push(decision);
+  if (momento) {   // un comentario de tramo deja la tarjeta enfocada para seguir comentando
+    estado.marca = null;
+    const foco = estado.foco;
+    pintar();
+    enfocar(foco, false);
+    return;
+  }
   const siguiente = estado.foco + 1;
   pintar();
   enfocar(siguiente);
+}
+
+function videoActual() {
+  const t = tarjetas()[estado.foco];
+  return t ? [t, t.querySelector('video')] : [null, null];
+}
+
+function marcar(lado) {
+  const [t, v] = videoActual();
+  if (!v) return;
+  const id = t.dataset.id;
+  if (!estado.marca || estado.marca.id !== id) estado.marca = { id, desde: null, hasta: null };
+  estado.marca[lado] = Math.round(v.currentTime * 10) / 10;
+  const m = estado.marca;
+  if (m.desde != null && m.hasta != null && m.hasta < m.desde) [m.desde, m.hasta] = [m.hasta, m.desde];
+  t.querySelector('.marca').textContent = marcaTexto(id);
+}
+
+function comentar() {
+  const [t, v] = videoActual();
+  if (!v) return;
+  v.pause();
+  const ahora = Math.round(v.currentTime * 10) / 10;
+  const m = estado.marca && estado.marca.id === t.dataset.id ? estado.marca : {};
+  const desde = m.desde ?? (m.hasta != null ? m.hasta : Math.max(0, ahora - 1));
+  const hasta = m.hasta ?? Math.max(desde, ahora);
+  decidir('ajustar', '', { desde, hasta: Math.max(desde, hasta) });
+}
+
+function reproducirTramo(t, desde, hasta) {
+  const v = t.querySelector('video');
+  if (!v) return;
+  v.currentTime = desde;
+  v.play();
+  const parar = () => { if (v.currentTime >= hasta) { v.pause(); v.removeEventListener('timeupdate', parar); } };
+  v.addEventListener('timeupdate', parar);
 }
 
 async function cerrarLote() {
@@ -160,6 +229,11 @@ $('#lista').addEventListener('click', (e) => {
   const t = e.target.closest('.tarjeta');
   if (!t) return;
   enfocar(tarjetas().indexOf(t), false);
+  const tramo = e.target.closest('.tramo[data-desde]');
+  if (tramo) return reproducirTramo(t, +tramo.dataset.desde, +tramo.dataset.hasta);
+  const lado = e.target.closest('[data-tramo]');
+  if (lado) return marcar(lado.dataset.tramo);
+  if (e.target.closest('[data-comentar]')) return comentar();
   const b = e.target.closest('[data-accion]');
   if (b) decidir(b.dataset.accion, b.dataset.motivo || '');
 });
@@ -173,6 +247,7 @@ document.addEventListener('keydown', (e) => {
     x: () => ideas && decidir('descartar'), s: () => ideas && decidir('seguir'),
     ...Object.fromEntries(MOTIVOS.map((m, k) => [String(k + 1), () => ideas && decidir('descartar', m)])),
     a: () => !ideas && decidir('aprobar'), e: () => decidir('ajustar'),
+    '[': () => !ideas && marcar('desde'), ']': () => !ideas && marcar('hasta'), c: () => !ideas && comentar(),
     ' ': () => { const v = t && t.querySelector('video'); if (v) v.paused ? v.play() : v.pause(); },
   };
   const f = acciones[e.key];

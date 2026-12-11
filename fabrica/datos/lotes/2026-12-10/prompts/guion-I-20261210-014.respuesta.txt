@@ -1,0 +1,3 @@
+
+Glob
+{"pattern":"**/{finder,chat,gallery,portada}.js","path":"E:\\777\\app\\beatgaler_MARKETING"}
