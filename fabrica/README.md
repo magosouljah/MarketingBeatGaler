@@ -26,7 +26,7 @@ Los finales se hacen desde la página: «Hacer final» (en un boceto aprobado) o
 
 **En vivo** (bocetos): «En vivo» dibuja el borrador al momento con la misma plantilla del boceto (`/vivo/<id>/index.html`), sin rehacer: piezas del último render (`pipeline/4-produccion/boceto/.cache/trabajo/<id>/`), voz de cada frase y beat a su hora. Una frase con texto o velocidad cambiados pide su voz al servidor (`POST /api/voz`, la misma voz de edge-tts; queda en `.cache/vivo/`), así que sus tiempos son exactos antes de rehacer. Una escena con guion visual nuevo o cambiado sale como texto hasta «Rehacer» (la pieza la elige la IA). «Video hecho» enseña el mp4. Con borrador, la tarjeta abre en vivo.
 
-**Duración (regla fija):** lo más corto posible; el final corta cada escena pegada a la voz, la voz va a 1,15–1,2x y los recortes del propietario son el máximo.
+**Duración (regla fija):** lo más corto posible; los audios no traen silencio propio (cada voz se recorta a su sonido, `voz.recorte`; entre frases, 0,2 s o la pausa del editor); el final corta cada escena pegada a la voz, la voz va a 1,15–1,2x y los recortes del propietario son el máximo.
 
 Cierre fijo de todos los videos (`CTA` en `fabrica.py`): «Comment galer and I'll send you a code. It's free until 2027.» (el propietario da los códigos en los comentarios).
 

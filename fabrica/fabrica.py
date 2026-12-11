@@ -973,7 +973,7 @@ def pistas_video(etapa, vid, mp4):
     tiempos = leer_json(mp4.with_name(f'{vid}.tiempos.json'))
     if tiempos:
         dur = tiempos.get('duracion', dur)
-        frases = [{k: f.get(k) for k in ('texto', 'ini', 'fin', 'palabras')} for f in tiempos['frases']]
+        frases = [{k: f.get(k) for k in ('texto', 'ini', 'fin', 'audio', 'palabras')} for f in tiempos['frases']]
         escenas = [{'visual': e.get('visual', ''), 'frase': e['frase'], 'palabra': e['palabra'], 'desfase': e.get('desfase') or 0,
                     'ini': e['ini'], 'fin': e['fin'], 'cta': False} for e in tiempos['escenas']]
     else:
@@ -1214,11 +1214,11 @@ def voz_vivo(texto, velocidad):
         raise ValueError('velocidad no válida')
     h = hashlib.sha1(f'{texto}|{velocidad}'.encode('utf-8')).hexdigest()[:16]
     mp3, meta = VOCES_VIVO / f'{h}.mp3', VOCES_VIVO / f'{h}.json'
-    if not meta.is_file():
+    if 'audio' not in (leer_json(meta) or {}):     # `audio`: el tramo con sonido (sin silencio delante y detrás)
         VOCES_VIVO.mkdir(parents=True, exist_ok=True)
         py = BOCETO / '.venv' / 'Scripts' / 'python.exe'
         codigo = ('import json, sys, voz; s, p = voz.sintetizar(sys.argv[1], sys.argv[2], velocidad=sys.argv[3]); '
-                  'print(json.dumps({"segundos": s, "palabras": p}))')
+                  'print(json.dumps({"segundos": s, "palabras": p, "audio": voz.recorte(sys.argv[2], s)}))')
         r = subprocess.run([str(py if py.exists() else sys.executable), '-c', codigo, texto, str(mp3), f'+{velocidad}%'],
                            cwd=BOCETO, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120)
         if r.returncode:
@@ -1298,7 +1298,7 @@ def preparar_final(vid):
         'La página de revisión lee ese .txt para mostrar y editar el video.', '',
         '## Duración (regla fija del propietario)',
         '- Lo más corto posible: cada escena dura lo que necesita su voz, sin silencios ni planos que se alarguen; cortes pegados a la voz.',
-        '- Voz a 1,15–1,2x.',
+        '- Voz a 1,15–1,2x. Cada frase sin silencio propio delante ni detrás (recortada al sonido); la pausa entre frases la decide el guion.',
         '- Si el boceto o el guion editado ya recortan algo, eso es el máximo: el final nunca dura más.',
         '- Los audios no se cortan: se mueven. Si el guion editado trae `empieza_s`/`dura_s`, son los tiempos que eligió el propietario '
         '(escenas recortadas y voz corrida): respetarlos.', '',

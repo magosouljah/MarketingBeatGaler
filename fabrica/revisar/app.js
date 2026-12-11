@@ -76,7 +76,7 @@ function seg(t) {
 // La voz es una lista de frases; cada escena empieza en una palabra de la voz (frase, palabra) y dura hasta la siguiente.
 // Colores del arcoíris (rojo = hook … violeta = cierre), los mismos en los bloques y en la línea de tiempo.
 const VELOCIDADES = [0, 10, 20, 30, 40];
-const INICIO = 0.10, PAUSA = 0.15, COLA = 0.5;   // los mismos que boceto.py
+const INICIO = 0.10, PAUSA = 0.2, COLA = 0.5;   // los mismos que boceto.py
 const palabrasDe = (t) => String(t || '').trim().split(/\s+/).filter(Boolean);
 const r3 = (x) => Math.round(x * 1000) / 1000;
 
@@ -307,13 +307,17 @@ function velDe(v, b) {
   return b.velocidad ?? v.velocidad ?? 10;
 }
 
-function audioDe(v, f, vel) {   // audio exacto de una frase del borrador: {url, segundos, palabras: [{ini, fin}] relativas} o null
+function audioDe(v, f, vel) {   // audio exacto de una frase del borrador, sin silencio: {url, desde (en el mp3), segundos, palabras relativas} o null
   const o = f.de != null ? v.frases[f.de] : null;
   if (o && o.texto === f.texto && vel === v.velocidad && v.con_tiempos && o.palabras) {
     const base = vivos[v.id] && vivos[v.id].base;
-    return { url: base ? base.voces[f.de] : null, segundos: o.fin - o.ini, palabras: o.palabras.map((p) => ({ ini: p.ini - o.ini, fin: p.fin - o.ini })) };
+    return { url: base ? base.voces[f.de] : null, desde: o.audio ? o.audio[0] : 0, segundos: o.fin - o.ini,
+      palabras: o.palabras.map((p) => ({ ini: p.ini - o.ini, fin: p.fin - o.ini })) };
   }
-  return vocesHechas[f.texto + '|' + vel] || null;
+  const h = vocesHechas[f.texto + '|' + vel];
+  if (!h) return null;
+  const [a, b] = h.audio || [0, h.segundos];
+  return { url: h.url, desde: a, segundos: b - a, palabras: h.palabras.map((p) => ({ ini: Math.max(0, p.ini - a), fin: Math.min(b - a, p.fin - a) })) };
 }
 
 function modo(t) {
@@ -429,12 +433,12 @@ async function tocarVivo(t, desde) {
   const ahora = audio.currentTime + 0.05, fin = ahora + (m.dur - desde);
   const fuentes = [];
   pistas.forEach((p, i) => {
-    const buf = bufs[i], off = desde - p.x.ini;
-    if (!buf || off >= buf.duration) return;
+    const buf = bufs[i], off = Math.max(0, desde - p.x.ini);
+    if (!buf || off >= p.a.segundos) return;
     const s = audio.createBufferSource();
     s.buffer = buf;
     s.connect(audio.destination);
-    s.start(ahora + Math.max(0, -off), Math.max(0, off));
+    s.start(ahora + Math.max(0, p.x.ini - desde), p.a.desde + off, p.a.segundos - off);   // solo el tramo con sonido
     fuentes.push(s);
   });
   const beat = bufs[pistas.length];

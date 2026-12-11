@@ -26,7 +26,7 @@ PORTADAS = AQUI.parents[2] / 'content' / 'assets' / 'covers'
 PORTADAS_LIBRES = ['002', '006', '010', '011', '017', '018', '022', '023', '024', '026', '027', '029', '031', '033',
                    '034', '035', '038', '039', '041', '045', '048', '053', '055', '059']
 SALIDA = Path(r'E:\777\marketing-videos\bocetos')
-PAUSA = 0.15        # silencio tras cada frase
+PAUSA = 0.2         # silencio entre frases (los audios van recortados: sin silencio propio)
 INICIO = 0.10       # la primera palabra no empieza en el frame 0
 COLA = 0.50         # margen al final
 MUDA = 1.5          # segundos de una escena sin voz (solo imagen), si no trae `segundos`
@@ -108,11 +108,16 @@ def preparar(guion, trabajo):
         t = fin + (pausa if pausa is not None else (INICIO if i == 0 else PAUSA))
         mp3 = trabajo / f'voz_{i}.mp3'
         if str(f.get('texto') or '').strip():
-            seg, palabras = voz.sintetizar(f['texto'], mp3, guion.get('voz', voz.VOZ), guion.get('velocidad', voz.VELOCIDAD))
+            total, palabras = voz.sintetizar(f['texto'], mp3, guion.get('voz', voz.VOZ), guion.get('velocidad', voz.VELOCIDAD))
+            a, b = voz.recorte(mp3, total)        # sin el silencio de delante y de detrás
         else:                                      # silencio: solo imagen
-            seg, palabras, mp3 = float(f.get('segundos') or MUDA), [], None
+            palabras, mp3 = [], None
+            a, b = 0.0, float(f.get('segundos') or MUDA)
+        seg = b - a
         voces.append({'texto': f.get('texto') or '', 'ini': round(t, 3), 'fin': round(t + seg, 3), 'mp3': mp3.name if mp3 else None,
-                      'palabras': [{'texto': p['texto'], 'ini': round(t + p['ini'], 3), 'fin': round(t + p['fin'], 3)} for p in palabras]})
+                      'audio': [a, b] if mp3 else None,
+                      'palabras': [{'texto': p['texto'], 'ini': round(t + max(0.0, p['ini'] - a), 3), 'fin': round(t + min(seg, p['fin'] - a), 3)}
+                                   for p in palabras]})
         fin = t + seg
     duracion = round(fin + COLA, 3)
 
@@ -154,7 +159,8 @@ def mezclar(trabajo, voces, duracion, beat, destino):
     for k, e in enumerate(escenas):
         entradas += ['-i', str(trabajo / e['mp3'])]
         ms = int(e['ini'] * 1000)
-        filtros.append(f'[{k}:a]adelay={ms}|{ms},aformat=channel_layouts=stereo[v{k}]')
+        a, b = e['audio']
+        filtros.append(f'[{k}:a]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,adelay={ms}|{ms},aformat=channel_layouts=stereo[v{k}]')
     n = len(escenas)
     inicio_beat = round(beat['segundos'] * 0.25, 2)
     entradas += ['-ss', str(inicio_beat), '-t', str(duracion), '-i', beat['ruta']]
@@ -208,7 +214,7 @@ def main():
               '-movflags', '+faststart', str(final)])
     final.with_suffix('.txt').write_text(texto_guion(vid, duracion, escenas, voces, Path(beat['ruta']).name), encoding='utf-8')
     tiempos = {'duracion': duracion, 'velocidad': guion.get('velocidad', voz.VELOCIDAD),
-               'frases': [{k: f[k] for k in ('texto', 'ini', 'fin', 'palabras')} for f in voces],
+               'frases': [{k: f[k] for k in ('texto', 'ini', 'fin', 'audio', 'palabras')} for f in voces],
                'escenas': [{'ini': e['ini'], 'fin': round(e['ini'] + e['dur'], 3), 'frase': e['frase'], 'palabra': e['palabra'],
                             'desfase': e['desfase'], 'visual': describir(e)} for e in escenas]}
     final.with_name(f'{vid}.tiempos.json').write_text(json.dumps(tiempos, ensure_ascii=False), encoding='utf-8')
