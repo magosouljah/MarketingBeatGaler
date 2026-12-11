@@ -19,7 +19,7 @@ python -m unittest discover -s fabrica/pruebas   # pruebas (sin llamar a Claude 
 
 Los finales los hace Claude Code en sesión, con esfuerzo alto: `fabrica.py final <id>` prepara el encargo en `datos/lotes/F/finales/<id>.md`.
 
-Revisión con teclado: `1/2/3` pestañas, `j/k` moverse, `x` basura (pide frase), `s` seguir, `a` aprobar, `e` ajustar (pide frase), espacio reproduce. «Cerrar lote» anota `seguir` en las ideas no marcadas.
+Revisión con teclado: `1/2/3` pestañas, `j/k` moverse, `x` basura (pide frase), `s` seguir, `e` ajustar también en ideas, `a` aprobar, `e` ajustar (pide frase), espacio reproduce. «Cerrar lote» anota `seguir` en las ideas no marcadas.
 Los prompts son editables: [`prompts/ideas.md`](prompts/ideas.md) y [`prompts/guion.md`](prompts/guion.md) (marcadores `{{...}}`); los usados quedan en `datos/lotes/F/prompts/`.
 
 ## Contrato de datos
@@ -65,7 +65,7 @@ Una línea por decisión del propietario; la última por `(id, etapa)` manda.
 {"fecha": "2026-12-10T18:02:00", "id": "I-20261210-007", "etapa": "idea|boceto|final", "veredicto": "descartar|seguir|ajustar|aprobar", "frase": "por qué (opcional salvo al descartar o ajustar)"}
 ```
 
-- Etapa `idea`: `descartar` (con frase) o `seguir`. Lo no marcado al cerrar el lote cuenta como `seguir`.
+- Etapa `idea`: `descartar` (con frase), `seguir` o `ajustar` (con frase: sigue, y el guion del boceto se escribe ya con ese cambio). Lo no marcado al cerrar el lote cuenta como `seguir`.
 - Etapa `boceto` y `final`: `aprobar` o `ajustar` (con frase).
 - La frase es la opinión del propietario, no una ley: alimenta al juez de su gusto.
 

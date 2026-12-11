@@ -1,3 +1,4 @@
 fecha,lote,motor,modelo,ideas,jueces,llamadas_estimadas,llamadas,coste_usd_equivalente,tokens_entrada,tokens_salida
 2026-12-09T21:58:22,2026-12-09,claude,haiku,100,typebeat_20+vende_beatstars+principiante_fl+artista_compra+fuera_nicho,16,16,0.1331,798796,199202
 2026-12-09T22:47:16,2026-12-09,claude,haiku,20,typebeat_20+vende_beatstars+principiante_fl+artista_compra+fuera_nicho+gusto,5,5,0.032,248571,42950
+2026-12-10T18:59:53,2026-12-10,claude,haiku,20,typebeat_20+vende_beatstars+principiante_fl+artista_compra+fuera_nicho+gusto,5,5,0.0478,236545,44414

@@ -47,7 +47,7 @@ TEXTOS = ('concepto', 'deseo', 'hook_idea', 'hook_visual', 'valor', 'cuerpo', 'b
 LOOPS_MIN, LOOPS_MAX = 2, 4
 PRUEBAS = CONOCIMIENTO / 'pruebas-activas.json'   # pregunta del árbol que se prueba con pares A/B
 FUENTES = ('adaptada', 'mezclada', 'propia')
-VEREDICTOS = {'idea': ('descartar', 'seguir'), 'boceto': ('aprobar', 'ajustar'), 'final': ('aprobar', 'ajustar')}
+VEREDICTOS = {'idea': ('descartar', 'seguir', 'ajustar'), 'boceto': ('aprobar', 'ajustar'), 'final': ('aprobar', 'ajustar')}
 CON_FRASE = ('descartar', 'ajustar')
 RE_ID = re.compile(r'^I-\d{8}-\d{3}$')
 RE_FECHA = re.compile(r'^\d{4}-\d{2}-\d{2}[A-Za-z0-9_-]*$')
@@ -585,7 +585,8 @@ def piezas_disponibles():
 def prompt_guion(idea, previo=None, frases=()):
     ajuste = ''
     if previo or frases:
-        ajuste = ('\n## Owner adjustment (rewrite the previous script following it)\n'
+        ajuste = ('\n## Owner adjustments (they override the idea and its `guion_hablado`: change the words or how the idea is told as they say'
+                  + (', rewriting the previous script' if previo else '') + ')\n'
                   + '\n'.join(f'- {f}' for f in frases)
                   + ('\nPrevious script:\n' + json.dumps(previo, ensure_ascii=False) if previo else ''))
     return plantilla('guion', {
@@ -655,7 +656,8 @@ def pendientes_boceto(ideas, ult, guion_mtime, hay_mp4, solo=None):
         t = guion_mtime.get(vid)
         if t is None:
             salida.append((vid, 'nuevo'))
-        elif b and b['veredicto'] == 'ajustar' and momento(b['fecha']) > t:
+        elif (b and b['veredicto'] == 'ajustar' and momento(b['fecha']) > t) or (
+                not b and d and d['veredicto'] == 'ajustar' and momento(d['fecha']) > t):
             salida.append((vid, 'ajustar'))
         elif not hay_mp4.get(vid):
             salida.append((vid, 'render'))
@@ -706,9 +708,10 @@ def hacer_bocetos(fecha, modelo, solo=None, llm=claude, render=render_boceto, hi
     def uno(vid, motivo):
         gp = guiones / f'{vid}.json'
         if motivo != 'render':
-            previo = json.loads(gp.read_text(encoding='utf-8')) if motivo == 'ajustar' else None
-            frases = [d['frase'] for d in decisiones if d['id'] == vid and d['etapa'] == 'boceto'
-                      and d['veredicto'] == 'ajustar'] if motivo == 'ajustar' else []
+            previo = json.loads(gp.read_text(encoding='utf-8')) if motivo == 'ajustar' and gp.is_file() else None
+            # los ajustes de la idea valen siempre; los del boceto, al rehacerlo
+            frases = [d['frase'] for d in decisiones if d['id'] == vid and d['veredicto'] == 'ajustar'
+                      and (d['etapa'] == 'idea' or (d['etapa'] == 'boceto' and motivo == 'ajustar'))]
             texto = prompt_guion(ideas[vid], previo, frases)
             (prompts / f'guion-{vid}.md').write_text(texto, encoding='utf-8')
             resp = llm(texto, modelo)

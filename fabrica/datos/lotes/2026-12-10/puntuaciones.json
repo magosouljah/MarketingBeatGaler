@@ -1,0 +1,6199 @@
+{
+ "puntuaciones": {
+  "I-20261210-001": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "hook_idea/entiende": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.3,
+     "me_identifico": 0.4,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "concepto/le_importa": {
+     "0": 0.02,
+     "1": 0.06,
+     "2": 0.2,
+     "3": 0.36,
+     "4": 0.36
+    },
+    "concepto/comentaria": {
+     "si": 0.2,
+     "no": 0.8
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "hook_idea/entiende": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.3,
+     "me_identifico": 0.45,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.35,
+     "4": 0.15
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "concepto/le_importa": {
+     "0": 0.03,
+     "1": 0.1,
+     "2": 0.27,
+     "3": 0.35,
+     "4": 0.25
+    },
+    "concepto/comentaria": {
+     "si": 0.1,
+     "no": 0.9
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.25,
+     "no": 0.75
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.3,
+     "me_identifico": 0.15,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.4
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.35,
+     "1": 0.35,
+     "2": 0.2,
+     "3": 0.08,
+     "4": 0.02
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.4,
+     "no": 0.6
+    },
+    "concepto/le_importa": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.12,
+     "4": 0.08
+    },
+    "concepto/comentaria": {
+     "si": 0.05,
+     "no": 0.95
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.28,
+     "3": 0.12,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.45,
+     "no": 0.55
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.3,
+     "me_identifico": 0.2,
+     "indiferente": 0.3,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.15
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.15,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.18,
+     "4": 0.07
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.12,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.13
+    },
+    "concepto/comentaria": {
+     "si": 0.06,
+     "no": 0.94
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.5,
+     "no": 0.5
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.4,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.07,
+     "4": 0.03
+    },
+    "hook_idea/entiende": {
+     "si": 0.15,
+     "no": 0.85
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.2,
+     "me_identifico": 0.05,
+     "indiferente": 0.2,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.5
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.45,
+     "1": 0.3,
+     "2": 0.15,
+     "3": 0.07,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.45,
+     "no": 0.55
+    },
+    "concepto/le_importa": {
+     "0": 0.45,
+     "1": 0.3,
+     "2": 0.15,
+     "3": 0.07,
+     "4": 0.03
+    },
+    "concepto/comentaria": {
+     "si": 0.03,
+     "no": 0.97
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.45,
+     "1": 0.3,
+     "2": 0.18,
+     "3": 0.05,
+     "4": 0.02
+    },
+    "cuerpo/relleno": {
+     "si": 0.55,
+     "no": 0.45
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.55,
+     "no": 0.45
+    },
+    "idea/problema": {
+     "ninguno": 0.5,
+     "generica": 0.15,
+     "no_se_entiende": 0.05,
+     "no_muestra_galer": 0.12,
+     "lenta": 0.08,
+     "otro": 0.1
+    }
+   }
+  },
+  "I-20261210-002": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "hook_idea/entiende": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.3,
+     "me_identifico": 0.4,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "concepto/le_importa": {
+     "0": 0.02,
+     "1": 0.06,
+     "2": 0.2,
+     "3": 0.36,
+     "4": 0.36
+    },
+    "concepto/comentaria": {
+     "si": 0.2,
+     "no": 0.8
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "hook_idea/entiende": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.3,
+     "me_identifico": 0.45,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.05,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.33,
+     "4": 0.12
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "concepto/le_importa": {
+     "0": 0.03,
+     "1": 0.1,
+     "2": 0.27,
+     "3": 0.35,
+     "4": 0.25
+    },
+    "concepto/comentaria": {
+     "si": 0.1,
+     "no": 0.9
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.25,
+     "no": 0.75
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.3,
+     "me_identifico": 0.15,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.4
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.35,
+     "1": 0.35,
+     "2": 0.2,
+     "3": 0.08,
+     "4": 0.02
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.4,
+     "no": 0.6
+    },
+    "concepto/le_importa": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.12,
+     "4": 0.08
+    },
+    "concepto/comentaria": {
+     "si": 0.05,
+     "no": 0.95
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.28,
+     "3": 0.12,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.45,
+     "no": 0.55
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.3,
+     "me_identifico": 0.2,
+     "indiferente": 0.3,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.15
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.15,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.18,
+     "4": 0.07
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.12,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.13
+    },
+    "concepto/comentaria": {
+     "si": 0.06,
+     "no": 0.94
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.5,
+     "no": 0.5
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.4,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.07,
+     "4": 0.03
+    },
+    "hook_idea/entiende": {
+     "si": 0.15,
+     "no": 0.85
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.2,
+     "me_identifico": 0.05,
+     "indiferente": 0.2,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.5
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.45,
+     "1": 0.3,
+     "2": 0.15,
+     "3": 0.07,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.45,
+     "no": 0.55
+    },
+    "concepto/le_importa": {
+     "0": 0.45,
+     "1": 0.3,
+     "2": 0.15,
+     "3": 0.07,
+     "4": 0.03
+    },
+    "concepto/comentaria": {
+     "si": 0.03,
+     "no": 0.97
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.45,
+     "1": 0.3,
+     "2": 0.18,
+     "3": 0.05,
+     "4": 0.02
+    },
+    "cuerpo/relleno": {
+     "si": 0.55,
+     "no": 0.45
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.35,
+     "no": 0.65
+    },
+    "idea/problema": {
+     "ninguno": 0.3,
+     "generica": 0.1,
+     "no_se_entiende": 0.1,
+     "no_muestra_galer": 0.35,
+     "lenta": 0.05,
+     "otro": 0.1
+    }
+   }
+  },
+  "I-20261210-003": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.1,
+     "2": 0.25,
+     "3": 0.35,
+     "4": 0.25
+    },
+    "hook_idea/entiende": {
+     "si": 0.95,
+     "no": 0.05
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.3,
+     "indiferente": 0.03,
+     "huele_a_anuncio": 0.04,
+     "confuso": 0.03
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.15,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.18,
+     "4": 0.07
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.75,
+     "no": 0.25
+    },
+    "concepto/le_importa": {
+     "0": 0.03,
+     "1": 0.08,
+     "2": 0.22,
+     "3": 0.35,
+     "4": 0.32
+    },
+    "concepto/comentaria": {
+     "si": 0.15,
+     "no": 0.85
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "hook_idea/entiende": {
+     "si": 0.95,
+     "no": 0.05
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.55,
+     "me_identifico": 0.3,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.07,
+     "confuso": 0.03
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.1
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "concepto/le_importa": {
+     "0": 0.03,
+     "1": 0.1,
+     "2": 0.25,
+     "3": 0.35,
+     "4": 0.27
+    },
+    "concepto/comentaria": {
+     "si": 0.09,
+     "no": 0.91
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "hook_idea/entiende": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.3,
+     "indiferente": 0.03,
+     "huele_a_anuncio": 0.04,
+     "confuso": 0.03
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.65,
+     "no": 0.35
+    },
+    "concepto/le_importa": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.1
+    },
+    "concepto/comentaria": {
+     "si": 0.12,
+     "no": 0.88
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.28,
+     "3": 0.12,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.45,
+     "no": 0.55
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.85,
+     "no": 0.15
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.1,
+     "indiferente": 0.3,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.28,
+     "3": 0.15,
+     "4": 0.07
+    },
+    "concepto/comentaria": {
+     "si": 0.05,
+     "no": 0.95
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.5,
+     "no": 0.5
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.35,
+     "3": 0.25,
+     "4": 0.1
+    },
+    "hook_idea/entiende": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.7,
+     "me_identifico": 0.05,
+     "indiferente": 0.15,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.27,
+     "4": 0.13
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "concepto/le_importa": {
+     "0": 0.4,
+     "1": 0.3,
+     "2": 0.18,
+     "3": 0.09,
+     "4": 0.03
+    },
+    "concepto/comentaria": {
+     "si": 0.04,
+     "no": 0.96
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.45,
+     "1": 0.3,
+     "2": 0.18,
+     "3": 0.05,
+     "4": 0.02
+    },
+    "cuerpo/relleno": {
+     "si": 0.55,
+     "no": 0.45
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "idea/problema": {
+     "ninguno": 0.55,
+     "generica": 0.1,
+     "no_se_entiende": 0.05,
+     "no_muestra_galer": 0.12,
+     "lenta": 0.05,
+     "otro": 0.13
+    }
+   }
+  },
+  "I-20261210-004": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.1,
+     "2": 0.25,
+     "3": 0.35,
+     "4": 0.25
+    },
+    "hook_idea/entiende": {
+     "si": 0.95,
+     "no": 0.05
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.3,
+     "indiferente": 0.03,
+     "huele_a_anuncio": 0.04,
+     "confuso": 0.03
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.15,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.18,
+     "4": 0.07
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.75,
+     "no": 0.25
+    },
+    "concepto/le_importa": {
+     "0": 0.03,
+     "1": 0.08,
+     "2": 0.22,
+     "3": 0.35,
+     "4": 0.32
+    },
+    "concepto/comentaria": {
+     "si": 0.15,
+     "no": 0.85
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "hook_idea/entiende": {
+     "si": 0.95,
+     "no": 0.05
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.55,
+     "me_identifico": 0.3,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.07,
+     "confuso": 0.03
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.1
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "concepto/le_importa": {
+     "0": 0.03,
+     "1": 0.1,
+     "2": 0.25,
+     "3": 0.35,
+     "4": 0.27
+    },
+    "concepto/comentaria": {
+     "si": 0.09,
+     "no": 0.91
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "hook_idea/entiende": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.3,
+     "indiferente": 0.03,
+     "huele_a_anuncio": 0.04,
+     "confuso": 0.03
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.65,
+     "no": 0.35
+    },
+    "concepto/le_importa": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.1
+    },
+    "concepto/comentaria": {
+     "si": 0.12,
+     "no": 0.88
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.28,
+     "3": 0.12,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.45,
+     "no": 0.55
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.85,
+     "no": 0.15
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.1,
+     "indiferente": 0.3,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.28,
+     "3": 0.15,
+     "4": 0.07
+    },
+    "concepto/comentaria": {
+     "si": 0.05,
+     "no": 0.95
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.5,
+     "no": 0.5
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.35,
+     "3": 0.25,
+     "4": 0.1
+    },
+    "hook_idea/entiende": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.7,
+     "me_identifico": 0.05,
+     "indiferente": 0.15,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.27,
+     "4": 0.13
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "concepto/le_importa": {
+     "0": 0.4,
+     "1": 0.3,
+     "2": 0.18,
+     "3": 0.09,
+     "4": 0.03
+    },
+    "concepto/comentaria": {
+     "si": 0.04,
+     "no": 0.96
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.45,
+     "1": 0.3,
+     "2": 0.18,
+     "3": 0.05,
+     "4": 0.02
+    },
+    "cuerpo/relleno": {
+     "si": 0.55,
+     "no": 0.45
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.4,
+     "no": 0.6
+    },
+    "idea/problema": {
+     "ninguno": 0.35,
+     "generica": 0.1,
+     "no_se_entiende": 0.07,
+     "no_muestra_galer": 0.33,
+     "lenta": 0.05,
+     "otro": 0.1
+    }
+   }
+  },
+  "I-20261210-005": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.75,
+     "no": 0.25
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.2,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.03,
+     "1": 0.1,
+     "2": 0.25,
+     "3": 0.35,
+     "4": 0.27
+    },
+    "concepto/comentaria": {
+     "si": 0.18,
+     "no": 0.82
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.85,
+     "no": 0.15
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.3,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.07,
+     "confuso": 0.03
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.25,
+     "1": 0.35,
+     "2": 0.25,
+     "3": 0.12,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.55,
+     "no": 0.45
+    },
+    "concepto/le_importa": {
+     "0": 0.04,
+     "1": 0.12,
+     "2": 0.3,
+     "3": 0.32,
+     "4": 0.22
+    },
+    "concepto/comentaria": {
+     "si": 0.1,
+     "no": 0.9
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.1
+    },
+    "hook_idea/entiende": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.1,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.15
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.55,
+     "no": 0.45
+    },
+    "concepto/le_importa": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.28,
+     "3": 0.15,
+     "4": 0.07
+    },
+    "concepto/comentaria": {
+     "si": 0.07,
+     "no": 0.93
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.28,
+     "3": 0.12,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.45,
+     "no": 0.55
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.1,
+     "indiferente": 0.25,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.15,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.18,
+     "4": 0.07
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.12,
+     "1": 0.23,
+     "2": 0.3,
+     "3": 0.22,
+     "4": 0.13
+    },
+    "concepto/comentaria": {
+     "si": 0.07,
+     "no": 0.93
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.5,
+     "no": 0.5
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.55,
+     "no": 0.45
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.05,
+     "indiferente": 0.2,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.28,
+     "4": 0.12
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.4,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.08,
+     "4": 0.02
+    },
+    "concepto/comentaria": {
+     "si": 0.04,
+     "no": 0.96
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.45,
+     "1": 0.3,
+     "2": 0.18,
+     "3": 0.05,
+     "4": 0.02
+    },
+    "cuerpo/relleno": {
+     "si": 0.55,
+     "no": 0.45
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.4,
+     "no": 0.6
+    },
+    "idea/problema": {
+     "ninguno": 0.35,
+     "generica": 0.2,
+     "no_se_entiende": 0.1,
+     "no_muestra_galer": 0.15,
+     "lenta": 0.08,
+     "otro": 0.12
+    }
+   }
+  },
+  "I-20261210-006": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.75,
+     "no": 0.25
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.2,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.03,
+     "1": 0.1,
+     "2": 0.25,
+     "3": 0.35,
+     "4": 0.27
+    },
+    "concepto/comentaria": {
+     "si": 0.18,
+     "no": 0.82
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.85,
+     "no": 0.15
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.3,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.07,
+     "confuso": 0.03
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.25,
+     "1": 0.35,
+     "2": 0.25,
+     "3": 0.12,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.55,
+     "no": 0.45
+    },
+    "concepto/le_importa": {
+     "0": 0.04,
+     "1": 0.12,
+     "2": 0.3,
+     "3": 0.32,
+     "4": 0.22
+    },
+    "concepto/comentaria": {
+     "si": 0.1,
+     "no": 0.9
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.1
+    },
+    "hook_idea/entiende": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.1,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.15
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.55,
+     "no": 0.45
+    },
+    "concepto/le_importa": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.28,
+     "3": 0.15,
+     "4": 0.07
+    },
+    "concepto/comentaria": {
+     "si": 0.07,
+     "no": 0.93
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.28,
+     "3": 0.12,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.45,
+     "no": 0.55
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.1,
+     "indiferente": 0.25,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.15,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.18,
+     "4": 0.07
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.12,
+     "1": 0.23,
+     "2": 0.3,
+     "3": 0.22,
+     "4": 0.13
+    },
+    "concepto/comentaria": {
+     "si": 0.07,
+     "no": 0.93
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.5,
+     "no": 0.5
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.55,
+     "no": 0.45
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.05,
+     "indiferente": 0.2,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.28,
+     "4": 0.12
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.4,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.08,
+     "4": 0.02
+    },
+    "concepto/comentaria": {
+     "si": 0.04,
+     "no": 0.96
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.45,
+     "1": 0.3,
+     "2": 0.18,
+     "3": 0.05,
+     "4": 0.02
+    },
+    "cuerpo/relleno": {
+     "si": 0.55,
+     "no": 0.45
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.25,
+     "no": 0.75
+    },
+    "idea/problema": {
+     "ninguno": 0.2,
+     "generica": 0.2,
+     "no_se_entiende": 0.1,
+     "no_muestra_galer": 0.35,
+     "lenta": 0.07,
+     "otro": 0.08
+    }
+   }
+  },
+  "I-20261210-007": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.1
+    },
+    "hook_idea/entiende": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.15,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.2,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "concepto/le_importa": {
+     "0": 0.02,
+     "1": 0.07,
+     "2": 0.22,
+     "3": 0.36,
+     "4": 0.33
+    },
+    "concepto/comentaria": {
+     "si": 0.2,
+     "no": 0.8
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.33,
+     "3": 0.2,
+     "4": 0.07
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.1
+    },
+    "hook_idea/entiende": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.4,
+     "me_identifico": 0.15,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.3,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "concepto/le_importa": {
+     "0": 0.02,
+     "1": 0.08,
+     "2": 0.25,
+     "3": 0.37,
+     "4": 0.28
+    },
+    "concepto/comentaria": {
+     "si": 0.1,
+     "no": 0.9
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.33,
+     "3": 0.2,
+     "4": 0.07
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.1,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.15,
+     "confuso": 0.15
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.25,
+     "1": 0.35,
+     "2": 0.25,
+     "3": 0.12,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.22,
+     "1": 0.3,
+     "2": 0.27,
+     "3": 0.15,
+     "4": 0.06
+    },
+    "concepto/comentaria": {
+     "si": 0.06,
+     "no": 0.94
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.28,
+     "2": 0.32,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.45,
+     "no": 0.55
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.45,
+     "me_identifico": 0.1,
+     "indiferente": 0.2,
+     "huele_a_anuncio": 0.15,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.15,
+     "1": 0.27,
+     "2": 0.3,
+     "3": 0.18,
+     "4": 0.1
+    },
+    "concepto/comentaria": {
+     "si": 0.05,
+     "no": 0.95
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.28,
+     "1": 0.3,
+     "2": 0.27,
+     "3": 0.12,
+     "4": 0.03
+    },
+    "cuerpo/relleno": {
+     "si": 0.5,
+     "no": 0.5
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.55,
+     "me_identifico": 0.1,
+     "indiferente": 0.15,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.25,
+     "1": 0.35,
+     "2": 0.25,
+     "3": 0.12,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.5,
+     "1": 0.28,
+     "2": 0.14,
+     "3": 0.06,
+     "4": 0.02
+    },
+    "concepto/comentaria": {
+     "si": 0.03,
+     "no": 0.97
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.4,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.08,
+     "4": 0.02
+    },
+    "cuerpo/relleno": {
+     "si": 0.55,
+     "no": 0.45
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.4,
+     "no": 0.6
+    },
+    "idea/problema": {
+     "ninguno": 0.35,
+     "generica": 0.2,
+     "no_se_entiende": 0.08,
+     "no_muestra_galer": 0.15,
+     "lenta": 0.08,
+     "otro": 0.14
+    }
+   }
+  },
+  "I-20261210-008": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.1
+    },
+    "hook_idea/entiende": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.15,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.2,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "concepto/le_importa": {
+     "0": 0.02,
+     "1": 0.07,
+     "2": 0.22,
+     "3": 0.36,
+     "4": 0.33
+    },
+    "concepto/comentaria": {
+     "si": 0.2,
+     "no": 0.8
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.33,
+     "3": 0.2,
+     "4": 0.07
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.1
+    },
+    "hook_idea/entiende": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.4,
+     "me_identifico": 0.15,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.3,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.12,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.2,
+     "4": 0.08
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "concepto/le_importa": {
+     "0": 0.02,
+     "1": 0.08,
+     "2": 0.25,
+     "3": 0.37,
+     "4": 0.28
+    },
+    "concepto/comentaria": {
+     "si": 0.1,
+     "no": 0.9
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.33,
+     "3": 0.2,
+     "4": 0.07
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.1,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.15,
+     "confuso": 0.15
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.25,
+     "1": 0.35,
+     "2": 0.25,
+     "3": 0.12,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.22,
+     "1": 0.3,
+     "2": 0.27,
+     "3": 0.15,
+     "4": 0.06
+    },
+    "concepto/comentaria": {
+     "si": 0.06,
+     "no": 0.94
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.28,
+     "2": 0.32,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.45,
+     "no": 0.55
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.45,
+     "me_identifico": 0.1,
+     "indiferente": 0.2,
+     "huele_a_anuncio": 0.15,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.15,
+     "1": 0.27,
+     "2": 0.3,
+     "3": 0.18,
+     "4": 0.1
+    },
+    "concepto/comentaria": {
+     "si": 0.05,
+     "no": 0.95
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.28,
+     "1": 0.3,
+     "2": 0.27,
+     "3": 0.12,
+     "4": 0.03
+    },
+    "cuerpo/relleno": {
+     "si": 0.5,
+     "no": 0.5
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.55,
+     "me_identifico": 0.1,
+     "indiferente": 0.15,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.25,
+     "1": 0.35,
+     "2": 0.25,
+     "3": 0.12,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.5,
+     "1": 0.28,
+     "2": 0.14,
+     "3": 0.06,
+     "4": 0.02
+    },
+    "concepto/comentaria": {
+     "si": 0.03,
+     "no": 0.97
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.4,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.08,
+     "4": 0.02
+    },
+    "cuerpo/relleno": {
+     "si": 0.55,
+     "no": 0.45
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.25,
+     "no": 0.75
+    },
+    "idea/problema": {
+     "ninguno": 0.2,
+     "generica": 0.2,
+     "no_se_entiende": 0.1,
+     "no_muestra_galer": 0.35,
+     "lenta": 0.07,
+     "otro": 0.08
+    }
+   }
+  },
+  "I-20261210-009": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "hook_idea/entiende": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.25,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.07,
+     "confuso": 0.03
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.02,
+     "1": 0.08,
+     "2": 0.25,
+     "3": 0.37,
+     "4": 0.28
+    },
+    "concepto/comentaria": {
+     "si": 0.2,
+     "no": 0.8
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.12,
+     "1": 0.22,
+     "2": 0.36,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "cuerpo/relleno": {
+     "si": 0.3,
+     "no": 0.7
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.2,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.15,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.02,
+     "1": 0.08,
+     "2": 0.25,
+     "3": 0.36,
+     "4": 0.29
+    },
+    "concepto/comentaria": {
+     "si": 0.12,
+     "no": 0.88
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.18,
+     "4": 0.07
+    },
+    "cuerpo/relleno": {
+     "si": 0.35,
+     "no": 0.65
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.03,
+     "1": 0.1,
+     "2": 0.25,
+     "3": 0.35,
+     "4": 0.27
+    },
+    "hook_idea/entiende": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.7,
+     "me_identifico": 0.2,
+     "indiferente": 0.03,
+     "huele_a_anuncio": 0.04,
+     "confuso": 0.03
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.35,
+     "4": 0.15
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.28,
+     "3": 0.15,
+     "4": 0.07
+    },
+    "concepto/comentaria": {
+     "si": 0.07,
+     "no": 0.93
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.35,
+     "3": 0.25,
+     "4": 0.1
+    },
+    "cuerpo/relleno": {
+     "si": 0.25,
+     "no": 0.75
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.3,
+     "1": 0.35,
+     "2": 0.25,
+     "3": 0.07,
+     "4": 0.03
+    },
+    "hook_idea/entiende": {
+     "si": 0.85,
+     "no": 0.15
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.35,
+     "me_identifico": 0.1,
+     "indiferente": 0.4,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.3,
+     "1": 0.35,
+     "2": 0.22,
+     "3": 0.1,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.45,
+     "no": 0.55
+    },
+    "concepto/le_importa": {
+     "0": 0.15,
+     "1": 0.27,
+     "2": 0.3,
+     "3": 0.18,
+     "4": 0.1
+    },
+    "concepto/comentaria": {
+     "si": 0.05,
+     "no": 0.95
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.35,
+     "1": 0.3,
+     "2": 0.23,
+     "3": 0.09,
+     "4": 0.03
+    },
+    "cuerpo/relleno": {
+     "si": 0.6,
+     "no": 0.4
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.4,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.07,
+     "4": 0.03
+    },
+    "hook_idea/entiende": {
+     "si": 0.3,
+     "no": 0.7
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.4,
+     "me_identifico": 0.05,
+     "indiferente": 0.15,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.35
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.3,
+     "1": 0.35,
+     "2": 0.22,
+     "3": 0.1,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.4,
+     "no": 0.6
+    },
+    "concepto/le_importa": {
+     "0": 0.5,
+     "1": 0.28,
+     "2": 0.14,
+     "3": 0.06,
+     "4": 0.02
+    },
+    "concepto/comentaria": {
+     "si": 0.03,
+     "no": 0.97
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.5,
+     "1": 0.28,
+     "2": 0.16,
+     "3": 0.05,
+     "4": 0.01
+    },
+    "cuerpo/relleno": {
+     "si": 0.6,
+     "no": 0.4
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.45,
+     "no": 0.55
+    },
+    "idea/problema": {
+     "ninguno": 0.4,
+     "generica": 0.3,
+     "no_se_entiende": 0.05,
+     "no_muestra_galer": 0.1,
+     "lenta": 0.07,
+     "otro": 0.08
+    }
+   }
+  },
+  "I-20261210-010": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "hook_idea/entiende": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.25,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.35,
+     "4": 0.15
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "concepto/le_importa": {
+     "0": 0.03,
+     "1": 0.1,
+     "2": 0.27,
+     "3": 0.35,
+     "4": 0.25
+    },
+    "concepto/comentaria": {
+     "si": 0.14,
+     "no": 0.86
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.12,
+     "1": 0.22,
+     "2": 0.36,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "cuerpo/relleno": {
+     "si": 0.3,
+     "no": 0.7
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.55,
+     "me_identifico": 0.2,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.35,
+     "4": 0.15
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.85,
+     "no": 0.15
+    },
+    "concepto/le_importa": {
+     "0": 0.02,
+     "1": 0.08,
+     "2": 0.25,
+     "3": 0.37,
+     "4": 0.28
+    },
+    "concepto/comentaria": {
+     "si": 0.1,
+     "no": 0.9
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.18,
+     "4": 0.07
+    },
+    "cuerpo/relleno": {
+     "si": 0.35,
+     "no": 0.65
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.4,
+     "no": 0.6
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.15,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.25
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.15,
+     "1": 0.27,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.08
+    },
+    "concepto/comentaria": {
+     "si": 0.1,
+     "no": 0.9
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.35,
+     "3": 0.25,
+     "4": 0.1
+    },
+    "cuerpo/relleno": {
+     "si": 0.25,
+     "no": 0.75
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.35,
+     "1": 0.35,
+     "2": 0.2,
+     "3": 0.07,
+     "4": 0.03
+    },
+    "hook_idea/entiende": {
+     "si": 0.35,
+     "no": 0.65
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.35,
+     "me_identifico": 0.1,
+     "indiferente": 0.3,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.2
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.3,
+     "1": 0.35,
+     "2": 0.22,
+     "3": 0.1,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "concepto/le_importa": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.13,
+     "4": 0.07
+    },
+    "concepto/comentaria": {
+     "si": 0.04,
+     "no": 0.96
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.35,
+     "1": 0.3,
+     "2": 0.23,
+     "3": 0.09,
+     "4": 0.03
+    },
+    "cuerpo/relleno": {
+     "si": 0.6,
+     "no": 0.4
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.35,
+     "no": 0.65
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.45,
+     "me_identifico": 0.05,
+     "indiferente": 0.15,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.3
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.25,
+     "1": 0.35,
+     "2": 0.25,
+     "3": 0.12,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "concepto/le_importa": {
+     "0": 0.35,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "concepto/comentaria": {
+     "si": 0.04,
+     "no": 0.96
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.5,
+     "1": 0.28,
+     "2": 0.16,
+     "3": 0.05,
+     "4": 0.01
+    },
+    "cuerpo/relleno": {
+     "si": 0.6,
+     "no": 0.4
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.35,
+     "no": 0.65
+    },
+    "idea/problema": {
+     "ninguno": 0.3,
+     "generica": 0.25,
+     "no_se_entiende": 0.07,
+     "no_muestra_galer": 0.15,
+     "lenta": 0.08,
+     "otro": 0.15
+    }
+   }
+  },
+  "I-20261210-011": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.3,
+     "me_identifico": 0.2,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.35,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.55,
+     "no": 0.45
+    },
+    "concepto/le_importa": {
+     "0": 0.03,
+     "1": 0.08,
+     "2": 0.22,
+     "3": 0.35,
+     "4": 0.32
+    },
+    "concepto/comentaria": {
+     "si": 0.25,
+     "no": 0.75
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.12,
+     "1": 0.22,
+     "2": 0.36,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "cuerpo/relleno": {
+     "si": 0.3,
+     "no": 0.7
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.25,
+     "me_identifico": 0.2,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.4,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.3,
+     "1": 0.35,
+     "2": 0.22,
+     "3": 0.1,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "concepto/le_importa": {
+     "0": 0.02,
+     "1": 0.06,
+     "2": 0.2,
+     "3": 0.36,
+     "4": 0.36
+    },
+    "concepto/comentaria": {
+     "si": 0.2,
+     "no": 0.8
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.18,
+     "4": 0.07
+    },
+    "cuerpo/relleno": {
+     "si": 0.35,
+     "no": 0.65
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.4,
+     "me_identifico": 0.2,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.15,
+     "confuso": 0.15
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.15,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "concepto/comentaria": {
+     "si": 0.2,
+     "no": 0.8
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.35,
+     "3": 0.25,
+     "4": 0.1
+    },
+    "cuerpo/relleno": {
+     "si": 0.25,
+     "no": 0.75
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.35,
+     "1": 0.35,
+     "2": 0.2,
+     "3": 0.07,
+     "4": 0.03
+    },
+    "hook_idea/entiende": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.25,
+     "me_identifico": 0.1,
+     "indiferente": 0.3,
+     "huele_a_anuncio": 0.25,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.3,
+     "1": 0.35,
+     "2": 0.22,
+     "3": 0.1,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "concepto/le_importa": {
+     "0": 0.12,
+     "1": 0.23,
+     "2": 0.3,
+     "3": 0.23,
+     "4": 0.12
+    },
+    "concepto/comentaria": {
+     "si": 0.07,
+     "no": 0.93
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.35,
+     "1": 0.3,
+     "2": 0.23,
+     "3": 0.09,
+     "4": 0.03
+    },
+    "cuerpo/relleno": {
+     "si": 0.6,
+     "no": 0.4
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.5,
+     "1": 0.3,
+     "2": 0.15,
+     "3": 0.04,
+     "4": 0.01
+    },
+    "hook_idea/entiende": {
+     "si": 0.2,
+     "no": 0.8
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.2,
+     "me_identifico": 0.03,
+     "indiferente": 0.3,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.37
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.3,
+     "1": 0.35,
+     "2": 0.22,
+     "3": 0.1,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.4,
+     "no": 0.6
+    },
+    "concepto/le_importa": {
+     "0": 0.35,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "concepto/comentaria": {
+     "si": 0.04,
+     "no": 0.96
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.5,
+     "1": 0.28,
+     "2": 0.16,
+     "3": 0.05,
+     "4": 0.01
+    },
+    "cuerpo/relleno": {
+     "si": 0.6,
+     "no": 0.4
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.3,
+     "no": 0.7
+    },
+    "idea/problema": {
+     "ninguno": 0.25,
+     "generica": 0.3,
+     "no_se_entiende": 0.1,
+     "no_muestra_galer": 0.12,
+     "lenta": 0.12,
+     "otro": 0.11
+    }
+   }
+  },
+  "I-20261210-012": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "hook_idea/entiende": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.55,
+     "me_identifico": 0.2,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.15,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.75,
+     "no": 0.25
+    },
+    "concepto/le_importa": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.28,
+     "4": 0.22
+    },
+    "concepto/comentaria": {
+     "si": 0.15,
+     "no": 0.85
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.12,
+     "1": 0.22,
+     "2": 0.36,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "cuerpo/relleno": {
+     "si": 0.3,
+     "no": 0.7
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.35,
+     "3": 0.25,
+     "4": 0.1
+    },
+    "hook_idea/entiende": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.45,
+     "me_identifico": 0.2,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.2,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "concepto/comentaria": {
+     "si": 0.07,
+     "no": 0.93
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.18,
+     "4": 0.07
+    },
+    "cuerpo/relleno": {
+     "si": 0.35,
+     "no": 0.65
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.03,
+     "1": 0.1,
+     "2": 0.25,
+     "3": 0.35,
+     "4": 0.27
+    },
+    "hook_idea/entiende": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.7,
+     "me_identifico": 0.2,
+     "indiferente": 0.03,
+     "huele_a_anuncio": 0.04,
+     "confuso": 0.03
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "concepto/le_importa": {
+     "0": 0.08,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.26,
+     "4": 0.16
+    },
+    "concepto/comentaria": {
+     "si": 0.2,
+     "no": 0.8
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.35,
+     "3": 0.25,
+     "4": 0.1
+    },
+    "cuerpo/relleno": {
+     "si": 0.25,
+     "no": 0.75
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.3,
+     "1": 0.35,
+     "2": 0.25,
+     "3": 0.07,
+     "4": 0.03
+    },
+    "hook_idea/entiende": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.4,
+     "me_identifico": 0.1,
+     "indiferente": 0.3,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.25,
+     "1": 0.35,
+     "2": 0.25,
+     "3": 0.12,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.13,
+     "4": 0.07
+    },
+    "concepto/comentaria": {
+     "si": 0.03,
+     "no": 0.97
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.35,
+     "1": 0.3,
+     "2": 0.23,
+     "3": 0.09,
+     "4": 0.03
+    },
+    "cuerpo/relleno": {
+     "si": 0.6,
+     "no": 0.4
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.4,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.07,
+     "4": 0.03
+    },
+    "hook_idea/entiende": {
+     "si": 0.3,
+     "no": 0.7
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.4,
+     "me_identifico": 0.05,
+     "indiferente": 0.2,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.25
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.15,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.18,
+     "4": 0.07
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.55,
+     "1": 0.28,
+     "2": 0.12,
+     "3": 0.04,
+     "4": 0.01
+    },
+    "concepto/comentaria": {
+     "si": 0.02,
+     "no": 0.98
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.5,
+     "1": 0.28,
+     "2": 0.16,
+     "3": 0.05,
+     "4": 0.01
+    },
+    "cuerpo/relleno": {
+     "si": 0.6,
+     "no": 0.4
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.3,
+     "no": 0.7
+    },
+    "idea/problema": {
+     "ninguno": 0.25,
+     "generica": 0.35,
+     "no_se_entiende": 0.08,
+     "no_muestra_galer": 0.12,
+     "lenta": 0.1,
+     "otro": 0.1
+    }
+   }
+  },
+  "I-20261210-013": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.85,
+     "no": 0.15
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.7,
+     "me_identifico": 0.15,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.85,
+     "no": 0.15
+    },
+    "concepto/le_importa": {
+     "0": 0.08,
+     "1": 0.18,
+     "2": 0.3,
+     "3": 0.27,
+     "4": 0.17
+    },
+    "concepto/comentaria": {
+     "si": 0.12,
+     "no": 0.88
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.33,
+     "3": 0.19,
+     "4": 0.08
+    },
+    "cuerpo/relleno": {
+     "si": 0.35,
+     "no": 0.65
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.65,
+     "me_identifico": 0.15,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.15,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.18,
+     "4": 0.07
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.85,
+     "no": 0.15
+    },
+    "concepto/le_importa": {
+     "0": 0.08,
+     "1": 0.18,
+     "2": 0.3,
+     "3": 0.27,
+     "4": 0.17
+    },
+    "concepto/comentaria": {
+     "si": 0.08,
+     "no": 0.92
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.28,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.07
+    },
+    "cuerpo/relleno": {
+     "si": 0.35,
+     "no": 0.65
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.1
+    },
+    "hook_idea/entiende": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.1,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.15
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.3,
+     "1": 0.35,
+     "2": 0.22,
+     "3": 0.1,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "concepto/comentaria": {
+     "si": 0.1,
+     "no": 0.9
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.33,
+     "3": 0.19,
+     "4": 0.08
+    },
+    "cuerpo/relleno": {
+     "si": 0.3,
+     "no": 0.7
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.1,
+     "indiferente": 0.25,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.35,
+     "4": 0.15
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "concepto/le_importa": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.1
+    },
+    "concepto/comentaria": {
+     "si": 0.06,
+     "no": 0.94
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.55,
+     "no": 0.45
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.55,
+     "me_identifico": 0.05,
+     "indiferente": 0.2,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.15
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.35,
+     "1": 0.35,
+     "2": 0.2,
+     "3": 0.08,
+     "4": 0.02
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.55,
+     "no": 0.45
+    },
+    "concepto/le_importa": {
+     "0": 0.4,
+     "1": 0.3,
+     "2": 0.18,
+     "3": 0.09,
+     "4": 0.03
+    },
+    "concepto/comentaria": {
+     "si": 0.04,
+     "no": 0.96
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.42,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.06,
+     "4": 0.02
+    },
+    "cuerpo/relleno": {
+     "si": 0.55,
+     "no": 0.45
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.3,
+     "no": 0.7
+    },
+    "idea/problema": {
+     "ninguno": 0.25,
+     "generica": 0.3,
+     "no_se_entiende": 0.1,
+     "no_muestra_galer": 0.15,
+     "lenta": 0.1,
+     "otro": 0.1
+    }
+   }
+  },
+  "I-20261210-014": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "hook_idea/entiende": {
+     "si": 0.85,
+     "no": 0.15
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.35,
+     "me_identifico": 0.5,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.85,
+     "no": 0.15
+    },
+    "concepto/le_importa": {
+     "0": 0.03,
+     "1": 0.1,
+     "2": 0.27,
+     "3": 0.35,
+     "4": 0.25
+    },
+    "concepto/comentaria": {
+     "si": 0.12,
+     "no": 0.88
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.33,
+     "3": 0.19,
+     "4": 0.08
+    },
+    "cuerpo/relleno": {
+     "si": 0.35,
+     "no": 0.65
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.3,
+     "me_identifico": 0.5,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "concepto/le_importa": {
+     "0": 0.01,
+     "1": 0.05,
+     "2": 0.2,
+     "3": 0.38,
+     "4": 0.36
+    },
+    "concepto/comentaria": {
+     "si": 0.12,
+     "no": 0.88
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.28,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.07
+    },
+    "cuerpo/relleno": {
+     "si": 0.35,
+     "no": 0.65
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.1
+    },
+    "hook_idea/entiende": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.4,
+     "me_identifico": 0.2,
+     "indiferente": 0.2,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.35,
+     "1": 0.35,
+     "2": 0.2,
+     "3": 0.08,
+     "4": 0.02
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.14,
+     "4": 0.06
+    },
+    "concepto/comentaria": {
+     "si": 0.05,
+     "no": 0.95
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.33,
+     "3": 0.19,
+     "4": 0.08
+    },
+    "cuerpo/relleno": {
+     "si": 0.3,
+     "no": 0.7
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.3,
+     "1": 0.35,
+     "2": 0.25,
+     "3": 0.07,
+     "4": 0.03
+    },
+    "hook_idea/entiende": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.3,
+     "me_identifico": 0.1,
+     "indiferente": 0.4,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.85,
+     "no": 0.15
+    },
+    "concepto/le_importa": {
+     "0": 0.07,
+     "1": 0.18,
+     "2": 0.3,
+     "3": 0.27,
+     "4": 0.18
+    },
+    "concepto/comentaria": {
+     "si": 0.08,
+     "no": 0.92
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.55,
+     "no": 0.45
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.4,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.07,
+     "4": 0.03
+    },
+    "hook_idea/entiende": {
+     "si": 0.35,
+     "no": 0.65
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.3,
+     "me_identifico": 0.05,
+     "indiferente": 0.35,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.25
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.4,
+     "1": 0.35,
+     "2": 0.18,
+     "3": 0.06,
+     "4": 0.01
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "concepto/le_importa": {
+     "0": 0.45,
+     "1": 0.3,
+     "2": 0.15,
+     "3": 0.07,
+     "4": 0.03
+    },
+    "concepto/comentaria": {
+     "si": 0.03,
+     "no": 0.97
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.42,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.06,
+     "4": 0.02
+    },
+    "cuerpo/relleno": {
+     "si": 0.55,
+     "no": 0.45
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.45,
+     "no": 0.55
+    },
+    "idea/problema": {
+     "ninguno": 0.4,
+     "generica": 0.25,
+     "no_se_entiende": 0.05,
+     "no_muestra_galer": 0.15,
+     "lenta": 0.08,
+     "otro": 0.07
+    }
+   }
+  },
+  "I-20261210-015": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.02,
+     "1": 0.08,
+     "2": 0.2,
+     "3": 0.35,
+     "4": 0.35
+    },
+    "hook_idea/entiende": {
+     "si": 0.95,
+     "no": 0.05
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.4,
+     "indiferente": 0.03,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.02
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.35,
+     "4": 0.15
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.75,
+     "no": 0.25
+    },
+    "concepto/le_importa": {
+     "0": 0.03,
+     "1": 0.1,
+     "2": 0.25,
+     "3": 0.34,
+     "4": 0.28
+    },
+    "concepto/comentaria": {
+     "si": 0.15,
+     "no": 0.85
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.12,
+     "1": 0.22,
+     "2": 0.34,
+     "3": 0.22,
+     "4": 0.1
+    },
+    "cuerpo/relleno": {
+     "si": 0.3,
+     "no": 0.7
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "hook_idea/entiende": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.45,
+     "me_identifico": 0.4,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.07,
+     "confuso": 0.03
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.35,
+     "4": 0.15
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "concepto/le_importa": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "concepto/comentaria": {
+     "si": 0.07,
+     "no": 0.93
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.17,
+     "1": 0.27,
+     "2": 0.31,
+     "3": 0.17,
+     "4": 0.08
+    },
+    "cuerpo/relleno": {
+     "si": 0.35,
+     "no": 0.65
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "hook_idea/entiende": {
+     "si": 0.75,
+     "no": 0.25
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.3,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "concepto/comentaria": {
+     "si": 0.2,
+     "no": 0.8
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.08,
+     "1": 0.17,
+     "2": 0.35,
+     "3": 0.28,
+     "4": 0.12
+    },
+    "cuerpo/relleno": {
+     "si": 0.25,
+     "no": 0.75
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.4,
+     "me_identifico": 0.15,
+     "indiferente": 0.25,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.15
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.3,
+     "1": 0.35,
+     "2": 0.22,
+     "3": 0.1,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.28,
+     "3": 0.15,
+     "4": 0.07
+    },
+    "concepto/comentaria": {
+     "si": 0.04,
+     "no": 0.96
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.3,
+     "1": 0.32,
+     "2": 0.26,
+     "3": 0.09,
+     "4": 0.03
+    },
+    "cuerpo/relleno": {
+     "si": 0.5,
+     "no": 0.5
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.1
+    },
+    "hook_idea/entiende": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.1,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.15
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.3,
+     "1": 0.35,
+     "2": 0.22,
+     "3": 0.1,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.28,
+     "3": 0.15,
+     "4": 0.07
+    },
+    "concepto/comentaria": {
+     "si": 0.07,
+     "no": 0.93
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.11,
+     "4": 0.04
+    },
+    "cuerpo/relleno": {
+     "si": 0.5,
+     "no": 0.5
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.55,
+     "no": 0.45
+    },
+    "idea/problema": {
+     "ninguno": 0.5,
+     "generica": 0.25,
+     "no_se_entiende": 0.05,
+     "no_muestra_galer": 0.1,
+     "lenta": 0.05,
+     "otro": 0.05
+    }
+   }
+  },
+  "I-20261210-016": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.03,
+     "1": 0.12,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.25
+    },
+    "hook_idea/entiende": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.55,
+     "me_identifico": 0.3,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.35,
+     "4": 0.15
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.75,
+     "no": 0.25
+    },
+    "concepto/le_importa": {
+     "0": 0.02,
+     "1": 0.08,
+     "2": 0.25,
+     "3": 0.35,
+     "4": 0.3
+    },
+    "concepto/comentaria": {
+     "si": 0.2,
+     "no": 0.8
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.12,
+     "1": 0.22,
+     "2": 0.36,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "cuerpo/relleno": {
+     "si": 0.3,
+     "no": 0.7
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.9,
+     "no": 0.1
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.3,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.07,
+     "confuso": 0.03
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.02,
+     "1": 0.07,
+     "2": 0.25,
+     "3": 0.36,
+     "4": 0.3
+    },
+    "concepto/comentaria": {
+     "si": 0.1,
+     "no": 0.9
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.12,
+     "1": 0.22,
+     "2": 0.36,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "cuerpo/relleno": {
+     "si": 0.35,
+     "no": 0.65
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.55,
+     "me_identifico": 0.2,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.15,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.15,
+     "1": 0.27,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.08
+    },
+    "concepto/comentaria": {
+     "si": 0.1,
+     "no": 0.9
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.35,
+     "no": 0.65
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.3,
+     "1": 0.35,
+     "2": 0.25,
+     "3": 0.07,
+     "4": 0.03
+    },
+    "hook_idea/entiende": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.4,
+     "me_identifico": 0.1,
+     "indiferente": 0.35,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.3,
+     "1": 0.35,
+     "2": 0.22,
+     "3": 0.1,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.15,
+     "1": 0.27,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.08
+    },
+    "concepto/comentaria": {
+     "si": 0.05,
+     "no": 0.95
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.55,
+     "no": 0.45
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.05,
+     "indiferente": 0.15,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.15
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.25,
+     "1": 0.35,
+     "2": 0.25,
+     "3": 0.12,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.4,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.08,
+     "4": 0.02
+    },
+    "concepto/comentaria": {
+     "si": 0.04,
+     "no": 0.96
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.38,
+     "1": 0.3,
+     "2": 0.22,
+     "3": 0.08,
+     "4": 0.02
+    },
+    "cuerpo/relleno": {
+     "si": 0.6,
+     "no": 0.4
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.3,
+     "no": 0.7
+    },
+    "idea/problema": {
+     "ninguno": 0.25,
+     "generica": 0.3,
+     "no_se_entiende": 0.12,
+     "no_muestra_galer": 0.13,
+     "lenta": 0.1,
+     "otro": 0.1
+    }
+   }
+  },
+  "I-20261210-017": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.2,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.05,
+     "1": 0.12,
+     "2": 0.28,
+     "3": 0.32,
+     "4": 0.23
+    },
+    "concepto/comentaria": {
+     "si": 0.1,
+     "no": 0.9
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.32,
+     "3": 0.2,
+     "4": 0.08
+    },
+    "cuerpo/relleno": {
+     "si": 0.3,
+     "no": 0.7
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.3,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.15,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.18,
+     "4": 0.07
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.75,
+     "no": 0.25
+    },
+    "concepto/le_importa": {
+     "0": 0.02,
+     "1": 0.07,
+     "2": 0.25,
+     "3": 0.37,
+     "4": 0.29
+    },
+    "concepto/comentaria": {
+     "si": 0.07,
+     "no": 0.93
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.27,
+     "3": 0.13,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.45,
+     "no": 0.55
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.1
+    },
+    "hook_idea/entiende": {
+     "si": 0.4,
+     "no": 0.6
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.1,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.3
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.12,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.23,
+     "4": 0.1
+    },
+    "concepto/comentaria": {
+     "si": 0.08,
+     "no": 0.92
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.33,
+     "3": 0.25,
+     "4": 0.12
+    },
+    "cuerpo/relleno": {
+     "si": 0.25,
+     "no": 0.75
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.85,
+     "no": 0.15
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.4,
+     "me_identifico": 0.35,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.03,
+     "1": 0.1,
+     "2": 0.25,
+     "3": 0.35,
+     "4": 0.27
+    },
+    "concepto/comentaria": {
+     "si": 0.05,
+     "no": 0.95
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.3,
+     "1": 0.32,
+     "2": 0.25,
+     "3": 0.1,
+     "4": 0.03
+    },
+    "cuerpo/relleno": {
+     "si": 0.5,
+     "no": 0.5
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.4,
+     "no": 0.6
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.55,
+     "me_identifico": 0.1,
+     "indiferente": 0.15,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.15
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.28,
+     "3": 0.14,
+     "4": 0.08
+    },
+    "concepto/comentaria": {
+     "si": 0.05,
+     "no": 0.95
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.35,
+     "no": 0.65
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "idea/problema": {
+     "ninguno": 0.45,
+     "generica": 0.2,
+     "no_se_entiende": 0.05,
+     "no_muestra_galer": 0.1,
+     "lenta": 0.1,
+     "otro": 0.1
+    }
+   }
+  },
+  "I-20261210-018": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.2,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.04,
+     "1": 0.12,
+     "2": 0.28,
+     "3": 0.33,
+     "4": 0.23
+    },
+    "concepto/comentaria": {
+     "si": 0.12,
+     "no": 0.88
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.18,
+     "1": 0.28,
+     "2": 0.3,
+     "3": 0.18,
+     "4": 0.06
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.1
+    },
+    "hook_idea/entiende": {
+     "si": 0.75,
+     "no": 0.25
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.55,
+     "me_identifico": 0.2,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.15,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.18,
+     "4": 0.07
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.08,
+     "1": 0.18,
+     "2": 0.3,
+     "3": 0.28,
+     "4": 0.16
+    },
+    "concepto/comentaria": {
+     "si": 0.05,
+     "no": 0.95
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.45,
+     "no": 0.55
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.15,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.15
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.55,
+     "no": 0.45
+    },
+    "concepto/le_importa": {
+     "0": 0.12,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.22,
+     "4": 0.11
+    },
+    "concepto/comentaria": {
+     "si": 0.07,
+     "no": 0.93
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.17,
+     "1": 0.28,
+     "2": 0.3,
+     "3": 0.18,
+     "4": 0.07
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.1,
+     "indiferente": 0.2,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.15
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.65,
+     "no": 0.35
+    },
+    "concepto/le_importa": {
+     "0": 0.12,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.22,
+     "4": 0.11
+    },
+    "concepto/comentaria": {
+     "si": 0.05,
+     "no": 0.95
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.3,
+     "1": 0.32,
+     "2": 0.25,
+     "3": 0.1,
+     "4": 0.03
+    },
+    "cuerpo/relleno": {
+     "si": 0.5,
+     "no": 0.5
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.65,
+     "me_identifico": 0.05,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.15
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.27,
+     "4": 0.13
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.65,
+     "no": 0.35
+    },
+    "concepto/le_importa": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.26,
+     "3": 0.13,
+     "4": 0.06
+    },
+    "concepto/comentaria": {
+     "si": 0.05,
+     "no": 0.95
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.3,
+     "1": 0.32,
+     "2": 0.25,
+     "3": 0.1,
+     "4": 0.03
+    },
+    "cuerpo/relleno": {
+     "si": 0.5,
+     "no": 0.5
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "idea/problema": {
+     "ninguno": 0.65,
+     "generica": 0.1,
+     "no_se_entiende": 0.05,
+     "no_muestra_galer": 0.1,
+     "lenta": 0.04,
+     "otro": 0.06
+    }
+   }
+  },
+  "I-20261210-019": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "hook_idea/entiende": {
+     "si": 0.85,
+     "no": 0.15
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.3,
+     "indiferente": 0.03,
+     "huele_a_anuncio": 0.04,
+     "confuso": 0.03
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.1,
+     "1": 0.25,
+     "2": 0.35,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.03,
+     "1": 0.1,
+     "2": 0.27,
+     "3": 0.34,
+     "4": 0.26
+    },
+    "concepto/comentaria": {
+     "si": 0.18,
+     "no": 0.82
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.45,
+     "no": 0.55
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.15,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.2,
+     "4": 0.1
+    },
+    "hook_idea/entiende": {
+     "si": 0.85,
+     "no": 0.15
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.25,
+     "indiferente": 0.1,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.26,
+     "4": 0.14
+    },
+    "concepto/comentaria": {
+     "si": 0.06,
+     "no": 0.94
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.22,
+     "1": 0.3,
+     "2": 0.28,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.5,
+     "no": 0.5
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "hook_idea/entiende": {
+     "si": 0.75,
+     "no": 0.25
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.6,
+     "me_identifico": 0.2,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.35,
+     "4": 0.15
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.8,
+     "no": 0.2
+    },
+    "concepto/le_importa": {
+     "0": 0.08,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.17
+    },
+    "concepto/comentaria": {
+     "si": 0.2,
+     "no": 0.8
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.18,
+     "1": 0.28,
+     "2": 0.31,
+     "3": 0.16,
+     "4": 0.07
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.4,
+     "me_identifico": 0.15,
+     "indiferente": 0.3,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.35,
+     "1": 0.35,
+     "2": 0.2,
+     "3": 0.08,
+     "4": 0.02
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "concepto/le_importa": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.13,
+     "4": 0.07
+    },
+    "concepto/comentaria": {
+     "si": 0.04,
+     "no": 0.96
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.55,
+     "no": 0.45
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.25,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.4,
+     "no": 0.6
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.1,
+     "indiferente": 0.2,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.15
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.3,
+     "1": 0.35,
+     "2": 0.22,
+     "3": 0.1,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.5,
+     "no": 0.5
+    },
+    "concepto/le_importa": {
+     "0": 0.3,
+     "1": 0.3,
+     "2": 0.23,
+     "3": 0.12,
+     "4": 0.05
+    },
+    "concepto/comentaria": {
+     "si": 0.05,
+     "no": 0.95
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.38,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.09,
+     "4": 0.03
+    },
+    "cuerpo/relleno": {
+     "si": 0.6,
+     "no": 0.4
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.55,
+     "no": 0.45
+    },
+    "idea/problema": {
+     "ninguno": 0.5,
+     "generica": 0.2,
+     "no_se_entiende": 0.05,
+     "no_muestra_galer": 0.12,
+     "lenta": 0.08,
+     "otro": 0.05
+    }
+   }
+  },
+  "I-20261210-020": {
+   "typebeat_20": {
+    "hook_idea/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.3,
+     "4": 0.2
+    },
+    "hook_idea/entiende": {
+     "si": 0.85,
+     "no": 0.15
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.35,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.15,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.18,
+     "4": 0.07
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.02,
+     "1": 0.08,
+     "2": 0.25,
+     "3": 0.35,
+     "4": 0.3
+    },
+    "concepto/comentaria": {
+     "si": 0.2,
+     "no": 0.8
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.12,
+     "1": 0.22,
+     "2": 0.36,
+     "3": 0.22,
+     "4": 0.08
+    },
+    "cuerpo/relleno": {
+     "si": 0.35,
+     "no": 0.65
+    }
+   },
+   "vende_beatstars": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.85,
+     "no": 0.15
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.45,
+     "me_identifico": 0.3,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.15,
+     "confuso": 0.05
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.05,
+     "1": 0.15,
+     "2": 0.3,
+     "3": 0.35,
+     "4": 0.15
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.75,
+     "no": 0.25
+    },
+    "concepto/le_importa": {
+     "0": 0.03,
+     "1": 0.1,
+     "2": 0.27,
+     "3": 0.35,
+     "4": 0.25
+    },
+    "concepto/comentaria": {
+     "si": 0.1,
+     "no": 0.9
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.18,
+     "1": 0.28,
+     "2": 0.31,
+     "3": 0.17,
+     "4": 0.06
+    },
+    "cuerpo/relleno": {
+     "si": 0.4,
+     "no": 0.6
+    }
+   },
+   "principiante_fl": {
+    "hook_idea/para_scroll": {
+     "0": 0.1,
+     "1": 0.2,
+     "2": 0.3,
+     "3": 0.25,
+     "4": 0.15
+    },
+    "hook_idea/entiende": {
+     "si": 0.75,
+     "no": 0.25
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.5,
+     "me_identifico": 0.3,
+     "indiferente": 0.05,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.25,
+     "1": 0.35,
+     "2": 0.25,
+     "3": 0.12,
+     "4": 0.03
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.55,
+     "no": 0.45
+    },
+    "concepto/le_importa": {
+     "0": 0.12,
+     "1": 0.25,
+     "2": 0.3,
+     "3": 0.22,
+     "4": 0.11
+    },
+    "concepto/comentaria": {
+     "si": 0.1,
+     "no": 0.9
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.15,
+     "1": 0.27,
+     "2": 0.32,
+     "3": 0.18,
+     "4": 0.08
+    },
+    "cuerpo/relleno": {
+     "si": 0.35,
+     "no": 0.65
+    }
+   },
+   "artista_compra": {
+    "hook_idea/para_scroll": {
+     "0": 0.35,
+     "1": 0.35,
+     "2": 0.2,
+     "3": 0.07,
+     "4": 0.03
+    },
+    "hook_idea/entiende": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.3,
+     "me_identifico": 0.15,
+     "indiferente": 0.35,
+     "huele_a_anuncio": 0.1,
+     "confuso": 0.1
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.15,
+     "4": 0.05
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.6,
+     "no": 0.4
+    },
+    "concepto/le_importa": {
+     "0": 0.2,
+     "1": 0.3,
+     "2": 0.28,
+     "3": 0.15,
+     "4": 0.07
+    },
+    "concepto/comentaria": {
+     "si": 0.04,
+     "no": 0.96
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.25,
+     "1": 0.3,
+     "2": 0.28,
+     "3": 0.12,
+     "4": 0.05
+    },
+    "cuerpo/relleno": {
+     "si": 0.45,
+     "no": 0.55
+    }
+   },
+   "fuera_nicho": {
+    "hook_idea/para_scroll": {
+     "0": 0.35,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.1,
+     "4": 0.05
+    },
+    "hook_idea/entiende": {
+     "si": 0.45,
+     "no": 0.55
+    },
+    "hook_idea/reaccion": {
+     "curiosidad": 0.4,
+     "me_identifico": 0.1,
+     "indiferente": 0.25,
+     "huele_a_anuncio": 0.05,
+     "confuso": 0.2
+    },
+    "hook_visual/para_scroll": {
+     "0": 0.15,
+     "1": 0.3,
+     "2": 0.3,
+     "3": 0.18,
+     "4": 0.07
+    },
+    "hook_visual/se_entiende_sin_sonido": {
+     "si": 0.7,
+     "no": 0.3
+    },
+    "concepto/le_importa": {
+     "0": 0.4,
+     "1": 0.3,
+     "2": 0.2,
+     "3": 0.08,
+     "4": 0.02
+    },
+    "concepto/comentaria": {
+     "si": 0.03,
+     "no": 0.97
+    },
+    "cuerpo/ve_hasta_final": {
+     "0": 0.4,
+     "1": 0.32,
+     "2": 0.2,
+     "3": 0.06,
+     "4": 0.02
+    },
+    "cuerpo/relleno": {
+     "si": 0.6,
+     "no": 0.4
+    }
+   },
+   "gusto": {
+    "idea/seguiria": {
+     "si": 0.35,
+     "no": 0.65
+    },
+    "idea/problema": {
+     "ninguno": 0.3,
+     "generica": 0.25,
+     "no_se_entiende": 0.1,
+     "no_muestra_galer": 0.15,
+     "lenta": 0.1,
+     "otro": 0.1
+    }
+   }
+  }
+ },
+ "valores": {
+  "I-20261210-001": {
+   "typebeat_20/hook_idea": 0.7042,
+   "vende_beatstars/hook_idea": 0.7542,
+   "principiante_fl/hook_idea": 0.3625,
+   "artista_compra/hook_idea": 0.4833,
+   "fuera_nicho/hook_idea": 0.2192,
+   "typebeat_20/hook_visual": 0.5938,
+   "vende_beatstars/hook_visual": 0.75,
+   "principiante_fl/hook_visual": 0.3337,
+   "artista_compra/hook_visual": 0.565,
+   "fuera_nicho/hook_visual": 0.3412,
+   "typebeat_20/concepto": 0.4725,
+   "vende_beatstars/concepto": 0.3862,
+   "principiante_fl/concepto": 0.21,
+   "artista_compra/concepto": 0.2762,
+   "fuera_nicho/concepto": 0.1312,
+   "typebeat_20/cuerpo": 0.4937,
+   "vende_beatstars/cuerpo": 0.4937,
+   "principiante_fl/cuerpo": 0.4525,
+   "artista_compra/cuerpo": 0.4125,
+   "fuera_nicho/cuerpo": 0.3362,
+   "gusto/idea": 0.525
+  },
+  "I-20261210-002": {
+   "typebeat_20/hook_idea": 0.7042,
+   "vende_beatstars/hook_idea": 0.7542,
+   "principiante_fl/hook_idea": 0.3625,
+   "artista_compra/hook_idea": 0.4833,
+   "fuera_nicho/hook_idea": 0.2192,
+   "typebeat_20/hook_visual": 0.5938,
+   "vende_beatstars/hook_visual": 0.7338,
+   "principiante_fl/hook_visual": 0.3337,
+   "artista_compra/hook_visual": 0.565,
+   "fuera_nicho/hook_visual": 0.3412,
+   "typebeat_20/concepto": 0.4725,
+   "vende_beatstars/concepto": 0.3862,
+   "principiante_fl/concepto": 0.21,
+   "artista_compra/concepto": 0.2762,
+   "fuera_nicho/concepto": 0.1312,
+   "typebeat_20/cuerpo": 0.4937,
+   "vende_beatstars/cuerpo": 0.4937,
+   "principiante_fl/cuerpo": 0.4525,
+   "artista_compra/cuerpo": 0.4125,
+   "fuera_nicho/cuerpo": 0.3362,
+   "gusto/idea": 0.325
+  },
+  "I-20261210-003": {
+   "typebeat_20/hook_idea": 0.8375,
+   "vende_beatstars/hook_idea": 0.8042,
+   "principiante_fl/hook_idea": 0.8042,
+   "artista_compra/hook_idea": 0.6125,
+   "fuera_nicho/hook_idea": 0.6875,
+   "typebeat_20/hook_visual": 0.59,
+   "vende_beatstars/hook_visual": 0.65,
+   "principiante_fl/hook_visual": 0.5188,
+   "artista_compra/hook_visual": 0.5437,
+   "fuera_nicho/hook_visual": 0.6663,
+   "typebeat_20/concepto": 0.4312,
+   "vende_beatstars/concepto": 0.3862,
+   "principiante_fl/concepto": 0.2913,
+   "artista_compra/concepto": 0.2238,
+   "fuera_nicho/concepto": 0.1512,
+   "typebeat_20/cuerpo": 0.4937,
+   "vende_beatstars/cuerpo": 0.4937,
+   "principiante_fl/cuerpo": 0.4525,
+   "artista_compra/cuerpo": 0.4125,
+   "fuera_nicho/cuerpo": 0.3362,
+   "gusto/idea": 0.575
+  },
+  "I-20261210-004": {
+   "typebeat_20/hook_idea": 0.8375,
+   "vende_beatstars/hook_idea": 0.8042,
+   "principiante_fl/hook_idea": 0.8042,
+   "artista_compra/hook_idea": 0.6125,
+   "fuera_nicho/hook_idea": 0.6875,
+   "typebeat_20/hook_visual": 0.59,
+   "vende_beatstars/hook_visual": 0.65,
+   "principiante_fl/hook_visual": 0.5188,
+   "artista_compra/hook_visual": 0.5437,
+   "fuera_nicho/hook_visual": 0.6663,
+   "typebeat_20/concepto": 0.4312,
+   "vende_beatstars/concepto": 0.3862,
+   "principiante_fl/concepto": 0.2913,
+   "artista_compra/concepto": 0.2238,
+   "fuera_nicho/concepto": 0.1512,
+   "typebeat_20/cuerpo": 0.4937,
+   "vende_beatstars/cuerpo": 0.4937,
+   "principiante_fl/cuerpo": 0.4525,
+   "artista_compra/cuerpo": 0.4125,
+   "fuera_nicho/cuerpo": 0.3362,
+   "gusto/idea": 0.375
+  },
+  "I-20261210-005": {
+   "typebeat_20/hook_idea": 0.6958,
+   "vende_beatstars/hook_idea": 0.7292,
+   "principiante_fl/hook_idea": 0.5542,
+   "artista_compra/hook_idea": 0.5292,
+   "fuera_nicho/hook_idea": 0.5208,
+   "typebeat_20/hook_visual": 0.4937,
+   "vende_beatstars/hook_visual": 0.4413,
+   "principiante_fl/hook_visual": 0.4688,
+   "artista_compra/hook_visual": 0.515,
+   "fuera_nicho/hook_visual": 0.615,
+   "typebeat_20/concepto": 0.4313,
+   "vende_beatstars/concepto": 0.37,
+   "principiante_fl/concepto": 0.2338,
+   "artista_compra/concepto": 0.2863,
+   "fuera_nicho/concepto": 0.1475,
+   "typebeat_20/cuerpo": 0.4937,
+   "vende_beatstars/cuerpo": 0.4937,
+   "principiante_fl/cuerpo": 0.4525,
+   "artista_compra/cuerpo": 0.4125,
+   "fuera_nicho/cuerpo": 0.3362,
+   "gusto/idea": 0.375
+  },
+  "I-20261210-006": {
+   "typebeat_20/hook_idea": 0.6958,
+   "vende_beatstars/hook_idea": 0.7292,
+   "principiante_fl/hook_idea": 0.5542,
+   "artista_compra/hook_idea": 0.5292,
+   "fuera_nicho/hook_idea": 0.5208,
+   "typebeat_20/hook_visual": 0.4937,
+   "vende_beatstars/hook_visual": 0.4413,
+   "principiante_fl/hook_visual": 0.4688,
+   "artista_compra/hook_visual": 0.515,
+   "fuera_nicho/hook_visual": 0.615,
+   "typebeat_20/concepto": 0.4313,
+   "vende_beatstars/concepto": 0.37,
+   "principiante_fl/concepto": 0.2338,
+   "artista_compra/concepto": 0.2863,
+   "fuera_nicho/concepto": 0.1475,
+   "typebeat_20/cuerpo": 0.4937,
+   "vende_beatstars/cuerpo": 0.4937,
+   "principiante_fl/cuerpo": 0.4525,
+   "artista_compra/cuerpo": 0.4125,
+   "fuera_nicho/cuerpo": 0.3362,
+   "gusto/idea": 0.225
+  },
+  "I-20261210-007": {
+   "typebeat_20/hook_idea": 0.6042,
+   "vende_beatstars/hook_idea": 0.5375,
+   "principiante_fl/hook_idea": 0.4958,
+   "artista_compra/hook_idea": 0.4792,
+   "fuera_nicho/hook_idea": 0.5708,
+   "typebeat_20/hook_visual": 0.6412,
+   "vende_beatstars/hook_visual": 0.6412,
+   "principiante_fl/hook_visual": 0.4662,
+   "artista_compra/hook_visual": 0.5437,
+   "fuera_nicho/hook_visual": 0.4662,
+   "typebeat_20/concepto": 0.4637,
+   "vende_beatstars/concepto": 0.4012,
+   "principiante_fl/concepto": 0.2213,
+   "artista_compra/concepto": 0.2513,
+   "fuera_nicho/concepto": 0.1175,
+   "typebeat_20/cuerpo": 0.5237,
+   "vende_beatstars/cuerpo": 0.5237,
+   "principiante_fl/cuerpo": 0.4713,
+   "artista_compra/cuerpo": 0.415,
+   "fuera_nicho/cuerpo": 0.3525,
+   "gusto/idea": 0.375
+  },
+  "I-20261210-008": {
+   "typebeat_20/hook_idea": 0.6042,
+   "vende_beatstars/hook_idea": 0.5375,
+   "principiante_fl/hook_idea": 0.4958,
+   "artista_compra/hook_idea": 0.4792,
+   "fuera_nicho/hook_idea": 0.5708,
+   "typebeat_20/hook_visual": 0.6412,
+   "vende_beatstars/hook_visual": 0.6338,
+   "principiante_fl/hook_visual": 0.4662,
+   "artista_compra/hook_visual": 0.5437,
+   "fuera_nicho/hook_visual": 0.4662,
+   "typebeat_20/concepto": 0.4637,
+   "vende_beatstars/concepto": 0.4012,
+   "principiante_fl/concepto": 0.2213,
+   "artista_compra/concepto": 0.2513,
+   "fuera_nicho/concepto": 0.1175,
+   "typebeat_20/cuerpo": 0.5237,
+   "vende_beatstars/cuerpo": 0.5237,
+   "principiante_fl/cuerpo": 0.4713,
+   "artista_compra/cuerpo": 0.415,
+   "fuera_nicho/cuerpo": 0.3525,
+   "gusto/idea": 0.225
+  },
+  "I-20261210-009": {
+   "typebeat_20/hook_idea": 0.7875,
+   "vende_beatstars/hook_idea": 0.7125,
+   "principiante_fl/hook_idea": 0.8275,
+   "artista_compra/hook_idea": 0.5317,
+   "fuera_nicho/hook_idea": 0.3358,
+   "typebeat_20/hook_visual": 0.5413,
+   "vende_beatstars/hook_visual": 0.4937,
+   "principiante_fl/hook_visual": 0.65,
+   "artista_compra/hook_visual": 0.3762,
+   "fuera_nicho/hook_visual": 0.3513,
+   "typebeat_20/concepto": 0.4513,
+   "vende_beatstars/concepto": 0.4125,
+   "principiante_fl/concepto": 0.2338,
+   "artista_compra/concepto": 0.2513,
+   "fuera_nicho/concepto": 0.1175,
+   "typebeat_20/cuerpo": 0.59,
+   "vende_beatstars/cuerpo": 0.5463,
+   "principiante_fl/cuerpo": 0.6312,
+   "artista_compra/cuerpo": 0.3438,
+   "fuera_nicho/cuerpo": 0.2988,
+   "gusto/idea": 0.425
+  },
+  "I-20261210-010": {
+   "typebeat_20/hook_idea": 0.6875,
+   "vende_beatstars/hook_idea": 0.6292,
+   "principiante_fl/hook_idea": 0.5292,
+   "artista_compra/hook_idea": 0.3567,
+   "fuera_nicho/hook_idea": 0.3917,
+   "typebeat_20/hook_visual": 0.7,
+   "vende_beatstars/hook_visual": 0.725,
+   "principiante_fl/hook_visual": 0.4937,
+   "artista_compra/hook_visual": 0.4012,
+   "fuera_nicho/hook_visual": 0.4163,
+   "typebeat_20/concepto": 0.4062,
+   "vende_beatstars/concepto": 0.4012,
+   "principiante_fl/concepto": 0.2737,
+   "artista_compra/concepto": 0.1913,
+   "fuera_nicho/concepto": 0.17,
+   "typebeat_20/cuerpo": 0.59,
+   "vende_beatstars/cuerpo": 0.5463,
+   "principiante_fl/cuerpo": 0.6312,
+   "artista_compra/cuerpo": 0.3438,
+   "fuera_nicho/cuerpo": 0.2988,
+   "gusto/idea": 0.325
+  },
+  "I-20261210-011": {
+   "typebeat_20/hook_idea": 0.5625,
+   "vende_beatstars/hook_idea": 0.5458,
+   "principiante_fl/hook_idea": 0.5208,
+   "artista_compra/hook_idea": 0.3733,
+   "fuera_nicho/hook_idea": 0.2067,
+   "typebeat_20/hook_visual": 0.4688,
+   "vende_beatstars/hook_visual": 0.4012,
+   "principiante_fl/hook_visual": 0.5125,
+   "artista_compra/hook_visual": 0.4012,
+   "fuera_nicho/hook_visual": 0.3513,
+   "typebeat_20/concepto": 0.4812,
+   "vende_beatstars/concepto": 0.4725,
+   "principiante_fl/concepto": 0.3688,
+   "artista_compra/concepto": 0.285,
+   "fuera_nicho/concepto": 0.17,
+   "typebeat_20/cuerpo": 0.59,
+   "vende_beatstars/cuerpo": 0.5463,
+   "principiante_fl/cuerpo": 0.6312,
+   "artista_compra/cuerpo": 0.3438,
+   "fuera_nicho/cuerpo": 0.2988,
+   "gusto/idea": 0.275
+  },
+  "I-20261210-012": {
+   "typebeat_20/hook_idea": 0.7542,
+   "vende_beatstars/hook_idea": 0.6875,
+   "principiante_fl/hook_idea": 0.8275,
+   "artista_compra/hook_idea": 0.5317,
+   "fuera_nicho/hook_idea": 0.3358,
+   "typebeat_20/hook_visual": 0.6162,
+   "vende_beatstars/hook_visual": 0.5437,
+   "principiante_fl/hook_visual": 0.6412,
+   "artista_compra/hook_visual": 0.4662,
+   "fuera_nicho/hook_visual": 0.565,
+   "typebeat_20/concepto": 0.3838,
+   "vende_beatstars/concepto": 0.3037,
+   "principiante_fl/concepto": 0.3775,
+   "artista_compra/concepto": 0.1863,
+   "fuera_nicho/concepto": 0.095,
+   "typebeat_20/cuerpo": 0.59,
+   "vende_beatstars/cuerpo": 0.5463,
+   "principiante_fl/cuerpo": 0.6312,
+   "artista_compra/cuerpo": 0.3438,
+   "fuera_nicho/cuerpo": 0.2988,
+   "gusto/idea": 0.275
+  },
+  "I-20261210-013": {
+   "typebeat_20/hook_idea": 0.7458,
+   "vende_beatstars/hook_idea": 0.7458,
+   "principiante_fl/hook_idea": 0.5542,
+   "artista_compra/hook_idea": 0.5625,
+   "fuera_nicho/hook_idea": 0.475,
+   "typebeat_20/hook_visual": 0.6663,
+   "vende_beatstars/hook_visual": 0.64,
+   "principiante_fl/hook_visual": 0.4512,
+   "artista_compra/hook_visual": 0.75,
+   "fuera_nicho/hook_visual": 0.4088,
+   "typebeat_20/concepto": 0.3438,
+   "vende_beatstars/concepto": 0.3237,
+   "principiante_fl/concepto": 0.3187,
+   "artista_compra/concepto": 0.2612,
+   "fuera_nicho/concepto": 0.1512,
+   "typebeat_20/cuerpo": 0.55,
+   "vende_beatstars/cuerpo": 0.5262,
+   "principiante_fl/cuerpo": 0.575,
+   "artista_compra/cuerpo": 0.3875,
+   "fuera_nicho/cuerpo": 0.345,
+   "gusto/idea": 0.275
+  },
+  "I-20261210-014": {
+   "typebeat_20/hook_idea": 0.7708,
+   "vende_beatstars/hook_idea": 0.7458,
+   "principiante_fl/hook_idea": 0.5875,
+   "artista_compra/hook_idea": 0.4983,
+   "fuera_nicho/hook_idea": 0.3192,
+   "typebeat_20/hook_visual": 0.6187,
+   "vende_beatstars/hook_visual": 0.6438,
+   "principiante_fl/hook_visual": 0.4337,
+   "artista_compra/hook_visual": 0.6187,
+   "fuera_nicho/hook_visual": 0.3662,
+   "typebeat_20/concepto": 0.3962,
+   "vende_beatstars/concepto": 0.4388,
+   "principiante_fl/concepto": 0.2075,
+   "artista_compra/concepto": 0.3287,
+   "fuera_nicho/concepto": 0.1312,
+   "typebeat_20/cuerpo": 0.55,
+   "vende_beatstars/cuerpo": 0.5262,
+   "principiante_fl/cuerpo": 0.575,
+   "artista_compra/cuerpo": 0.3875,
+   "fuera_nicho/cuerpo": 0.345,
+   "gusto/idea": 0.425
+  },
+  "I-20261210-015": {
+   "typebeat_20/hook_idea": 0.8608,
+   "vende_beatstars/hook_idea": 0.7875,
+   "principiante_fl/hook_idea": 0.7208,
+   "artista_compra/hook_idea": 0.5458,
+   "fuera_nicho/hook_idea": 0.5542,
+   "typebeat_20/hook_visual": 0.675,
+   "vende_beatstars/hook_visual": 0.7,
+   "principiante_fl/hook_visual": 0.5437,
+   "artista_compra/hook_visual": 0.4512,
+   "fuera_nicho/hook_visual": 0.4512,
+   "typebeat_20/concepto": 0.4175,
+   "vende_beatstars/concepto": 0.3412,
+   "principiante_fl/concepto": 0.4062,
+   "artista_compra/concepto": 0.2188,
+   "fuera_nicho/concepto": 0.2338,
+   "typebeat_20/cuerpo": 0.595,
+   "vende_beatstars/cuerpo": 0.54,
+   "principiante_fl/cuerpo": 0.6487,
+   "artista_compra/cuerpo": 0.4037,
+   "fuera_nicho/cuerpo": 0.4113,
+   "gusto/idea": 0.525
+  },
+  "I-20261210-016": {
+   "typebeat_20/hook_idea": 0.8017,
+   "vende_beatstars/hook_idea": 0.7458,
+   "principiante_fl/hook_idea": 0.6625,
+   "artista_compra/hook_idea": 0.465,
+   "fuera_nicho/hook_idea": 0.4917,
+   "typebeat_20/hook_visual": 0.675,
+   "vende_beatstars/hook_visual": 0.5912,
+   "principiante_fl/hook_visual": 0.5125,
+   "artista_compra/hook_visual": 0.4512,
+   "fuera_nicho/hook_visual": 0.4662,
+   "typebeat_20/concepto": 0.4537,
+   "vende_beatstars/concepto": 0.4062,
+   "principiante_fl/concepto": 0.2737,
+   "artista_compra/concepto": 0.2487,
+   "fuera_nicho/concepto": 0.1475,
+   "typebeat_20/cuerpo": 0.59,
+   "vende_beatstars/cuerpo": 0.565,
+   "principiante_fl/cuerpo": 0.5188,
+   "artista_compra/cuerpo": 0.3875,
+   "fuera_nicho/cuerpo": 0.3325,
+   "gusto/idea": 0.275
+  },
+  "I-20261210-017": {
+   "typebeat_20/hook_idea": 0.6458,
+   "vende_beatstars/hook_idea": 0.6792,
+   "principiante_fl/hook_idea": 0.4875,
+   "artista_compra/hook_idea": 0.7125,
+   "fuera_nicho/hook_idea": 0.4708,
+   "typebeat_20/hook_visual": 0.5912,
+   "vende_beatstars/hook_visual": 0.59,
+   "principiante_fl/hook_visual": 0.4937,
+   "artista_compra/hook_visual": 0.5912,
+   "fuera_nicho/hook_visual": 0.5437,
+   "typebeat_20/concepto": 0.37,
+   "vende_beatstars/concepto": 0.39,
+   "principiante_fl/concepto": 0.2825,
+   "artista_compra/concepto": 0.3663,
+   "fuera_nicho/concepto": 0.225,
+   "typebeat_20/cuerpo": 0.5762,
+   "vende_beatstars/cuerpo": 0.4538,
+   "principiante_fl/cuerpo": 0.6362,
+   "artista_compra/cuerpo": 0.405,
+   "fuera_nicho/cuerpo": 0.5188,
+   "gusto/idea": 0.475
+  },
+  "I-20261210-018": {
+   "typebeat_20/hook_idea": 0.6792,
+   "vende_beatstars/hook_idea": 0.6542,
+   "principiante_fl/hook_idea": 0.6292,
+   "artista_compra/hook_idea": 0.5292,
+   "fuera_nicho/hook_idea": 0.5625,
+   "typebeat_20/hook_visual": 0.5413,
+   "vende_beatstars/hook_visual": 0.515,
+   "principiante_fl/hook_visual": 0.4688,
+   "artista_compra/hook_visual": 0.5663,
+   "fuera_nicho/hook_visual": 0.5913,
+   "typebeat_20/concepto": 0.3837,
+   "vende_beatstars/concepto": 0.3075,
+   "principiante_fl/concepto": 0.2787,
+   "artista_compra/concepto": 0.2687,
+   "fuera_nicho/concepto": 0.2062,
+   "typebeat_20/cuerpo": 0.5075,
+   "vende_beatstars/cuerpo": 0.4688,
+   "principiante_fl/cuerpo": 0.5125,
+   "artista_compra/cuerpo": 0.405,
+   "fuera_nicho/cuerpo": 0.405,
+   "gusto/idea": 0.675
+  },
+  "I-20261210-019": {
+   "typebeat_20/hook_idea": 0.7875,
+   "vende_beatstars/hook_idea": 0.6875,
+   "principiante_fl/hook_idea": 0.7208,
+   "artista_compra/hook_idea": 0.5,
+   "fuera_nicho/hook_idea": 0.4417,
+   "typebeat_20/hook_visual": 0.5912,
+   "vende_beatstars/hook_visual": 0.5437,
+   "principiante_fl/hook_visual": 0.7,
+   "artista_compra/hook_visual": 0.3838,
+   "fuera_nicho/hook_visual": 0.4012,
+   "typebeat_20/concepto": 0.4275,
+   "vende_beatstars/concepto": 0.2975,
+   "principiante_fl/concepto": 0.3788,
+   "artista_compra/concepto": 0.2037,
+   "fuera_nicho/concepto": 0.19,
+   "typebeat_20/cuerpo": 0.4688,
+   "vende_beatstars/cuerpo": 0.4387,
+   "principiante_fl/cuerpo": 0.5075,
+   "artista_compra/cuerpo": 0.3875,
+   "fuera_nicho/cuerpo": 0.3363,
+   "gusto/idea": 0.525
+  },
+  "I-20261210-020": {
+   "typebeat_20/hook_idea": 0.7708,
+   "vende_beatstars/hook_idea": 0.7125,
+   "principiante_fl/hook_idea": 0.6958,
+   "artista_compra/hook_idea": 0.44,
+   "fuera_nicho/hook_idea": 0.4167,
+   "typebeat_20/hook_visual": 0.565,
+   "vende_beatstars/hook_visual": 0.675,
+   "principiante_fl/hook_visual": 0.4413,
+   "artista_compra/hook_visual": 0.4937,
+   "fuera_nicho/hook_visual": 0.565,
+   "typebeat_20/concepto": 0.4537,
+   "vende_beatstars/concepto": 0.3862,
+   "principiante_fl/concepto": 0.2938,
+   "artista_compra/concepto": 0.2188,
+   "fuera_nicho/concepto": 0.1425,
+   "typebeat_20/cuerpo": 0.565,
+   "vende_beatstars/cuerpo": 0.5062,
+   "principiante_fl/cuerpo": 0.5463,
+   "artista_compra/cuerpo": 0.4525,
+   "fuera_nicho/cuerpo": 0.3225,
+   "gusto/idea": 0.325
+  }
+ },
+ "media": {
+  "I-20261210-001": 0.4427047619047619,
+  "I-20261210-002": 0.43240952380952385,
+  "I-20261210-003": 0.522,
+  "I-20261210-004": 0.5124761904761905,
+  "I-20261210-005": 0.4569285714285714,
+  "I-20261210-006": 0.44978571428571434,
+  "I-20261210-007": 0.45534285714285716,
+  "I-20261210-008": 0.44784761904761905,
+  "I-20261210-009": 0.47185714285714286,
+  "I-20261210-010": 0.4527619047619047,
+  "I-20261210-011": 0.4193666666666666,
+  "I-20261210-012": 0.47620952380952375,
+  "I-20261210-013": 0.47890000000000005,
+  "I-20261210-014": 0.4720857142857143,
+  "I-20261210-015": 0.5253047619047619,
+  "I-20261210-016": 0.47911428571428577,
+  "I-20261210-017": 0.5002095238095239,
+  "I-20261210-018": 0.4836,
+  "I-20261210-019": 0.4723190476190476,
+  "I-20261210-020": 0.47563333333333335
+ },
+ "orden": [
+  "I-20261210-015",
+  "I-20261210-003",
+  "I-20261210-004",
+  "I-20261210-017",
+  "I-20261210-018",
+  "I-20261210-016",
+  "I-20261210-013",
+  "I-20261210-012",
+  "I-20261210-020",
+  "I-20261210-019",
+  "I-20261210-014",
+  "I-20261210-009",
+  "I-20261210-005",
+  "I-20261210-007",
+  "I-20261210-010",
+  "I-20261210-006",
+  "I-20261210-008",
+  "I-20261210-001",
+  "I-20261210-002",
+  "I-20261210-011"
+ ],
+ "orden_provisional": true,
+ "ordenan": [
+  "artista_compra/concepto",
+  "artista_compra/cuerpo",
+  "artista_compra/hook_idea",
+  "artista_compra/hook_visual",
+  "fuera_nicho/concepto",
+  "fuera_nicho/cuerpo",
+  "fuera_nicho/hook_idea",
+  "fuera_nicho/hook_visual",
+  "gusto/idea",
+  "principiante_fl/concepto",
+  "principiante_fl/cuerpo",
+  "principiante_fl/hook_idea",
+  "principiante_fl/hook_visual",
+  "typebeat_20/concepto",
+  "typebeat_20/cuerpo",
+  "typebeat_20/hook_idea",
+  "typebeat_20/hook_visual",
+  "vende_beatstars/concepto",
+  "vende_beatstars/cuerpo",
+  "vende_beatstars/hook_idea",
+  "vende_beatstars/hook_visual"
+ ],
+ "filtran": [],
+ "ocultas": [],
+ "reserva": [],
+ "jueces": [
+  "typebeat_20",
+  "vende_beatstars",
+  "principiante_fl",
+  "artista_compra",
+  "fuera_nicho",
+  "gusto"
+ ],
+ "gusto_ejemplos": [
+  "I-20261209-004",
+  "I-20261209-005",
+  "I-20261209-007",
+  "I-20261209-008",
+  "I-20261209-010",
+  "I-20261209-012",
+  "I-20261209-013",
+  "I-20261209-014",
+  "I-20261209-015",
+  "I-20261209-016",
+  "I-20261209-019",
+  "I-20261209-020",
+  "I-20261209-002",
+  "I-20261209-006",
+  "I-20261209-009",
+  "I-20261209-011",
+  "I-20261209-017",
+  "I-20261209-018"
+ ],
+ "coste": {
+  "motor": "claude",
+  "modelo": "haiku",
+  "llamadas": 5,
+  "coste_usd": 0.0478,
+  "tokens": {
+   "entrada": 236545,
+   "salida": 44414
+  },
+  "llamadas_estimadas": 5,
+  "pedidos": 5
+ },
+ "lote": "2026-12-10",
+ "creado": "2026-12-10T18:59:53"
+}

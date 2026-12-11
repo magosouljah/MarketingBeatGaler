@@ -1,11 +1,11 @@
 // Página de revisión de la fábrica. Teclado: i/b/f pestañas, j/k moverse,
-// ideas: 1–4 basura rápida, x otra razón, s recuperar · bocetos y finales: a aprobar, e ajustar, espacio reproducir.
+// ideas: 1–4 basura rápida, x otra razón, e ajustar (frase para el guion), s recuperar · bocetos y finales: a aprobar, e ajustar, espacio reproducir.
 const estado = { pestana: 'ideas', fecha: null, datos: null, foco: 0 };
 const $ = (s) => document.querySelector(s);
 const MOTIVOS = ['No se entiende', 'Aburrida', 'No vende BeatGaler', 'Repetida'];
 const ETAPA = { ideas: 'idea', bocetos: 'boceto', finales: 'final' };
 const AYUDA = {
-  ideas: 'Lo que no marques sigue · 1–4 basura rápida · x otra razón · j/k moverse',
+  ideas: 'Lo que no marques sigue · 1–4 basura rápida · x otra razón · e ajustar · j/k moverse',
   bocetos: 'j/k moverse · a aprobar · e ajustar · espacio reproducir',
   finales: 'j/k moverse · a aprobar · e ajustar · espacio reproducir',
 };
@@ -60,7 +60,8 @@ function tarjetaIdea(i) {
     <div class="botones">${d && d.veredicto === 'descartar'
       ? '<button class="accion" data-accion="seguir">Recuperar <kbd>s</kbd></button>'
       : MOTIVOS.map((m, k) => `<button class="accion basura" data-accion="descartar" data-motivo="${esc(m)}">${esc(m)} <kbd>${k + 1}</kbd></button>`).join('')
-        + '<button class="accion basura" data-accion="descartar">Otra razón <kbd>x</kbd></button>'}</div>
+        + '<button class="accion basura" data-accion="descartar">Otra razón <kbd>x</kbd></button>'
+        + '<button class="accion" data-accion="ajustar">Ajustar <kbd>e</kbd></button>'}</div>
   </article>`;
 }
 
@@ -171,7 +172,7 @@ document.addEventListener('keydown', (e) => {
     j: () => enfocar(estado.foco + 1), k: () => enfocar(estado.foco - 1),
     x: () => ideas && decidir('descartar'), s: () => ideas && decidir('seguir'),
     ...Object.fromEntries(MOTIVOS.map((m, k) => [String(k + 1), () => ideas && decidir('descartar', m)])),
-    a: () => !ideas && decidir('aprobar'), e: () => !ideas && decidir('ajustar'),
+    a: () => !ideas && decidir('aprobar'), e: () => decidir('ajustar'),
     ' ': () => { const v = t && t.querySelector('video'); if (v) v.paused ? v.play() : v.pause(); },
   };
   const f = acciones[e.key];

@@ -182,6 +182,15 @@ class SeleccionBocetos(unittest.TestCase):
         self.assertIn((i[2], 'render'), fb.pendientes_boceto(self.ideas, ult, guion, {}))
         self.assertNotIn(i[2], [v for v, _ in fb.pendientes_boceto(self.ideas, ult, guion, {i[2]: True})])
 
+    def test_ajuste_de_idea(self):
+        vid = self.ideas[0]['id']
+        ult = fb.ultimas([decision(vid, 'idea', 'ajustar', 'menos bro', '2026-12-10T12:00:00')])
+        self.assertEqual(fb.pendientes_boceto(self.ideas, ult, {}, {}), [(vid, 'nuevo')])
+        # guion anterior al ajuste → se rehace; posterior → no
+        self.assertIn((vid, 'ajustar'), fb.pendientes_boceto(self.ideas, ult, {vid: fb.momento('2026-12-10T11:00:00')}, {vid: True}))
+        self.assertEqual(fb.pendientes_boceto(self.ideas, ult, {vid: fb.momento('2026-12-10T13:00:00')}, {vid: True}), [])
+        self.assertEqual(fb.validar_decision(decision(vid, 'idea', 'ajustar', 'menos bro')), [])
+
     def test_lote_cerrado_y_solo(self):
         i = [x['id'] for x in self.ideas]
         self.assertEqual(fb.pendientes_boceto(self.ideas, {}, {}, {}, solo=i[4]), [(i[4], 'nuevo')])
