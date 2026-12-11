@@ -9,7 +9,7 @@ const ETAPA = { ideas: 'idea', bocetos: 'boceto', finales: 'final' };
 const AYUDA = {
   ideas: 'Lo que no marques sigue · 1–4 basura rápida · x otra razón · e ajustar · j/k moverse',
   bocetos: 'j/k moverse · a aprobar · e ajustar · arrastra en la línea de tiempo y c comenta · r rehacer · espacio reproducir',
-  finales: 'j/k moverse · a aprobar · e ajustar · arrastra en la línea de tiempo y c comenta · r rehacer · espacio reproducir',
+  finales: 'Aquí llegan los bocetos aprobados · r hace (o rehace) el final · a aprobar · e ajustar · j/k moverse · espacio reproducir',
 };
 
 function esc(t) {
@@ -259,25 +259,63 @@ function marcaTexto(id) {
 }
 
 function trabajo(v) {
-  return (estado.datos.trabajos || {})[`${ETAPA[estado.pestana]}:${v.id}`];
+  return (estado.datos.trabajos || {})[`${v.pendiente ? 'final' : ETAPA[estado.pestana]}:${v.id}`];
 }
 
-function estadoTrabajo(v) {
+function hace(iso) {   // «3 min», «1 h 05 min» desde un instante ISO local
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
+}
+
+function reloj(iso) {   // hora y tiempo transcurrido; se actualiza solo (data-desde)
+  return `${esc(iso.slice(11, 16))} (hace <span data-desde="${esc(iso)}">${hace(iso)}</span>)`;
+}
+
+function estadoVideo(v) {   // en qué punto está y qué toca hacer: [clase, texto]
   const tr = trabajo(v);
-  if (tr && tr.estado === 'haciendo') return `<span class="etiqueta v2">${estado.pestana === 'finales' ? 'haciendo…' : 'rehaciendo…'} desde ${esc(tr.desde.slice(11, 16))}</span>`;
-  if (tr && tr.estado === 'error') return `<span class="etiqueta ajustar" title="${esc(tr.error)}">falló: ${esc(tr.error.slice(0, 80))}</span>`;
-  return '';
+  const final = v.pendiente || estado.pestana === 'finales';
+  if (tr && tr.estado === 'haciendo') {
+    const p = tr.progreso;
+    const paso = p && p.pasos ? ` · ${p.pasos} pasos · último: ${esc(p.ultimo || '')} (hace <span data-desde="${esc(p.cambiado)}">${hace(p.cambiado)}</span>)` : '';
+    return ['trabajando', `${final ? 'Haciendo el final con Fable' : 'Rehaciendo el boceto'} desde ${reloj(tr.empezo || tr.desde)}${paso}. Puedes seguir con otros.`];
+  }
+  if (tr && tr.estado === 'error') return ['fallo', `Falló a las ${esc(tr.desde.slice(11, 16))}: ${esc(tr.error.slice(-160))} — pulsa ${v.pendiente ? 'Hacer final' : 'Rehacer'} para intentarlo otra vez.`];
+  if (v.pendiente) return ['espera', 'Boceto aprobado, falta el final. Pulsa «Hacer final» (Fable trabaja solo, unos 30 min) o devuélvelo a Bocetos.'];
+  if (v.edicion) return ['espera', `Tienes cambios sin rehacer: pulsa «${final ? 'Rehacer final' : 'Rehacer boceto'}» para convertirlos en video${final ? '' : ' (mientras, míralos En vivo)'}.`];
+  if ((v.notas || []).some((x) => !x.aplicada && x.veredicto === 'ajustar')) return ['espera', 'Tienes comentarios sin aplicar: pulsa «Rehacer» para que se apliquen.'];
+  const d = v.decision;
+  if (d && d.veredicto === 'aprobar') return ['bien', final ? 'Final aprobado: listo para publicar.' : 'Aprobado.'];
+  const listo = tr && tr.estado === 'hecho' ? `Rehecho a las ${esc(tr.desde.slice(11, 16))}. ` : '';
+  return ['revisar', `${listo}Por revisar: ${final ? 'apruébalo o edítalo y rehazlo' : 'apruébalo (pasa a Finales) o edítalo y rehazlo'}.`];
+}
+
+function lineaEstado(v) {
+  const [clase, texto] = estadoVideo(v);
+  return `<div class="estado ${clase}" data-estado="${v.id}">${texto}</div>`;
+}
+
+function tarjetaPendiente(v) {   // boceto aprobado que aún no tiene final
+  const haciendo = (trabajo(v) || {}).estado === 'haciendo';
+  return `<article class="tarjeta pendiente" data-id="${v.id}">
+    <div class="cabeza"><span class="id">${v.id}</span><span class="etiqueta aprobar">boceto aprobado</span></div>
+    <div class="concepto">${esc(v.concepto)}</div>
+    ${lineaEstado(v)}
+    <div class="editor"><div class="pantalla"><video src="${v.video}" controls preload="metadata" playsinline></video></div>
+      <pre class="guion-boceto">${esc(v.guion)}</pre></div>
+    <div class="botones"><button class="accion fuerte" data-rehacer="final" ${haciendo ? 'disabled' : ''}>Hacer final <kbd>r</kbd></button>
+      <button class="accion" data-devolver="1" ${haciendo ? 'disabled' : ''}>Devolver a Bocetos <kbd>e</kbd></button></div>
+  </article>`;
 }
 
 function tarjetaVideo(v) {
+  if (v.pendiente) return tarjetaPendiente(v);
   const d = v.decision;
   const boceto = estado.pestana === 'bocetos';
-  const fin = (estado.datos.trabajos || {})['final:' + v.id];
   const modo_ = boceto ? (estado.modos[v.id] || (v.edicion ? 'vivo' : 'video')) : 'video';
   return `<article class="tarjeta" data-id="${v.id}">
-    <div class="cabeza"><span class="id">${v.id}</span>${etiqueta(d)}<span class="etiqueta v2 editado" ${v.edicion ? '' : 'hidden'}>cambios sin rehacer</span>${estadoTrabajo(v)}
-      ${boceto && fin && fin.estado !== 'hecho' ? `<span class="etiqueta ${fin.estado === 'error' ? 'ajustar' : 'v2'}" title="${esc(fin.error || '')}">final: ${fin.estado === 'error' ? 'falló' : 'haciendo…'}</span>` : ''}</div>
+    <div class="cabeza"><span class="id">${v.id}</span>${etiqueta(d)}</div>
     <div class="concepto">${esc(v.concepto)}</div>
+    ${lineaEstado(v)}
     <div class="editor"><div class="pantalla">${boceto ? `<div class="modos"><button data-modo="vivo" class="${modo_ === 'vivo' ? 'activo' : ''}" title="El borrador, al momento (sin rehacer)">En vivo</button><button data-modo="video" class="${modo_ === 'video' ? 'activo' : ''}" title="El video tal como está hecho">Video hecho</button></div>` : ''}
         <video src="${v.video}" controls preload="metadata" playsinline ${modo_ === 'vivo' ? 'hidden' : ''}></video>
         ${boceto ? `<div class="vivo" ${modo_ === 'vivo' ? '' : 'hidden'} title="Clic o espacio: reproducir"><iframe tabindex="-1" title="Boceto en vivo"></iframe><div class="vivo-aviso" hidden></div></div>` : ''}</div>
@@ -289,8 +327,7 @@ function tarjetaVideo(v) {
       <button class="accion" data-accion="ajustar">Ajustar general <kbd>e</kbd></button>
       <button class="accion" data-comentar="1">Comentar tramo <kbd>c</kbd></button>
       <button class="accion fuerte" data-rehacer="${ETAPA[estado.pestana]}">${boceto ? 'Rehacer boceto' : 'Rehacer final'} <kbd>r</kbd></button>
-      <button class="accion" data-descartar-cambios="1" ${v.edicion ? '' : 'hidden'}>Deshacer cambios</button>
-      ${boceto && d && d.veredicto === 'aprobar' ? '<button class="accion fuerte" data-rehacer="final">Hacer final</button>' : ''}</div>
+      <button class="accion" data-descartar-cambios="1" ${v.edicion ? '' : 'hidden'}>Deshacer cambios</button></div>
   </article>`;
 }
 
@@ -593,8 +630,8 @@ async function guardarEdicion(id, borradorNuevo) {
   pedirVoces(v);
   const t = document.querySelector(`.tarjeta[data-id="${id}"]`);
   if (t) {
-    t.querySelector('.editado').hidden = !v.edicion;
     t.querySelector('[data-descartar-cambios]').hidden = !v.edicion;
+    pintarEstados();
   }
   return true;
 }
@@ -618,16 +655,44 @@ async function rehacer(t, etapa) {
   vigilar();
 }
 
+function pintarTrabajos() {   // barra de arriba: lo que se está haciendo ahora (de cualquier lote) y lo que falló
+  const tr = Object.entries(estado.datos.trabajos || {}).filter(([, x]) => x.estado !== 'hecho');
+  $('#trabajos').innerHTML = tr.length
+    ? tr.map(([k, x]) => {
+      const [etapa, id] = k.split(':');
+      const que = etapa === 'final' ? 'final' : 'boceto';
+      return `<button class="trabajo ${x.estado}" data-ir-a="${esc(k)}" data-fecha="${esc(x.fecha || '')}" title="${esc(x.error || '')}">${x.estado === 'haciendo' ? '⏳' : '✖'} ${que} ${esc(id.slice(-3))} · ${x.estado === 'haciendo' ? `<span data-desde="${esc(x.empezo || x.desde)}">${hace(x.empezo || x.desde)}</span>` : 'falló'}</button>`;
+    }).join('')
+    : '<span class="quieto">Nada en marcha</span>';
+}
+
+function pintarEstados() {   // solo las líneas de estado (no toca lo que se está editando)
+  pintarTrabajos();
+  for (const el of document.querySelectorAll('[data-estado]')) {
+    const v = datosDe(el.dataset.estado);
+    if (!v) continue;
+    const [clase, texto] = estadoVideo(v);
+    el.className = `estado ${clase}`;
+    el.innerHTML = texto;
+  }
+}
+
+setInterval(() => document.querySelectorAll('[data-desde]').forEach((el) => { el.textContent = hace(el.dataset.desde); }), 20000);
+
 let vigilando = null;
-function vigilar() {   // mientras algo se rehace, consulta cada 4 s; al terminar recarga
+function vigilar() {   // mientras algo se hace, consulta cada 4 s: el progreso se pinta en su sitio; al terminar recarga
   clearTimeout(vigilando);
   const activos = Object.values(estado.datos.trabajos || {}).some((x) => x.estado === 'haciendo');
   if (!activos) return;
   vigilando = setTimeout(async () => {
-    const antes = JSON.stringify(estado.datos.trabajos);
+    const marca = (t) => JSON.stringify(Object.entries(t || {}).map(([k, x]) => [k, x.estado, x.desde]));
+    const antes = marca(estado.datos.trabajos);
     const r = await fetch('/api/datos?fecha=' + encodeURIComponent(estado.fecha));
     const nuevos = await r.json();
-    if (JSON.stringify(nuevos.trabajos) !== antes) {
+    if (marca(nuevos.trabajos) === antes) {
+      estado.datos.trabajos = nuevos.trabajos;
+      pintarEstados();
+    } else {
       for (const v of [...nuevos.bocetos, ...nuevos.finales]) if (!v.edicion) delete estado.borradores[v.id];
       const foco = estado.foco;
       estado.datos = nuevos;
@@ -746,6 +811,7 @@ function pintar() {
   document.querySelectorAll('.bloques textarea').forEach(crecer);
   tarjetas().forEach((t) => { if (t.querySelector('.vivo') && modo(t) === 'vivo') prepararVivo(t); });
   enfocar(Math.min(estado.foco, lista.length - 1), false);
+  pintarTrabajos();
   vigilar();
 }
 
@@ -780,18 +846,28 @@ async function decidir(veredicto, motivo = '', momento = null) {
   const t = tarjetas()[estado.foco];
   if (!t) return;
   const id = t.dataset.id;
+  const pendiente = datosDe(id) && datosDe(id).pendiente;
+  if (pendiente && (veredicto !== 'ajustar' || momento)) return;   // sin final aún: solo «Hacer final» o devolverlo
+  const etapa = pendiente ? 'boceto' : ETAPA[estado.pestana];
   let frase = motivo;
   if (!frase && (veredicto === 'descartar' || veredicto === 'ajustar')) {
     const donde = momento ? ` en ${seg(momento.desde)}–${seg(momento.hasta)}` : '';
-    frase = await pedirFrase(`${veredicto === 'descartar' ? 'Basura' : 'Ajustar'} ${id}${donde}: ¿qué cambiarías?`);
+    frase = await pedirFrase(pendiente ? `Devolver ${id} a Bocetos: ¿qué cambiarías?` : `${veredicto === 'descartar' ? 'Basura' : 'Ajustar'} ${id}${donde}: ¿qué cambiarías?`);
     if (!frase) return;
   }
+  if (guardando[id] && !(await guardarEdicion(id))) return;
   const r = await fetch('/api/decision', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id, etapa: ETAPA[estado.pestana], veredicto, frase, momento }),
+    body: JSON.stringify({ id, etapa, veredicto, frase, momento }),
   });
   if (!r.ok) { alert((await r.json()).error); return; }
   const decision = await r.json();
+  if (pendiente || (etapa === 'boceto' && veredicto === 'aprobar')) {   // cambia de pestaña: Bocetos ↔ Finales
+    const foco = estado.foco;
+    await cargar(estado.fecha);
+    enfocar(foco);
+    return;
+  }
   const el = elementos().find((x) => x.id === id);
   el.decision = decision;
   if (decision.frase && el.notas) el.notas.push(decision);
@@ -862,6 +938,15 @@ function cambiar(p) {
 document.querySelectorAll('.pestana').forEach((b) => b.addEventListener('click', () => cambiar(b.dataset.pestana)));
 $('#fecha').addEventListener('change', (e) => { estado.foco = 0; cargar(e.target.value); });
 $('#cerrar').addEventListener('click', cerrarLote);
+$('#trabajos').addEventListener('click', async (e) => {   // ir a la tarjeta del trabajo
+  const b = e.target.closest('[data-ir-a]');
+  if (!b) return;
+  const [etapa, id] = b.dataset.irA.split(':');
+  if (b.dataset.fecha && b.dataset.fecha !== estado.fecha) await cargar(b.dataset.fecha);
+  cambiar(etapa === 'final' ? 'finales' : 'bocetos');
+  const k = elementos().findIndex((x) => x.id === id);
+  if (k >= 0) enfocar(k);
+});
 $('#lista').addEventListener('click', (e) => {
   const t = e.target.closest('.tarjeta');
   if (!t) return;
@@ -869,6 +954,7 @@ $('#lista').addEventListener('click', (e) => {
   const tramo = e.target.closest('.tramo[data-desde], .pin');
   if (tramo) return reproducirTramo(t, +tramo.dataset.desde, +tramo.dataset.hasta);
   if (e.target.closest('[data-comentar]')) return comentar();
+  if (e.target.closest('[data-devolver]')) return decidir('ajustar');
   const ir = e.target.closest('[data-ir]');
   if (ir && ir.dataset.ir !== '') { reproductor(t).currentTime = +ir.dataset.ir; return; }
   const modoB = e.target.closest('[data-modo]');
@@ -964,7 +1050,7 @@ document.addEventListener('keydown', (e) => {
     ...Object.fromEntries(MOTIVOS.map((m, k) => [String(k + 1), () => ideas && decidir('descartar', m)])),
     a: () => !ideas && decidir('aprobar'), e: () => decidir('ajustar'),
     '[': () => !ideas && marcar('desde'), ']': () => !ideas && marcar('hasta'), c: () => !ideas && comentar(),
-    r: () => !ideas && t && rehacer(t, ETAPA[estado.pestana]),
+    r: () => !ideas && t && rehacer(t, datosDe(t.dataset.id).pendiente ? 'final' : ETAPA[estado.pestana]),
     ' ': () => { const v = t && t.querySelector('video') && reproductor(t); if (v) v.paused ? v.play() : v.pause(); },
   };
   const f = acciones[e.key];

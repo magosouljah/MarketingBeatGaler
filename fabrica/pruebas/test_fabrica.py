@@ -492,6 +492,13 @@ class Editor(Aislado):
             threading.Event().wait(0.01)
         self.assertEqual(fb.TRABAJOS[f'boceto:{self.VID}']['estado'], 'hecho')
 
+    def test_paso_de_un_evento(self):
+        ev = {'type': 'assistant', 'message': {'content': [{'type': 'tool_use', 'name': 'Bash', 'input': {'command': 'ls', 'description': 'Renderiza el video'}}]}}
+        self.assertEqual(fb.paso_de(ev), 'Bash: Renderiza el video')
+        ev = {'type': 'assistant', 'message': {'content': [{'type': 'tool_use', 'name': 'Write', 'input': {'file_path': 'a/b/index.html'}}]}}
+        self.assertEqual(fb.paso_de(ev), 'Write: index.html')
+        self.assertIsNone(fb.paso_de({'type': 'user'}))
+
     def test_cierre_fijo(self):
         g = fb.validar_guion({'escenas': [{'voz': 'Hi.', 'pieza': 'texto'}], 'cta': {'voz': 'Comment galer for the link.'}},
                              self.VID, ['texto', 'cta'])

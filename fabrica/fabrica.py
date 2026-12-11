@@ -1159,7 +1159,7 @@ def hacer_final(vid, modelo=MODELO_FINAL, rehacer=None):
             if mp4.with_suffix(ext).is_file():
                 shutil.move(str(mp4.with_suffix(ext)), viejos / f'{vid}-{dt.datetime.now():%Y%m%dT%H%M%S}{ext}')
     cmd = [shutil.which('claude') or 'claude', '-p', '--model', modelo, '--permission-mode', 'acceptEdits',
-           '--allowedTools', 'Bash,Read,Write,Edit,Glob,Grep', '--output-format', 'text']
+           '--allowedTools', 'Bash,Read,Write,Edit,Glob,Grep', '--output-format', 'stream-json', '--verbose']
     with encargo.with_suffix('.log').open('w', encoding='utf-8') as log:
         r = subprocess.run(cmd, input=encargo.read_text(encoding='utf-8'), stdout=log, stderr=subprocess.STDOUT,
                            text=True, encoding='utf-8', errors='replace', timeout=4 * 3600, cwd=REPO)
@@ -1231,7 +1231,42 @@ def voz_vivo(texto, velocidad):
     return {**leer_json(meta), 'url': f'/vivo/voz/{h}.mp3'}
 
 
-TRABAJOS = {}       # 'etapa:id' → {'estado': haciendo|hecho|error, 'desde', 'error'}
+TRABAJOS = {}       # 'etapa:id' → {'estado': haciendo|hecho|error, 'empezo', 'desde', 'fecha', 'error'}
+
+
+def paso_de(evento):
+    """Una herramienta que usa Claude, contada para una persona: «Bash: renderiza el video»."""
+    if evento.get('type') != 'assistant':
+        return None
+    for c in reversed((evento.get('message') or {}).get('content') or []):
+        if c.get('type') == 'tool_use':
+            i = c.get('input') or {}
+            que = i.get('description') or (Path(i['file_path']).name if i.get('file_path') else '') \
+                or str(i.get('command') or i.get('pattern') or '')[:70]
+            return f'{c.get("name")}: {que}'.strip(': ')
+        if c.get('type') == 'text' and c.get('text', '').strip():
+            return c['text'].strip().split('\n')[0][:90]
+    return None
+
+
+def progreso_final(vid):
+    """Pasos dados y el último, leyendo el registro del final (una línea JSON por evento)."""
+    try:
+        fecha, _ = buscar_idea(vid)
+    except SystemExit:
+        return None
+    log = carpeta(fecha) / 'finales' / f'{vid}.log'
+    if not log.is_file():
+        return None
+    pasos, ultimo = 0, None
+    for linea in log.read_text(encoding='utf-8', errors='replace').splitlines():
+        try:
+            paso = paso_de(json.loads(linea))
+        except (json.JSONDecodeError, AttributeError):
+            continue
+        if paso:
+            pasos, ultimo = pasos + 1, paso
+    return {'pasos': pasos, 'ultimo': ultimo, 'cambiado': dt.datetime.fromtimestamp(int(log.stat().st_mtime)).isoformat()}
 _trabajos = threading.Lock()
 
 
@@ -1239,20 +1274,21 @@ def lanzar(etapa, vid, hacer=None):
     """Rehace un boceto o hace el final en segundo plano; la página consulta TRABAJOS."""
     if etapa not in ('boceto', 'final'):
         raise ValueError('etapa: boceto o final')
-    buscar_idea(vid)
+    fecha, _ = buscar_idea(vid)
     clave = f'{etapa}:{vid}'
     hacer = hacer or (lambda: rehacer_boceto(vid) if etapa == 'boceto' else hacer_final(vid))
     with _trabajos:
         if (TRABAJOS.get(clave) or {}).get('estado') == 'haciendo':
             raise ValueError('ya se está haciendo')
-        TRABAJOS[clave] = {'estado': 'haciendo', 'desde': ahora()}
+        empezo = ahora()
+        TRABAJOS[clave] = {'estado': 'haciendo', 'empezo': empezo, 'desde': empezo, 'fecha': fecha}
 
     def correr():
         try:
             hacer()
-            fin = {'estado': 'hecho', 'desde': ahora()}
+            fin = {'estado': 'hecho', 'empezo': empezo, 'desde': ahora(), 'fecha': fecha}
         except BaseException as e:  # noqa: BLE001 — también sys.exit de buscar_idea
-            fin = {'estado': 'error', 'desde': ahora(), 'error': str(e)[-400:]}
+            fin = {'estado': 'error', 'empezo': empezo, 'desde': ahora(), 'fecha': fecha, 'error': str(e)[-400:]}
             print(f'{clave} FALLÓ: {e}', file=sys.stderr)
         with _trabajos:
             TRABAJOS[clave] = fin
@@ -1502,9 +1538,19 @@ def datos_revision(fecha):
     if pts and not pts.get('orden_provisional', True):   # solo con jueces calibrados; nunca esconde
         pos = {x: k for k, x in enumerate(pts.get('orden', []))}
         ideas.sort(key=lambda i: pos.get(i['id'], len(pos)))
+    bocetos, finales = videos_de('bocetos', fecha, ult), videos_de('finales', fecha, ult)
+    con_final = {v['id'] for v in finales}
+    aprobado = lambda v: (v['decision'] or {}).get('veredicto') == 'aprobar'  # noqa: E731
+    # un boceto aprobado sale de Bocetos y espera en Finales hasta que su final existe
+    pendientes = [{**v, 'pendiente': True} for v in bocetos if aprobado(v) and v['id'] not in con_final]
+    with _trabajos:
+        trabajos = {k: dict(x) for k, x in TRABAJOS.items()}
+    for k, x in trabajos.items():
+        if k.startswith('final:') and x['estado'] == 'haciendo':
+            x['progreso'] = progreso_final(k.split(':', 1)[1])
     return {'fecha': fecha, 'fechas': fechas_disponibles(), 'cerrado': lote_cerrado(lote['ideas'], ult),
-            'ideas': ideas, 'bocetos': videos_de('bocetos', fecha, ult), 'finales': videos_de('finales', fecha, ult),
-            'trabajos': dict(TRABAJOS)}
+            'ideas': ideas, 'bocetos': [v for v in bocetos if not aprobado(v)], 'finales': pendientes + finales,
+            'trabajos': trabajos}
 
 
 class Revision(BaseHTTPRequestHandler):
