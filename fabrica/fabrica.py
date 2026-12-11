@@ -58,6 +58,9 @@ RE_REEL = re.compile(r'^\d+_[A-Za-z0-9_-]+$')   # id de un reel de Research, p. 
 PARECIDO = 0.85       # ratio difflib a partir del cual dos ideas son la misma
 MAX_SECCION = 20000   # caracteres por bloque de conocimiento en un prompt
 RENDERS = 2           # renders de boceto a la vez
+# Cierre fijo de todos los videos (propietario, 2026-12-10): da códigos en los comentarios.
+CTA_VOZ = "Comment galer and I'll send you a code. It's free until 2027."
+CTA = {'voz': CTA_VOZ, 'pieza': 'cta', 'datos': {'extra': 'FREE UNTIL 2027'}}
 _escritura = threading.Lock()
 
 
@@ -626,14 +629,16 @@ def prompt_guion(idea, previo=None, frases=()):
         'AJUSTE': ajuste})
 
 
-def validar_guion(g, vid, piezas=None):
-    """Deja el guion en el formato de boceto.py; una pieza que no existe pasa a `texto`."""
+def validar_guion(g, vid, piezas=None, cta_fija=True):
+    """Deja el guion en el formato de boceto.py; una pieza que no existe pasa a `texto`.
+    Con cta_fija el cierre es siempre CTA; sin ella (edición del propietario) se respeta su voz."""
     piezas = set(piezas or piezas_disponibles())
     if not isinstance(g, dict) or not isinstance(g.get('escenas'), list):
         raise ValueError('el guion no tiene escenas')
 
     def escena(e, es_cta=False):
-        if not isinstance(e, dict) or not str(e.get('voz') or '').strip():
+        # sin voz solo vale una escena muda con su pieza (la deja el editor)
+        if not isinstance(e, dict) or not (str(e.get('voz') or '').strip() or (e.get('pieza') and not es_cta)):
             return None
         pieza = e.get('pieza') or ('cta' if es_cta else 'texto')
         datos = e.get('datos') if isinstance(e.get('datos'), dict) else {}
@@ -644,17 +649,20 @@ def validar_guion(g, vid, piezas=None):
             datos = {'pedido': datos.get('pedido') or Path(str(datos['archivo'])).stem}
         if datos.get('avatar') and not Path(datos['avatar']).is_file():
             datos.pop('avatar')
-        s = {'voz': str(e['voz']).strip(), 'pieza': pieza}
-        if e.get('texto'):
-            s['texto'] = str(e['texto'])
+        s = {'voz': str(e.get('voz') or '').strip(), 'pieza': pieza}
+        for k in ('texto', 'visual'):
+            if e.get(k):
+                s[k] = str(e[k])
+        if not s['voz'] and isinstance(e.get('segundos'), (int, float)) and 0.3 <= e['segundos'] <= 10:
+            s['segundos'] = e['segundos']
         if datos:
             s['datos'] = datos
         return s
 
     escenas = [s for s in (escena(e) for e in g['escenas']) if s]
     if not escenas:
-        raise ValueError('ninguna escena con voz')
-    cta = escena(g.get('cta'), True) or {'voz': "Comment galer and I'll send you the link.", 'pieza': 'cta'}
+        raise ValueError('el guion no tiene escenas válidas')
+    cta = (None if cta_fija else escena(g.get('cta'), True)) or json.loads(json.dumps(CTA))
     salida = {'id': vid, 'escenas': escenas, 'cta': cta}
     for k in ('voz', 'velocidad', 'subtitulos'):
         if k in g:
@@ -764,6 +772,198 @@ def hacer_bocetos(fecha, modelo, solo=None, llm=claude, render=render_boceto, hi
     return hechos
 
 
+# ---------- editor de escenas (bocetos y finales) ----------
+
+RE_VISUAL = re.compile(r'^(\d+)\.\s+(.*)$')
+
+
+def leer_txt_video(texto):
+    """(duración, [guion visual por escena], [(segundo, voz)]) del .txt junto al mp4."""
+    lineas = texto.splitlines()
+    m = re.search(r'·\s*([\d.]+)\s*s\b', lineas[0]) if lineas else None
+    visual, zona = [], False
+    for linea in lineas:
+        s = linea.strip()
+        if s in ('GUION VISUAL', 'VOZ'):
+            zona = s == 'GUION VISUAL'
+        elif zona and s:
+            v = RE_VISUAL.match(s)
+            if v:
+                visual.append(v.group(2))
+            elif visual:      # una pieza de texto con salto de línea sigue en la línea de abajo
+                visual[-1] += ' / ' + s
+    voces = [(t, '' if v == '(sin voz)' else v) for t, v in escenas_txt(texto)]
+    return (float(m.group(1)) if m else None), visual, voces
+
+
+def ruta_edicion(etapa, vid):
+    fecha, _ = buscar_idea(vid)
+    return carpeta(fecha) / ('guiones' if etapa == 'boceto' else 'finales') / f'{vid}.edicion.json'
+
+
+def escenas_video(etapa, vid, mp4):
+    """Escenas del video tal como está hecho: [{voz, visual, ini, fin, cta}] y su duración."""
+    dur, visual, voces = leer_txt_video(leer(mp4.with_suffix('.txt')))
+    fuente = []
+    if etapa == 'boceto':
+        g = leer_json(carpeta(buscar_idea(vid)[0]) / 'guiones' / f'{vid}.json') or {}
+        fuente = list(g.get('escenas') or []) + ([g['cta']] if g.get('cta') else [])
+        if len(fuente) != len(voces):     # el guion ya cambió y el mp4 aún no: manda el .txt
+            fuente = []
+    n = max(len(visual), len(voces), len(fuente))
+    salida = []
+    for k in range(n):
+        e = fuente[k] if fuente else {}
+        ini = voces[k][0] if k < len(voces) else None
+        fin = voces[k + 1][0] if k + 1 < len(voces) else dur
+        salida.append({'voz': e.get('voz', voces[k][1] if k < len(voces) else ''),
+                       'visual': e.get('visual') or (visual[k] if k < len(visual) else ''),
+                       'ini': ini, 'fin': fin, 'cta': bool(fuente) and k == len(fuente) - 1})
+    return salida, dur
+
+
+def guardar_edicion(etapa, vid, escenas):
+    """Borrador del propietario. Una escena sin voz ni guion visual queda borrada; None tira el borrador."""
+    if etapa not in ('boceto', 'final'):
+        raise ValueError('etapa: boceto o final')
+    p = ruta_edicion(etapa, vid)
+    if escenas is None:
+        p.unlink(missing_ok=True)
+        return None
+    if not isinstance(escenas, list):
+        raise ValueError('escenas: lista')
+    limpias = []
+    for e in escenas:
+        if not isinstance(e, dict):
+            raise ValueError('escena no válida')
+        voz_, vis = str(e.get('voz') or '').strip(), str(e.get('visual') or '').strip()
+        de = e.get('de') if isinstance(e.get('de'), int) and not isinstance(e.get('de'), bool) and e['de'] >= 0 else None
+        if e.get('cta'):
+            limpias.append({'voz': voz_ or CTA_VOZ, 'visual': vis, 'de': de, 'cta': True})
+        elif voz_ or vis:
+            limpias.append({'voz': voz_, 'visual': vis, 'de': de})
+    if not any(not e.get('cta') for e in limpias):
+        raise ValueError('el video se quedaría sin escenas')
+    borrador = {'fecha': ahora(), 'escenas': limpias}
+    escribir_json(p, borrador)
+    return borrador
+
+
+def prompt_edicion(idea, escenas, frases):
+    return plantilla('edicion', {
+        'IDEA': json.dumps(idea, ensure_ascii=False, indent=1), 'PIEZAS': leer(PIEZAS / 'README.md'),
+        'NOMBRES_PIEZAS': ', '.join(piezas_disponibles()), 'ESTILO': o_nada(leer(ESTILO)),
+        'ESCENAS': json.dumps(escenas, ensure_ascii=False, indent=1),
+        'COMENTARIOS': '\n'.join(f'- {f}' for f in frases) or '(none)'})
+
+
+def aplicar_edicion(g, ed, visual_actual, idea, frases, modelo, llm=claude):
+    """Guion nuevo desde el borrador: la voz del propietario manda; una escena cuyo guion visual
+    no cambió conserva su pieza, salvo que haya comentarios nuevos (entonces el modelo puede revisarla)."""
+    fuente = list(g['escenas']) + [g['cta']]
+    plan = []
+    for k, e in enumerate(ed['escenas']):
+        o = fuente[e['de']] if e['de'] is not None and e['de'] < len(fuente) else None
+        antes = (o.get('visual') or (visual_actual[e['de']] if e['de'] < len(visual_actual) else '')) if o else None
+        propio = bool(e['visual']) and e['visual'] != antes      # el propietario escribió o cambió lo que se ve
+        plan.append({'indice': k, 'voz': e['voz'], 'visual': e['visual'], 'cta': bool(e.get('cta')),
+                     'cambiar': not e.get('cta') and (o is None or propio or bool(frases)),
+                     'actual': {x: o[x] for x in ('pieza', 'datos') if x in o} if o else None,
+                     'propio': propio or bool(o and o.get('visual') and e['visual'] == o.get('visual')), 'o': o})
+    nuevas = {}
+    pedir = [{k: p[k] for k in ('indice', 'voz', 'visual', 'actual', 'cambiar')} for p in plan if not p['cta']]
+    if any(p['cambiar'] for p in plan):
+        r = extraer_json(llm(prompt_edicion(idea, pedir, frases), modelo))
+        nuevas = {x['indice']: x for x in (r.get('escenas') or []) if isinstance(x, dict) and isinstance(x.get('indice'), int)}
+    escenas, cta = [], None
+    for p in plan:
+        if p['cta']:
+            cta = {'voz': p['voz'], 'pieza': 'cta', 'datos': (p['o'] or CTA).get('datos') or CTA['datos']}
+            continue
+        n = nuevas.get(p['indice']) if p['cambiar'] else None
+        base = n if n and n.get('pieza') else (p['actual'] or {'pieza': 'texto', 'datos': {'texto': p['visual'] or p['voz']}})
+        s = {'voz': p['voz'], 'pieza': base['pieza'], 'datos': base.get('datos') or {}}
+        if p['propio'] and p['visual']:
+            s['visual'] = p['visual']
+        escenas.append(s)
+    return validar_guion({'escenas': escenas, 'cta': cta or CTA, **{k: g[k] for k in ('voz', 'velocidad', 'subtitulos') if k in g}},
+                         g['id'], cta_fija=False)
+
+
+def rehacer_boceto(vid, modelo='sonnet', llm=claude, render=render_boceto):
+    """Rehace un boceto: con borrador, desde la edición; sin él, con los comentarios nuevos."""
+    fecha, idea = buscar_idea(vid)
+    borrador = ruta_edicion('boceto', vid)
+    ed = leer_json(borrador)
+    if not ed:
+        if not hacer_bocetos(fecha, modelo, solo=vid, llm=llm, render=render, hilos=1):
+            raise ValueError('nada que rehacer (sin cambios ni comentarios nuevos) o falló: mira la consola')
+        return
+    gp = carpeta(fecha) / 'guiones' / f'{vid}.json'
+    destino = VIDEOS / 'bocetos' / fecha
+    g = json.loads(gp.read_text(encoding='utf-8'))
+    visual = leer(destino / f'{vid}.txt')
+    frases = [texto_frase(d, visual) for d in leer_decisiones() if d['id'] == vid and d['etapa'] == 'boceto'
+              and d['veredicto'] == 'ajustar' and momento(d['fecha']) > gp.stat().st_mtime]
+    nuevo = aplicar_edicion(g, ed, leer_txt_video(visual)[1], idea, frases, modelo, llm)
+    shutil.copy2(gp, gp.with_name(f'{vid}.anterior.json'))
+    escribir_json(gp, nuevo)
+    borrador.unlink(missing_ok=True)
+    return render(gp, destino, vid)
+
+
+def hacer_final(vid, modelo='opus'):
+    """Produce el final desde la app: Claude Code sin supervisión con el encargo de preparar_final."""
+    fecha, _ = buscar_idea(vid)
+    encargo = preparar_final(vid)
+    mp4 = VIDEOS / 'finales' / fecha / f'{vid}.mp4'
+    if mp4.is_file():          # la versión anterior se guarda aparte (no aparece en la lista)
+        viejos = mp4.parent / 'anteriores'
+        viejos.mkdir(parents=True, exist_ok=True)
+        for ext in ('.mp4', '.txt'):
+            if mp4.with_suffix(ext).is_file():
+                shutil.move(str(mp4.with_suffix(ext)), viejos / f'{vid}-{dt.datetime.now():%Y%m%dT%H%M%S}{ext}')
+    cmd = [shutil.which('claude') or 'claude', '-p', '--model', modelo, '--permission-mode', 'acceptEdits',
+           '--allowedTools', 'Bash,Read,Write,Edit,Glob,Grep', '--output-format', 'text']
+    with encargo.with_suffix('.log').open('w', encoding='utf-8') as log:
+        r = subprocess.run(cmd, input=encargo.read_text(encoding='utf-8'), stdout=log, stderr=subprocess.STDOUT,
+                           text=True, encoding='utf-8', errors='replace', timeout=4 * 3600, cwd=REPO)
+    if r.returncode or not mp4.is_file():
+        raise RuntimeError(f'el final no salió; registro en {encargo.with_suffix(".log")}')
+    ruta_edicion('final', vid).unlink(missing_ok=True)
+    return mp4
+
+
+TRABAJOS = {}       # 'etapa:id' → {'estado': haciendo|hecho|error, 'desde', 'error'}
+_trabajos = threading.Lock()
+
+
+def lanzar(etapa, vid, hacer=None):
+    """Rehace un boceto o hace el final en segundo plano; la página consulta TRABAJOS."""
+    if etapa not in ('boceto', 'final'):
+        raise ValueError('etapa: boceto o final')
+    buscar_idea(vid)
+    clave = f'{etapa}:{vid}'
+    hacer = hacer or (lambda: rehacer_boceto(vid) if etapa == 'boceto' else hacer_final(vid))
+    with _trabajos:
+        if (TRABAJOS.get(clave) or {}).get('estado') == 'haciendo':
+            raise ValueError('ya se está haciendo')
+        TRABAJOS[clave] = {'estado': 'haciendo', 'desde': ahora()}
+
+    def correr():
+        try:
+            hacer()
+            fin = {'estado': 'hecho', 'desde': ahora()}
+        except BaseException as e:  # noqa: BLE001 — también sys.exit de buscar_idea
+            fin = {'estado': 'error', 'desde': ahora(), 'error': str(e)[-400:]}
+            print(f'{clave} FALLÓ: {e}', file=sys.stderr)
+        with _trabajos:
+            TRABAJOS[clave] = fin
+
+    threading.Thread(target=correr, daemon=True).start()
+    return TRABAJOS[clave]
+
+
 # ---------- final y publicar ----------
 
 def ultimo_final_aprobado(excepto=None):
@@ -785,13 +985,17 @@ def preparar_final(vid):
     visual = {e: leer(v.with_suffix('.txt')) if (v := buscar_video(e, vid)) else '' for e in ('bocetos', 'finales')}
     frases = [f'- [{d["etapa"]} {d["veredicto"]}] {texto_frase(d, visual["finales" if d["etapa"] == "final" else "bocetos"])}'
               for d in decisiones if d.get('frase')]
+    editado = leer_json(carpeta(fecha) / 'finales' / f'{vid}.edicion.json')
     previo = ultimo_final_aprobado(vid)
     previo_mp4 = buscar_video('finales', previo['id']) if previo else None
     boceto = buscar_video('bocetos', vid)
     partes = [
         f'# Encargo de final — {vid}', '',
         f'Producir el video final de `{vid}` con esfuerzo alto. Guardar en '
-        f'`{VIDEOS / "finales" / hoy() / (vid + ".mp4")}` y al lado `{vid}.txt` con el guion visual.',
+        f'`{VIDEOS / "finales" / fecha / (vid + ".mp4")}` y al lado `{vid}.txt` con el mismo formato que el .txt del boceto: '
+        f'primera línea `{vid} · <segundos> s`, luego `GUION VISUAL` con una línea numerada por escena («1. …»), '
+        'una línea vacía y `VOZ` con una línea por escena «[ 2.24s] frase» (el segundo en que empieza). '
+        'La página de revisión lee ese .txt para mostrar y editar las escenas.',
         'Reglas: AGENTS.md del repo (revisión con contador de frames, caso en learning/cases/, no inventar).', '',
         '## Regla principal', 'Superar al último final aprobado'
         + (f' (`{previo["id"]}`, {previo_mp4 or "mp4 no encontrado"}): verlo antes de empezar y mejorar ritmo, hook y acabado.'
@@ -799,6 +1003,8 @@ def preparar_final(vid):
         '## Idea', '```json', json.dumps(idea, ensure_ascii=False, indent=2), '```', '',
         '## Guion aprobado', f'Boceto: {boceto or "no encontrado"}', '```json',
         leer(gp).strip() or '(sin guion)', '```', '',
+        *(['## Guion editado por el propietario (manda: su voz palabra por palabra y lo que pide ver en cada escena)',
+            '```json', json.dumps(editado['escenas'], ensure_ascii=False, indent=1), '```', ''] if editado else []),
         '## Frases del propietario (opinión, no ley)', '\n'.join(frases) or '(ninguna)', '',
         f'## Receta `{idea.get("receta") or "nueva"}`', receta(idea.get('receta', '')).strip() or '(aún no hay receta)', '',
         '## Estilo (ESTILO-REFERENCIAS)', leer(ESTILO).strip()]
@@ -815,12 +1021,12 @@ def caption_valido(t):
 
 
 def caption_plantilla(idea):
-    return f'{idea["hook_idea"]}\n\nComment GALER and I\'ll send you the link.\n\n#beatmaker #musicproducer #producertips #beats'
+    return f'{idea["hook_idea"]}\n\nComment GALER and I\'ll send you a code, it\'s free until 2027.\n\n#beatmaker #musicproducer #producertips #beats'
 
 
 def hacer_caption(idea, modelo, llm=claude):
     prompt = ('Write an Instagram/TikTok caption in English for this short video by BeatGaler (a web app to organize beats). '
-              'Max 2 short lines, then "Comment GALER" with a short reason, then 3 to 5 relevant hashtags (no third-party brands). '
+              'Max 2 short lines, then "Comment GALER" to get a code (BeatGaler is free until 2027), then 3 to 5 relevant hashtags (no third-party brands). '
               'No emojis spam, no invented claims. Reply only with the caption.\n\n'
               + json.dumps({k: idea[k] for k in ('concepto', 'hook_idea', 'beatgaler', 'cta')}, ensure_ascii=False))
     try:
@@ -887,7 +1093,16 @@ def videos_de(etapa, fecha, ult):
                 idea = buscar_idea(vid)[1]
             except SystemExit:
                 idea = {}
-        salida.append({'id': vid, 'video': f'/videos/{etapa}/{fecha}/{vid}.mp4', 'guion': leer(mp4.with_suffix('.txt')),
+        hecho = mp4.stat().st_mtime      # un comentario anterior al video ya está aplicado: sus segundos eran de otra versión
+        for x in notas.get(vid, []):
+            x['aplicada'] = momento(x['fecha']) < hecho
+        escenas, dur = escenas_video(nombre, vid, mp4)
+        try:
+            borrador = leer_json(ruta_edicion(nombre, vid))
+        except SystemExit:
+            borrador = None
+        salida.append({'id': vid, 'video': f'/videos/{etapa}/{fecha}/{vid}.mp4?v={int(mp4.stat().st_mtime)}',
+                       'guion': leer(mp4.with_suffix('.txt')), 'escenas': escenas, 'duracion': dur, 'edicion': borrador,
                        'concepto': idea.get('concepto', ''), 'hook_idea': idea.get('hook_idea', ''),
                        'decision': ult.get((vid, nombre)), 'notas': notas.get(vid, [])})
     return salida
@@ -913,7 +1128,8 @@ def datos_revision(fecha):
         pos = {x: k for k, x in enumerate(pts.get('orden', []))}
         ideas.sort(key=lambda i: pos.get(i['id'], len(pos)))
     return {'fecha': fecha, 'fechas': fechas_disponibles(), 'cerrado': lote_cerrado(lote['ideas'], ult),
-            'ideas': ideas, 'bocetos': videos_de('bocetos', fecha, ult), 'finales': videos_de('finales', fecha, ult)}
+            'ideas': ideas, 'bocetos': videos_de('bocetos', fecha, ult), 'finales': videos_de('finales', fecha, ult),
+            'trabajos': dict(TRABAJOS)}
 
 
 class Revision(BaseHTTPRequestHandler):
@@ -989,6 +1205,16 @@ class Revision(BaseHTTPRequestHandler):
             try:
                 return self.responder(200, anotar({k: cuerpo.get(k) for k in ('id', 'etapa', 'veredicto', 'frase', 'momento')}))
             except ValueError as e:
+                return self.responder(400, {'error': str(e)})
+        if self.path in ('/api/edicion', '/api/rehacer'):
+            try:
+                vid, etapa = str(cuerpo.get('id') or ''), str(cuerpo.get('etapa') or '')
+                if not RE_ID.match(vid):
+                    raise ValueError('id no válido')
+                if self.path == '/api/edicion':
+                    return self.responder(200, {'edicion': guardar_edicion(etapa, vid, cuerpo.get('escenas'))})
+                return self.responder(200, lanzar(etapa, vid))
+            except (ValueError, SystemExit) as e:
                 return self.responder(400, {'error': str(e)})
         if self.path == '/api/cerrar':
             fecha = str(cuerpo.get('fecha') or '')

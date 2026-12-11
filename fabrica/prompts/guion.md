@@ -30,7 +30,7 @@ Beat covers, numbers, rankings and "beat 1 / beat 2" moments are `portada` (a re
 - The idea's `hook_visual` is the first scene; its `loops` are the order of the video.
 - If the idea has `prueba`, it is an A/B test: do exactly what `prueba.como` says about `prueba.variable`, and nothing else differs from its pair.
 - High rhythm; vary pieces; do not repeat words without a reason.
-- The `cta` is short: a variant of "Comment galer and I'll send you the link." with `"pieza": "cta"`.
+- The `cta` is fixed and added automatically ("Comment galer and I'll send you a code. It's free until 2027."): do not repeat it or another "comment" ask in the scenes.
 - Do not invent product features. If the idea is v2, show the feature as the idea describes it.
 {{AJUSTE}}
 

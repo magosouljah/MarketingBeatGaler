@@ -17,7 +17,11 @@ python fabrica/fabrica.py estado           # cuántas ideas hay en cada etapa
 python -m unittest discover -s fabrica/pruebas   # pruebas (sin llamar a Claude ni renderizar)
 ```
 
-Los finales los hace Claude Code en sesión, con esfuerzo alto: `fabrica.py final <id>` prepara el encargo en `datos/lotes/F/finales/<id>.md`.
+Los finales se hacen desde la página: «Hacer final» (en un boceto aprobado) o «Rehacer final» lanza Claude Code sin supervisión (`claude -p`, Opus) con el encargo de `fabrica.py final <id>` (`datos/lotes/F/finales/<id>.md`; registro en `<id>.log`). La versión anterior del mp4 pasa a `finales/F/anteriores/`.
+
+**Editor de escenas** (bocetos y finales): cada escena es una fila con su voz y su guion visual, editables ahí mismo, con un color del arcoíris (rojo = hook … violeta = cierre) que se repite en la línea de tiempo. Escena con voz y guion visual vacíos = borrada; `+` añade una (guion visual vacío = lo decide la IA; voz vacía = escena muda de 1,5 s). Los cambios se guardan solos como borrador (`guiones/<id>.edicion.json` o `finales/<id>.edicion.json`) hasta pulsar «Rehacer» (`r`): en el boceto la voz del propietario manda palabra por palabra y solo pasan por el modelo ([`prompts/edicion.md`](prompts/edicion.md)) las escenas cuyo guion visual cambió o es nuevo (o todas, si hay comentarios nuevos); el guion anterior queda en `<id>.anterior.json`. En la línea de tiempo: clic = ir, arrastrar = elegir tramo, `c` = comentarlo; los comentarios pendientes salen como pines y los ya aplicados se apagan.
+
+Cierre fijo de todos los videos (`CTA` en `fabrica.py`): «Comment galer and I'll send you a code. It's free until 2027.» (el propietario da los códigos en los comentarios).
 
 Revisión con teclado: `1/2/3` pestañas, `j/k` moverse, `x` basura (pide frase), `s` seguir, `e` ajustar también en ideas, `a` aprobar, `e` ajustar (pide frase), espacio reproduce. «Cerrar lote» anota `seguir` en las ideas no marcadas.
 Los prompts son editables: [`prompts/ideas.md`](prompts/ideas.md) y [`prompts/guion.md`](prompts/guion.md) (marcadores `{{...}}`); los usados quedan en `datos/lotes/F/prompts/`.
@@ -71,14 +75,14 @@ Una línea por decisión del propietario; la última por `(id, etapa)` manda.
 
 ### Guion — `datos/lotes/AAAA-MM-DD/guiones/<id>.json`
 
-Formato de [`../pipeline/4-produccion/boceto/`](../pipeline/4-produccion/boceto/README.md) (escenas con `voz`, `pieza`, `datos`, más `cta`). `id` = id de la idea.
+Formato de [`../pipeline/4-produccion/boceto/`](../pipeline/4-produccion/boceto/README.md) (escenas con `voz`, `pieza`, `datos`, más `cta`). `id` = id de la idea. Opcionales que deja el editor: `visual` (lo que el propietario pidió ver) y, en una escena sin voz, `segundos`.
 
 ### Videos
 
 | etapa | ruta |
 | --- | --- |
 | boceto | `E:\777\marketing-videos\bocetos\AAAA-MM-DD\<id>.mp4` + `<id>.txt` (guion visual) |
-| final | `E:\777\marketing-videos\finales\AAAA-MM-DD\<id>.mp4` + `<id>.txt` |
+| final | `E:\777\marketing-videos\finales\<fecha del lote>\<id>.mp4` + `<id>.txt` (mismo formato que el del boceto: `GUION VISUAL` numerado y `VOZ` con segundos) |
 | publicar | `E:\777\marketing-videos\publicar\AAAA-MM-DD\<id>.mp4` + `<id>.caption.txt` |
 
 ### Conocimiento — `conocimiento/`

@@ -39,7 +39,7 @@ Each pair is two ideas that are IDENTICAL (same concept, opening, loops, script,
 - `cuerpo`: why he keeps watching until the end, at most 25 words.
 - `beatgaler`: in which close BeatGaler appears and what it solves there, at most 20 words.
 - `guion_hablado`: the full spoken script in ENGLISH, one sentence per line, 40–120 words, in the voice described above. It follows the loops in order and ends before the CTA.
-- `cta`: a short English "comment galer" ask that does not get in the way. Example: "Comment GALER and I'll send you the link."
+- `cta`: a short English "comment galer" ask that does not get in the way. The video always ends with the same close, already decided: "Comment galer and I'll send you a code. It's free until 2027." Write that.
 - `v2`: true only if the idea shows a feature BeatGaler does not have yet ("Create pack" is v2).
 - `estrategias`: ids of the retention strategies below that the idea really uses (may be []).
 - `receta`: the recipe it follows, or "" if it is a new format.

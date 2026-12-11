@@ -29,6 +29,7 @@ SALIDA = Path(r'E:\777\marketing-videos\bocetos')
 PAUSA = 0.15        # silencio tras cada frase
 INICIO = 0.10       # la primera palabra no empieza en el frame 0
 COLA = 0.50         # margen al final
+MUDA = 1.5          # segundos de una escena sin voz (solo imagen), si no trae `segundos`
 HYPERFRAMES = 'hyperframes@0.9.44'
 BEAT_DB = -17       # volumen del beat bajo la voz
 
@@ -70,7 +71,10 @@ def preparar(guion, trabajo):
     t, salida = INICIO, []
     for i, e in enumerate(escenas):
         mp3 = trabajo / f'voz_{i}.mp3'
-        seg, palabras = voz.sintetizar(e['voz'], mp3, guion.get('voz', voz.VOZ), guion.get('velocidad', voz.VELOCIDAD))
+        if str(e.get('voz') or '').strip():
+            seg, palabras = voz.sintetizar(e['voz'], mp3, guion.get('voz', voz.VOZ), guion.get('velocidad', voz.VELOCIDAD))
+        else:                                      # escena muda: solo imagen
+            seg, palabras, mp3 = float(e.get('segundos') or MUDA), [], None
         datos = dict(e.get('datos') or {})
         for clave in ('archivo', 'avatar'):          # imágenes (B-roll) que la pieza necesita
             if datos.get(clave):
@@ -79,9 +83,9 @@ def preparar(guion, trabajo):
                 (trabajo / 'assets' / 'broll').mkdir(parents=True, exist_ok=True)
                 shutil.copy(origen, trabajo / destino)
                 datos[clave] = destino
-        salida.append({'ini': round(t, 3), 'voz': e['voz'], 'texto': e.get('texto', ''),
+        salida.append({'ini': round(t, 3), 'voz': e.get('voz') or '', 'texto': e.get('texto', ''),
                        'pieza': e.get('pieza', 'cta' if e is guion.get('cta') else 'texto'),
-                       'datos': datos or None, 'palabras': palabras, 'mp3': mp3.name})
+                       'datos': datos or None, 'palabras': palabras, 'mp3': mp3.name if mp3 else None})
         t += seg + PAUSA
     for a, b in zip(salida, salida[1:] + [None]):
         a['dur'] = round((b['ini'] if b else t + COLA) - a['ini'], 3)
@@ -90,6 +94,7 @@ def preparar(guion, trabajo):
 
 def mezclar(trabajo, escenas, duracion, beat, destino):
     entradas, filtros = [], []
+    escenas = [e for e in escenas if e['mp3']]      # las mudas no suenan
     for k, e in enumerate(escenas):
         entradas += ['-i', str(trabajo / e['mp3'])]
         ms = int(e['ini'] * 1000)
@@ -146,7 +151,7 @@ def main():
               '-movflags', '+faststart', str(final)])
     texto = [f'{vid} · {duracion:.1f} s · beat: {Path(beat["ruta"]).name}', '', 'GUION VISUAL']
     texto += [f'{i + 1}. {describir(e)}' for i, e in enumerate(escenas)]
-    texto += ['', 'VOZ'] + [f'[{e["ini"]:5.2f}s] {e["voz"]}' for e in escenas]
+    texto += ['', 'VOZ'] + [f'[{e["ini"]:5.2f}s] {e["voz"] or "(sin voz)"}' for e in escenas]
     final.with_suffix('.txt').write_text('\n'.join(texto) + '\n', encoding='utf-8')
     print(final)
 

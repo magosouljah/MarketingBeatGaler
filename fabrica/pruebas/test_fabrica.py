@@ -300,3 +300,112 @@ class Servidor(Aislado):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+TXT_BOCETO = """I-20261210-001 · 9.5 s · beat: x.mp3
+
+GUION VISUAL
+1. Chat con kvng: ellos: yo
+2. Palabras grandes: WRONG
+VERSION ×3
+3. Finder «Beats» con 847 archivos; el cursor busca
+4. COMMENT GALER + FREE UNTIL 2027
+
+VOZ
+[ 0.10s] Somebody wants your beat.
+[ 2.00s] Wrong version.
+[ 4.00s] Where's the FLP?
+[ 6.00s] Comment galer and I'll send you a code. It's free until 2027.
+"""
+
+
+class Editor(Aislado):
+    """Editor de escenas: leer el video, guardar el borrador y rehacer desde él."""
+    VID = 'I-20261210-001'
+
+    def setUp(self):
+        super().setUp()
+        self.lote('2026-12-10', [idea(1)])
+        self.gp = fb.carpeta('2026-12-10') / 'guiones' / f'{self.VID}.json'
+        fb.escribir_json(self.gp, {'id': self.VID, 'escenas': [
+            {'voz': 'Somebody wants your beat.', 'pieza': 'chat', 'datos': {'nombre': 'kvng'}},
+            {'voz': 'Wrong version.', 'pieza': 'texto', 'datos': {'texto': 'WRONG\nVERSION ×3'}},
+            {'voz': "Where's the FLP?", 'pieza': 'finder', 'datos': {'items': 847}}], 'cta': fb.CTA})
+        self.mp4 = fb.VIDEOS / 'bocetos' / '2026-12-10' / f'{self.VID}.mp4'
+        self.mp4.parent.mkdir(parents=True)
+        self.mp4.write_bytes(b'mp4')
+        self.mp4.with_suffix('.txt').write_text(TXT_BOCETO, encoding='utf-8')
+
+    def test_escenas_del_video(self):
+        escenas, dur = fb.escenas_video('boceto', self.VID, self.mp4)
+        self.assertEqual(dur, 9.5)
+        self.assertEqual([e['ini'] for e in escenas], [0.1, 2.0, 4.0, 6.0])
+        self.assertEqual(escenas[1]['fin'], 4.0)
+        self.assertEqual(escenas[3]['fin'], 9.5)
+        self.assertEqual(escenas[1]['visual'], 'Palabras grandes: WRONG / VERSION ×3')
+        self.assertEqual([e['cta'] for e in escenas], [False, False, False, True])
+
+    def test_guardar_borrador(self):
+        b = fb.guardar_edicion('boceto', self.VID, [{'voz': 'Hi.', 'visual': '', 'de': 0}, {'voz': ' ', 'visual': '', 'de': 1},
+                                                     {'voz': '', 'visual': 'CTA', 'de': 3, 'cta': True}])
+        self.assertEqual([e['voz'] for e in b['escenas']], ['Hi.', fb.CTA_VOZ])   # vacía = borrada; el cierre no se borra
+        self.assertTrue(fb.ruta_edicion('boceto', self.VID).is_file())
+        with self.assertRaises(ValueError):
+            fb.guardar_edicion('boceto', self.VID, [{'voz': '', 'visual': '', 'cta': True}])
+        fb.guardar_edicion('boceto', self.VID, None)
+        self.assertFalse(fb.ruta_edicion('boceto', self.VID).is_file())
+
+    def test_rehacer_desde_borrador(self):
+        fb.guardar_edicion('boceto', self.VID, [
+            {'voz': 'Somebody wants YOUR beat.', 'visual': 'Chat con kvng: ellos: yo', 'de': 0},   # solo cambia la voz
+            {'voz': "Where's the FLP?", 'visual': 'un productor buscando en su portátil', 'de': 2},   # cambia lo que se ve
+            {'voz': 'New line.', 'visual': '', 'de': None},                                          # nueva, la IA decide
+            {'voz': '', 'visual': 'portada del beat', 'de': None},                                   # muda
+            {'voz': 'Comment galer for a code.', 'visual': '', 'de': 3, 'cta': True}])
+        prompts, renders = [], []
+
+        def llm(prompt, modelo):
+            prompts.append(prompt)
+            return json.dumps({'escenas': [{'indice': 1, 'pieza': 'imagen', 'datos': {'pedido': 'producer laptop'}},
+                                           {'indice': 2, 'pieza': 'texto', 'datos': {'texto': 'NEW'}},
+                                           {'indice': 3, 'pieza': 'portada', 'datos': {'texto': 'BEAT'}}]})
+
+        def render(gp, destino, vid):
+            renders.append(vid)
+
+        fb.rehacer_boceto(self.VID, 'haiku', llm=llm, render=render)
+        g = json.loads(self.gp.read_text(encoding='utf-8'))
+        self.assertEqual([e['voz'] for e in g['escenas']], ['Somebody wants YOUR beat.', "Where's the FLP?", 'New line.', ''])
+        self.assertEqual([e['pieza'] for e in g['escenas']], ['chat', 'imagen', 'texto', 'portada'])
+        self.assertEqual(g['escenas'][1]['visual'], 'un productor buscando en su portátil')
+        self.assertNotIn('visual', g['escenas'][2])
+        self.assertEqual(g['cta']['voz'], 'Comment galer for a code.')
+        self.assertIn('"cambiar": false', prompts[0])          # la escena 1 conserva su pieza
+        self.assertEqual(renders, [self.VID])
+        self.assertFalse(fb.ruta_edicion('boceto', self.VID).is_file())
+        self.assertTrue(self.gp.with_name(f'{self.VID}.anterior.json').is_file())
+
+    def test_solo_voz_no_llama_al_modelo(self):
+        fb.guardar_edicion('boceto', self.VID, [
+            {'voz': 'Somebody wants it.', 'visual': 'Chat con kvng: ellos: yo', 'de': 0},
+            {'voz': fb.CTA_VOZ, 'visual': '', 'de': 3, 'cta': True}])
+        fb.rehacer_boceto(self.VID, 'haiku', llm=lambda *a: self.fail('no debe llamar al modelo'), render=lambda *a: None)
+        g = json.loads(self.gp.read_text(encoding='utf-8'))
+        self.assertEqual(g['escenas'], [{'voz': 'Somebody wants it.', 'pieza': 'chat', 'datos': {'nombre': 'kvng'}}])
+
+    def test_lanzar_en_segundo_plano(self):
+        hecho = threading.Event()
+        fb.lanzar('boceto', self.VID, hacer=hecho.wait)
+        with self.assertRaises(ValueError):
+            fb.lanzar('boceto', self.VID, hacer=lambda: None)
+        hecho.set()
+        for _ in range(100):
+            if fb.TRABAJOS[f'boceto:{self.VID}']['estado'] != 'haciendo':
+                break
+            threading.Event().wait(0.01)
+        self.assertEqual(fb.TRABAJOS[f'boceto:{self.VID}']['estado'], 'hecho')
+
+    def test_cierre_fijo(self):
+        g = fb.validar_guion({'escenas': [{'voz': 'Hi.', 'pieza': 'texto'}], 'cta': {'voz': 'Comment galer for the link.'}},
+                             self.VID, ['texto', 'cta'])
+        self.assertEqual(g['cta'], fb.CTA)
