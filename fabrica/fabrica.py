@@ -18,6 +18,7 @@ import difflib
 import json
 import mimetypes
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -42,7 +43,7 @@ VIDEOS = Path(os.environ.get('FABRICA_VIDEOS', r'E:\777\marketing-videos'))
 
 CAMPOS = ('id', 'fuente', 'referencias', 'concepto', 'deseo', 'hook_idea', 'hook_visual', 'loops', 'valor',
           'cuerpo', 'estrategias', 'beatgaler', 'guion_hablado', 'v2', 'cta', 'formato')
-OPCIONALES = ('receta', 'prueba')
+OPCIONALES = ('receta', 'prueba', 'modelo')
 TEXTOS = ('concepto', 'deseo', 'hook_idea', 'hook_visual', 'valor', 'cuerpo', 'beatgaler', 'guion_hablado', 'cta')
 LOOPS_MIN, LOOPS_MAX = 2, 4
 PRUEBAS = CONOCIMIENTO / 'pruebas-activas.json'   # pregunta del árbol que se prueba con pares A/B
@@ -61,6 +62,11 @@ RENDERS = 2           # renders de boceto a la vez
 # Cierre fijo de todos los videos (propietario, 2026-12-10): da códigos en los comentarios.
 CTA_VOZ = "Comment galer and I'll send you a code. It's free until 2027."
 CTA = {'voz': CTA_VOZ, 'pieza': 'cta', 'datos': {'extra': 'FREE UNTIL 2027'}}
+# Comparación de modelos (propietario, 2026-12-10): ideas, guiones y ediciones los hacen los tres, a ciegas,
+# y se mide cuál elige él (`fabrica.py modelos`). Los finales, siempre Fable.
+MODELOS = {'fable': 'claude-fable-5-2', 'opus': 'claude-opus-5-5', 'sonnet': 'claude-sonnet-5-5'}
+COMPARAR = 'comparar'
+MODELO_FINAL = MODELOS['fable']
 _escritura = threading.Lock()
 
 
@@ -172,6 +178,8 @@ def validar_idea(d):
         if not (isinstance(pr, dict) and pr.get('version') in ('A', 'B')
                 and all(isinstance(pr.get(k), str) and pr[k].strip() for k in ('pregunta', 'variable', 'par'))):
             err.append('prueba: pregunta, variable, par y version A|B')
+    if 'modelo' in d and not (isinstance(d['modelo'], str) and d['modelo'].strip()):
+        err.append('modelo: texto')
     return err
 
 
@@ -220,22 +228,56 @@ def validar_decision(d):
 
 
 RE_ESCENA = re.compile(r'^\[\s*([\d.]+)s\]\s*(.+)$')
+RE_VISUAL = re.compile(r'^(\d+)\.\s+(?:\[\s*([\d.]+)s\]\s*)?(.*)$')
 
 
 def escenas_txt(texto):
-    """[(segundo, línea)] del guion visual que boceto.py y los finales dejan junto al mp4."""
+    """[(segundo, frase)] de la voz del .txt que boceto.py y los finales dejan junto al mp4."""
     return [(float(m.group(1)), m.group(2).strip()) for m in map(RE_ESCENA.match, texto.splitlines()) if m]
 
 
+def leer_txt_video(texto):
+    """(duración, [(segundo o None, guion visual)], [(segundo, frase)]) del .txt junto al mp4.
+    Guion visual «N. [ 2.24s] …» (el segundo falta en los .txt antiguos); voz «[ 2.24s] frase»."""
+    lineas = texto.splitlines()
+    m = re.search(r'·\s*([\d.]+)\s*s\b', lineas[0]) if lineas else None
+    visual, zona, voces = [], None, []
+    for linea in lineas:
+        s = linea.strip()
+        if s in ('GUION VISUAL', 'VOZ'):
+            zona = s
+        elif zona == 'GUION VISUAL' and s:
+            v = RE_VISUAL.match(s)
+            if v:
+                visual.append((float(v.group(2)) if v.group(2) else None, v.group(3)))
+            elif visual:      # una pieza de texto con salto de línea sigue en la línea de abajo
+                visual[-1] = (visual[-1][0], visual[-1][1] + ' / ' + s)
+        elif zona == 'VOZ' and (r := RE_ESCENA.match(s)):
+            voces.append((float(r.group(1)), '' if r.group(2) in ('(sin voz)', '(silencio)') else r.group(2).strip()))
+    if not any(s.strip() == 'VOZ' for s in lineas):     # sin cabeceras: cada «[ 2.24s] …» es voz
+        voces = [(x, '' if v in ('(sin voz)', '(silencio)') else v) for x, v in escenas_txt(texto)]
+    return (float(m.group(1)) if m else None), visual, voces
+
+
 def texto_frase(d, guion_visual=''):
-    """Frase del propietario lista para un prompt; si señala un momento, dice qué escenas caen en él."""
+    """Frase del propietario lista para un prompt; si señala un momento, dice qué se ve y qué se oye en él."""
     m = d.get('momento')
     if not m:
         return d['frase']
-    escenas = escenas_txt(guion_visual)
-    dentro = [linea for k, (t, linea) in enumerate(escenas)
-              if t <= m['hasta'] and (escenas[k + 1][0] if k + 1 < len(escenas) else float('inf')) > m['desde']]
-    donde = f' (on screen then: {" / ".join(dentro)})' if dentro else ''
+    _, visual, voces = leer_txt_video(guion_visual)
+
+    def dentro(pista):
+        return [linea for k, (t, linea) in enumerate(pista)
+                if t <= m['hasta'] and (pista[k + 1][0] if k + 1 < len(pista) else float('inf')) > m['desde']]
+    partes = []
+    if visual and all(t is not None for t, _ in visual):
+        if v := dentro(visual):
+            partes.append('on screen: ' + ' / '.join(v))
+        if o := dentro(voces):
+            partes.append('voice: ' + ' / '.join(o))
+    elif o := dentro(voces):
+        partes.append('on screen then: ' + ' / '.join(o))
+    donde = f' ({"; ".join(partes)})' if partes else ''
     return f'[{m["desde"]:.1f}–{m["hasta"]:.1f} s{donde}] {d["frase"]}'
 
 
@@ -441,8 +483,9 @@ def texto_prueba(prueba, pares):
             f'- Version A: {prueba["A"]}\n- Version B: {prueba["B"]}')
 
 
-def prompt_ideas(numero, cantidad, con):
-    pares = pares_de(cantidad, con.get('prueba')) if numero == 1 else 0
+def prompt_ideas(numero, cantidad, con, pares=None):
+    if pares is None:
+        pares = pares_de(cantidad, con.get('prueba')) if numero == 1 else 0
     a, m, p = reparto(cantidad - 2 * pares, bool(con['ids_referencias']))
     return plantilla('ideas', {
         'TANDA': numero, 'CANTIDAD': cantidad, 'ADAPTADAS': a, 'MEZCLADAS': m, 'PROPIAS': p,
@@ -500,8 +543,8 @@ def pares_completos(ideas):
     """Ideas libres + pares A/B completos (renumerados P1, P2...). Un par al que le falta una versión se quita."""
     libres, grupos = [], {}
     for i in ideas:
-        if 'prueba' in i:
-            grupos.setdefault(i['prueba']['par'], {})[i['prueba']['version']] = i
+        if 'prueba' in i:     # cada modelo numera sus pares: el par es (modelo, par)
+            grupos.setdefault((i.get('modelo'), i['prueba']['par']), {})[i['prueba']['version']] = i
         else:
             libres.append(i)
     pares = []
@@ -530,8 +573,9 @@ def aplicar_revision(ideas, revision, con):
             continue
         c = normalizar({**i, **r['corregida']}, con) if isinstance(r.get('corregida'), dict) else None
         if c is not None:
-            if 'prueba' in i:
-                c['prueba'] = i['prueba']
+            for k in ('prueba', 'modelo'):
+                if k in i:
+                    c[k] = i[k]
             c['fuente'], c['referencias'] = i['fuente'], i['referencias']
         if c is not None and not validar_idea({'id': 'I-00000000-000', **c}):
             salida.append(c)
@@ -545,6 +589,7 @@ def revisar_ideas(ideas, modelo, llm, prompts, con):
     if not ideas:
         return ideas
     texto = prompt_revisor(ideas)
+    prompts.mkdir(parents=True, exist_ok=True)
     (prompts / 'revisor.md').write_text(texto, encoding='utf-8')
     try:
         resp = llm(texto, modelo)
@@ -558,7 +603,19 @@ def revisar_ideas(ideas, modelo, llm, prompts, con):
     return salida
 
 
+def modelos_de(modelo):
+    """`comparar` → los tres modelos; un alias (fable/opus/sonnet) o un id → ese."""
+    return list(MODELOS.values()) if modelo == COMPARAR else [MODELOS.get(modelo, modelo)]
+
+
+def repartir(n, partes):
+    """n en `partes` trozos casi iguales (20 en 3 → 7, 7, 6)."""
+    return [n // partes + (k < n % partes) for k in range(partes)]
+
+
 def generar_ideas(fecha, n, modelo, llm=claude, hilos=4, refrescar=True, revisor=True):
+    """Lote de n ideas. Con `comparar` cada modelo escribe su parte (y la revisa él mismo) y el lote se
+    baraja: el propietario no sabe de quién es cada idea; `modelo` queda guardado en cada una."""
     destino = carpeta(fecha) / 'ideas.json'
     if destino.exists():
         sys.exit(f'Ya existe {destino}; bórralo o usa otra --fecha.')
@@ -567,44 +624,65 @@ def generar_ideas(fecha, n, modelo, llm=claude, hilos=4, refrescar=True, revisor
     con = conocimiento()
     prompts = carpeta(fecha) / 'prompts'
     prompts.mkdir(parents=True, exist_ok=True)
+    modelos = modelos_de(modelo)
+    cuantas = repartir(n, len(modelos))
+    pares = repartir(pares_de(n, con.get('prueba')), len(modelos))
+    trabajos = []     # (modelo, nombre de la tanda, cantidad, pares)
+    for m, c, p in zip(modelos, cuantas, pares):
+        for k, cant in enumerate(tandas(c), 1):
+            nombre = f'{k}' if len(modelos) == 1 else f'{m}-{k}'
+            trabajos.append((m, nombre, cant, min(p, cant // 2) if k == 1 else 0))
 
-    def una(k, cantidad):
-        texto = prompt_ideas(k, cantidad, con)
-        (prompts / f'ideas-tanda-{k}.md').write_text(texto, encoding='utf-8')
+    def una(m, nombre, cantidad, p):
+        texto = prompt_ideas(nombre, cantidad, con, p)
+        (prompts / f'ideas-tanda-{nombre}.md').write_text(texto, encoding='utf-8')
         for intento in (1, 2):
             try:
-                resp = llm(texto, modelo)
-                (prompts / f'ideas-tanda-{k}.respuesta.txt').write_text(resp, encoding='utf-8')
+                resp = llm(texto, m)
+                (prompts / f'ideas-tanda-{nombre}.respuesta.txt').write_text(resp, encoding='utf-8')
                 datos = extraer_json(resp)
-                return datos.get('ideas', []) if isinstance(datos, dict) else datos
+                return [(m, x) for x in (datos.get('ideas', []) if isinstance(datos, dict) else datos)]
             except Exception as e:  # noqa: BLE001 — se reintenta una vez y se informa
-                print(f'tanda {k}, intento {intento}: {e}', file=sys.stderr)
+                print(f'tanda {nombre}, intento {intento}: {e}', file=sys.stderr)
         return []
 
     with cf.ThreadPoolExecutor(hilos) as ex:
-        crudas = [x for r in ex.map(lambda kc: una(*kc), enumerate(tandas(n), 1)) for x in r]
+        crudas = [x for r in ex.map(lambda t: una(*t), trabajos) for x in r]
 
-    validas, prefijo = [], fecha[:10].replace('-', '')
-    for c in crudas:
+    por_modelo, prefijo = {m: [] for m in modelos}, fecha[:10].replace('-', '')
+    for m, c in crudas:
         i = normalizar(c, con)
         if i is None:
             continue
+        if len(modelos) > 1:
+            i['modelo'] = m
         err = validar_idea({'id': f'I-{prefijo}-000', **i})
         if err:
             print(f'descartada por contrato: {"; ".join(err)}', file=sys.stderr)
             continue
-        validas.append(i)
-    if revisor:
-        validas = revisar_ideas(validas, modelo, llm, prompts, con)
-    pares, libres = pares_completos(validas)
-    unicas = pares + quitar_parecidas(libres)
+        por_modelo[m].append(i)
+    if revisor:     # cada modelo revisa lo suyo: así la idea sigue siendo de quien la escribió
+        with cf.ThreadPoolExecutor(hilos) as ex:
+            revisadas = list(ex.map(lambda m: revisar_ideas(por_modelo[m], m, llm, prompts / (m if len(modelos) > 1 else ''), con), modelos))
+        por_modelo = dict(zip(modelos, revisadas))
+    validas = [i for m in modelos for i in por_modelo[m]]
+    pares_ok, libres = pares_completos(validas)
+    libres = quitar_parecidas(libres)
+    if len(modelos) > 1:      # a ciegas: ni el orden delata al modelo
+        azar = random.Random(fecha)
+        grupos = [pares_ok[k:k + 2] for k in range(0, len(pares_ok), 2)]
+        azar.shuffle(grupos)
+        azar.shuffle(libres)
+        pares_ok = [i for g in grupos for i in g]
+    unicas = pares_ok + libres
     ideas = [{'id': f'I-{prefijo}-{k:03d}', **i} for k, i in enumerate(unicas, 1)]
     lote = {'fecha': fecha[:10], 'generador': 'claude-cli', 'ideas': ideas}
     err = validar_lote(lote)
     if err:
         sys.exit('Lote no válido: ' + '; '.join(err[:5]))
     escribir_json(destino, lote)
-    print(f'{len(ideas)} ideas, {len(pares) // 2} pares A/B ({len(crudas)} recibidas) → {destino}')
+    cuenta = ', '.join(f'{m}: {sum(i.get("modelo") == m for i in ideas)}' for m in modelos) if len(modelos) > 1 else ''
+    print(f'{len(ideas)} ideas, {len(pares_ok) // 2} pares A/B ({len(crudas)} recibidas) {cuenta} → {destino}')
     return lote
 
 
@@ -629,42 +707,119 @@ def prompt_guion(idea, previo=None, frases=()):
         'AJUSTE': ajuste})
 
 
+def a_pistas(g):
+    """Guion → (frases, escenas): la voz y las escenas por separado, con el cierre al final (`cta: True`).
+    Formato nuevo: `frases` y escenas con `frase`/`palabra` (empiezan en esa palabra).
+    Formato antiguo: cada escena trae su `voz` (una frase por escena)."""
+    if isinstance(g.get('frases'), list):
+        frases = list(g['frases'])
+        escenas = [dict(e) for e in g['escenas'] if isinstance(e, dict)]
+    else:
+        frases, escenas = [], []
+        for e in g.get('escenas') or []:
+            if not isinstance(e, dict):
+                continue
+            v = str(e.get('voz') or '').strip()
+            if not v and not e.get('pieza'):
+                continue
+            frases.append(v or {'texto': '', 'segundos': e.get('segundos', 1.5)})
+            escenas.append({**{k: x for k, x in e.items() if k != 'voz'}, 'frase': len(frases) - 1, 'palabra': 0})
+    if g.get('cta'):
+        frases.append(str(g['cta'].get('voz') or CTA_VOZ))
+        escenas.append({**{k: x for k, x in g['cta'].items() if k != 'voz'}, 'pieza': 'cta', 'frase': len(frases) - 1,
+                        'palabra': 0, 'cta': True})
+    return frases, escenas
+
+
+def texto_de(f):
+    return f.get('texto', '') if isinstance(f, dict) else str(f or '')
+
+
+def es_entero(x):
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def ordenar_escenas(escenas, frases):
+    """Escenas en el orden de la voz, una por palabra de arranque (gana la última), la primera desde el inicio."""
+    por_ancla = {}
+    for e in escenas:
+        f = e['frase'] if es_entero(e.get('frase')) and 0 <= e['frase'] < len(frases) else None
+        if f is None:
+            continue
+        n = len(texto_de(frases[f]).split())
+        w = e['palabra'] if es_entero(e.get('palabra')) and 0 <= e['palabra'] < max(n, 1) else 0
+        por_ancla[(f, w)] = {**e, 'frase': f, 'palabra': w}
+    salida = [por_ancla[k] for k in sorted(por_ancla)]
+    if salida:
+        salida[0] = {**salida[0], 'frase': 0, 'palabra': 0}
+    return salida
+
+
+def voz_de_escenas(frases, escenas):
+    """Lo que se oye durante cada escena (escenas ya ordenadas)."""
+    palabras = [(f, w, p) for f, fr in enumerate(frases) for w, p in enumerate(texto_de(fr).split())]
+    salida = []
+    for k, e in enumerate(escenas):
+        sig = (escenas[k + 1]['frase'], escenas[k + 1]['palabra']) if k + 1 < len(escenas) else (len(frases), 0)
+        salida.append(' '.join(p for f, w, p in palabras if (e['frase'], e['palabra']) <= (f, w) < sig))
+    return salida
+
+
 def validar_guion(g, vid, piezas=None, cta_fija=True):
-    """Deja el guion en el formato de boceto.py; una pieza que no existe pasa a `texto`.
-    Con cta_fija el cierre es siempre CTA; sin ella (edición del propietario) se respeta su voz."""
+    """Deja el guion en el formato de boceto.py: `frases` (la voz) y `escenas` que empiezan en una palabra
+    (`frase`, `palabra`), más `cta`. Acepta el formato antiguo (una frase por escena). Una pieza que no existe
+    pasa a `texto`. Con cta_fija el cierre es siempre CTA; sin ella (edición del propietario) se respeta su voz."""
     piezas = set(piezas or piezas_disponibles())
     if not isinstance(g, dict) or not isinstance(g.get('escenas'), list):
         raise ValueError('el guion no tiene escenas')
+    frases, escenas = a_pistas({k: v for k, v in g.items() if k != 'cta'})
+    limpias, mapa = [], {}
+    for k, f in enumerate(frases):
+        t = texto_de(f).strip()
+        seg = f.get('segundos') if isinstance(f, dict) else None
+        if t:
+            limpias.append(t)
+        elif isinstance(seg, (int, float)) and not isinstance(seg, bool) and 0.3 <= seg <= 10:
+            limpias.append({'texto': '', 'segundos': seg})
+        else:
+            continue
+        mapa[k] = len(limpias) - 1
+    if not limpias:
+        raise ValueError('el guion no tiene voz')
 
-    def escena(e, es_cta=False):
-        # sin voz solo vale una escena muda con su pieza (la deja el editor)
-        if not isinstance(e, dict) or not (str(e.get('voz') or '').strip() or (e.get('pieza') and not es_cta)):
-            return None
-        pieza = e.get('pieza') or ('cta' if es_cta else 'texto')
+    def destino(k):    # una frase quitada pasa su escena a la siguiente que queda
+        return next((mapa[j] for j in range(k, len(frases)) if j in mapa), None) if es_entero(k) else None
+
+    def pieza(e, es_cta=False):
+        nombre = e.get('pieza') or ('cta' if es_cta else 'texto')
         datos = e.get('datos') if isinstance(e.get('datos'), dict) else {}
-        if pieza not in piezas:
-            pieza, datos = 'texto', ({'texto': datos['texto']} if isinstance(datos.get('texto'), str) else {})
+        if nombre not in piezas:
+            nombre, datos = 'texto', ({'texto': datos['texto']} if isinstance(datos.get('texto'), str) else {})
         datos = dict(datos)
-        if pieza == 'imagen' and datos.get('archivo') and not Path(datos['archivo']).is_file():
+        if nombre == 'imagen' and datos.get('archivo') and not Path(datos['archivo']).is_file():
             datos = {'pedido': datos.get('pedido') or Path(str(datos['archivo'])).stem}
         if datos.get('avatar') and not Path(datos['avatar']).is_file():
             datos.pop('avatar')
-        s = {'voz': str(e.get('voz') or '').strip(), 'pieza': pieza}
+        s = {'pieza': nombre}
         for k in ('texto', 'visual'):
             if e.get(k):
                 s[k] = str(e[k])
-        if not s['voz'] and isinstance(e.get('segundos'), (int, float)) and 0.3 <= e['segundos'] <= 10:
-            s['segundos'] = e['segundos']
         if datos:
             s['datos'] = datos
         return s
 
-    escenas = [s for s in (escena(e) for e in g['escenas']) if s]
+    escenas = ordenar_escenas([{**pieza(e), 'frase': destino(e.get('frase')), 'palabra': e.get('palabra', 0)}
+                               for e in escenas], limpias)
     if not escenas:
         raise ValueError('el guion no tiene escenas válidas')
-    cta = (None if cta_fija else escena(g.get('cta'), True)) or json.loads(json.dumps(CTA))
-    salida = {'id': vid, 'escenas': escenas, 'cta': cta}
-    for k in ('voz', 'velocidad', 'subtitulos'):
+    cta = g.get('cta') if isinstance(g.get('cta'), dict) else None
+    if cta_fija or not cta or not str(cta.get('voz') or '').strip():
+        cta = json.loads(json.dumps(CTA))
+    else:
+        cta = {'voz': str(cta['voz']).strip(), **pieza(cta, True)}
+        cta.pop('visual', None)
+    salida = {'id': vid, 'frases': limpias, 'escenas': escenas, 'cta': cta}
+    for k in ('voz', 'velocidad', 'subtitulos', 'modelo'):
         if k in g:
             salida[k] = g[k]
     return salida
@@ -714,12 +869,26 @@ def render_boceto(guion_path, destino_dir, vid):
         if r.returncode:
             raise RuntimeError((r.stderr or r.stdout)[-800:])
         destino_dir.mkdir(parents=True, exist_ok=True)
-        for ext in ('.mp4', '.txt'):
-            hecho = next(temporal.glob(f'*/{vid}{ext}'))
+        for ext in ('.mp4', '.txt', '.tiempos.json'):     # los tiempos (cada palabra) los usa el editor
+            hecho = next(temporal.glob(f'*/{vid}{ext}'), None)
+            if hecho is None and ext == '.tiempos.json':
+                continue
+            if hecho is None:
+                raise RuntimeError(f'boceto.py no dejó {vid}{ext}')
             shutil.move(str(hecho), destino_dir / f'{vid}{ext}')
     finally:
         shutil.rmtree(temporal, ignore_errors=True)
     return destino_dir / f'{vid}.mp4'
+
+
+def modelo_de_guion(vid, modelo, guion=None):
+    """Quién escribe el guion: el que ya lo escribió (al ajustar sigue el mismo, para comparar);
+    con `comparar`, uno de los tres por turno según el número de la idea (independiente de quién hizo la idea)."""
+    if guion and guion.get('modelo'):
+        return guion['modelo']
+    if modelo == COMPARAR:
+        return list(MODELOS.values())[int(vid[-3:]) % len(MODELOS)]
+    return MODELOS.get(modelo, modelo)
 
 
 def hacer_bocetos(fecha, modelo, solo=None, llm=claude, render=render_boceto, hilos=4):
@@ -746,6 +915,7 @@ def hacer_bocetos(fecha, modelo, solo=None, llm=claude, render=render_boceto, hi
         gp = guiones / f'{vid}.json'
         if motivo != 'render':
             previo = json.loads(gp.read_text(encoding='utf-8')) if motivo == 'ajustar' and gp.is_file() else None
+            m = modelo_de_guion(vid, modelo, leer_json(gp))
             # los ajustes de la idea valen siempre; los del boceto, los posteriores al guion actual
             visual = leer(destino / f'{vid}.txt')
             frases = [texto_frase(d, visual) for d in decisiones if d['id'] == vid and d['veredicto'] == 'ajustar'
@@ -753,9 +923,9 @@ def hacer_bocetos(fecha, modelo, solo=None, llm=claude, render=render_boceto, hi
                                                     and momento(d['fecha']) > mtime.get(vid, 0)))]
             texto = prompt_guion(ideas[vid], previo, frases)
             (prompts / f'guion-{vid}.md').write_text(texto, encoding='utf-8')
-            resp = llm(texto, modelo)
+            resp = llm(texto, m)
             (prompts / f'guion-{vid}.respuesta.txt').write_text(resp, encoding='utf-8')
-            escribir_json(gp, validar_guion(extraer_json(resp), vid))
+            escribir_json(gp, {**validar_guion(extraer_json(resp), vid), 'modelo': m})
         with turno:
             return render(gp, destino, vid)
 
@@ -772,147 +942,181 @@ def hacer_bocetos(fecha, modelo, solo=None, llm=claude, render=render_boceto, hi
     return hechos
 
 
-# ---------- editor de escenas (bocetos y finales) ----------
-
-RE_VISUAL = re.compile(r'^(\d+)\.\s+(.*)$')
-
-
-def leer_txt_video(texto):
-    """(duración, [guion visual por escena], [(segundo, voz)]) del .txt junto al mp4."""
-    lineas = texto.splitlines()
-    m = re.search(r'·\s*([\d.]+)\s*s\b', lineas[0]) if lineas else None
-    visual, zona = [], False
-    for linea in lineas:
-        s = linea.strip()
-        if s in ('GUION VISUAL', 'VOZ'):
-            zona = s == 'GUION VISUAL'
-        elif zona and s:
-            v = RE_VISUAL.match(s)
-            if v:
-                visual.append(v.group(2))
-            elif visual:      # una pieza de texto con salto de línea sigue en la línea de abajo
-                visual[-1] += ' / ' + s
-    voces = [(t, '' if v == '(sin voz)' else v) for t, v in escenas_txt(texto)]
-    return (float(m.group(1)) if m else None), visual, voces
-
+# ---------- editor: voz y escenas por separado (bocetos y finales) ----------
 
 def ruta_edicion(etapa, vid):
     fecha, _ = buscar_idea(vid)
     return carpeta(fecha) / ('guiones' if etapa == 'boceto' else 'finales') / f'{vid}.edicion.json'
 
 
-def escenas_video(etapa, vid, mp4):
-    """Escenas del video tal como está hecho: [{voz, visual, ini, fin, cta}] y su duración."""
+def pistas_video(etapa, vid, mp4):
+    """Cómo está hecho el video: {duracion, frases: [{texto, ini, fin, palabras}], escenas: [{visual, frase, palabra, ini, fin, cta}]}.
+    Usa <id>.tiempos.json (bocetos nuevos: con el instante de cada palabra) o, si no está, el .txt."""
     dur, visual, voces = leer_txt_video(leer(mp4.with_suffix('.txt')))
-    fuente = []
-    if etapa == 'boceto':
+    tiempos = leer_json(mp4.with_name(f'{vid}.tiempos.json'))
+    if tiempos:
+        dur = tiempos.get('duracion', dur)
+        frases = [{k: f.get(k) for k in ('texto', 'ini', 'fin', 'palabras')} for f in tiempos['frases']]
+        escenas = [{'visual': e.get('visual', ''), 'frase': e['frase'], 'palabra': e['palabra'], 'ini': e['ini'], 'fin': e['fin'],
+                    'cta': False} for e in tiempos['escenas']]
+    else:
+        frases = [{'texto': v, 'ini': t, 'fin': voces[k + 1][0] if k + 1 < len(voces) else dur, 'palabras': None}
+                  for k, (t, v) in enumerate(voces)]
+        escenas = []
+        for k, (t, desc) in enumerate(visual):
+            ini = t if t is not None else (voces[k][0] if k < len(voces) else None)
+            f = max([j for j, (tv, _) in enumerate(voces) if ini is not None and tv <= ini + 0.01] or [0])
+            escenas.append({'visual': desc, 'frase': f, 'palabra': 0, 'ini': ini, 'fin': None, 'cta': False})
+        for a, b in zip(escenas, escenas[1:] + [None]):
+            a['fin'] = b['ini'] if b else dur
+    if etapa == 'boceto' and escenas:
         g = leer_json(carpeta(buscar_idea(vid)[0]) / 'guiones' / f'{vid}.json') or {}
-        fuente = list(g.get('escenas') or []) + ([g['cta']] if g.get('cta') else [])
-        if len(fuente) != len(voces):     # el guion ya cambió y el mp4 aún no: manda el .txt
-            fuente = []
-    n = max(len(visual), len(voces), len(fuente))
-    salida = []
-    for k in range(n):
-        e = fuente[k] if fuente else {}
-        ini = voces[k][0] if k < len(voces) else None
-        fin = voces[k + 1][0] if k + 1 < len(voces) else dur
-        salida.append({'voz': e.get('voz', voces[k][1] if k < len(voces) else ''),
-                       'visual': e.get('visual') or (visual[k] if k < len(visual) else ''),
-                       'ini': ini, 'fin': fin, 'cta': bool(fuente) and k == len(fuente) - 1})
-    return salida, dur
+        _, ge = a_pistas(g) if g.get('escenas') else ([], [])
+        if len(ge) == len(escenas):          # el guion es el de este mp4: trae lo que pidió ver el propietario
+            for e, o in zip(escenas, ge):
+                e['visual'] = o.get('visual') or e['visual']
+        escenas[-1]['cta'] = True
+    return {'duracion': dur, 'frases': frases, 'escenas': escenas}
 
 
-def guardar_edicion(etapa, vid, escenas):
-    """Borrador del propietario. Una escena sin voz ni guion visual queda borrada; None tira el borrador."""
+def leer_borrador(etapa, vid):
+    """El borrador guardado; uno del formato antiguo (una frase por escena) se convierte."""
+    b = leer_json(ruta_edicion(etapa, vid))
+    if not b or isinstance(b.get('frases'), list):
+        return b
+    escenas = [e for e in b.get('escenas') or [] if isinstance(e, dict)]
+    return {'fecha': b.get('fecha'),
+            'frases': [{'texto': e.get('voz', ''), 'de': e.get('de'), **({'cta': True} if e.get('cta') else {})} for e in escenas],
+            'escenas': [{'visual': e.get('visual', ''), 'frase': k, 'palabra': 0, 'de': e.get('de'),
+                         **({'cta': True} if e.get('cta') else {})} for k, e in enumerate(escenas)]}
+
+
+def guardar_edicion(etapa, vid, borrador):
+    """Borrador del propietario: {frases: [{texto, de, cta}], escenas: [{visual, frase, palabra, de, cta}], velocidad}.
+    Una frase vacía queda borrada (sus escenas pasan a la siguiente); el cierre no se borra. None tira el borrador."""
     if etapa not in ('boceto', 'final'):
         raise ValueError('etapa: boceto o final')
     p = ruta_edicion(etapa, vid)
-    if escenas is None:
+    if borrador is None:
         p.unlink(missing_ok=True)
         return None
-    if not isinstance(escenas, list):
-        raise ValueError('escenas: lista')
-    limpias = []
-    for e in escenas:
-        if not isinstance(e, dict):
-            raise ValueError('escena no válida')
-        voz_, vis = str(e.get('voz') or '').strip(), str(e.get('visual') or '').strip()
-        de = e.get('de') if isinstance(e.get('de'), int) and not isinstance(e.get('de'), bool) and e['de'] >= 0 else None
-        if e.get('cta'):
-            limpias.append({'voz': voz_ or CTA_VOZ, 'visual': vis, 'de': de, 'cta': True})
-        elif voz_ or vis:
-            limpias.append({'voz': voz_, 'visual': vis, 'de': de})
-    if not any(not e.get('cta') for e in limpias):
-        raise ValueError('el video se quedaría sin escenas')
-    borrador = {'fecha': ahora(), 'escenas': limpias}
-    escribir_json(p, borrador)
-    return borrador
+    if not isinstance(borrador, dict) or not all(isinstance(borrador.get(k), list) for k in ('frases', 'escenas')):
+        raise ValueError('borrador: {frases, escenas}')
+    crudas = borrador['frases']
+    if not all(isinstance(f, dict) for f in crudas) or not all(isinstance(e, dict) for e in borrador['escenas']):
+        raise ValueError('frase o escena no válida')
+    orden = [k for k, f in enumerate(crudas) if not f.get('cta')] + [k for k, f in enumerate(crudas) if f.get('cta')][:1]
+    frases, mapa = [], {}
+    for k in orden:
+        f = crudas[k]
+        t = str(f.get('texto') or '').strip()
+        if not t and not f.get('cta'):
+            continue
+        mapa[k] = len(frases)
+        frases.append({'texto': t or CTA_VOZ, 'de': f['de'] if es_entero(f.get('de')) and f['de'] >= 0 else None,
+                       **({'cta': True} if f.get('cta') else {})})
+    if not any(not f.get('cta') for f in frases):
+        raise ValueError('el video se quedaría sin voz')
+
+    def destino(k):
+        return next((mapa[j] for j in orden[orden.index(k):] if j in mapa), None) if es_entero(k) and k in orden else None
+    escenas = []
+    for e in borrador['escenas']:
+        f = destino(e.get('frase'))
+        if f is None:
+            continue
+        escenas.append({'visual': str(e.get('visual') or '').strip(), 'frase': f, 'palabra': e.get('palabra', 0),
+                        'de': e['de'] if es_entero(e.get('de')) and e['de'] >= 0 else None,
+                        **({'cta': True} if e.get('cta') else {})})
+    cta = next((k for k, f in enumerate(frases) if f.get('cta')), None)
+    escenas = [e for e in escenas if not e.get('cta')]
+    if cta is not None:      # el cierre: siempre una escena propia en su frase
+        escenas.append({'visual': '', 'frase': cta, 'palabra': 0, 'de': next(
+            (e['de'] for e in borrador['escenas'] if e.get('cta')), None), 'cta': True})
+    escenas = ordenar_escenas(escenas, [f['texto'] for f in frases])
+    salida = {'fecha': ahora(), 'frases': frases, 'escenas': escenas}
+    v = borrador.get('velocidad')
+    if es_entero(v) and 0 <= v <= 40:
+        salida['velocidad'] = v
+    escribir_json(p, salida)
+    return salida
 
 
-def prompt_edicion(idea, escenas, frases):
+def prompt_edicion(idea, escenas, comentarios):
     return plantilla('edicion', {
         'IDEA': json.dumps(idea, ensure_ascii=False, indent=1), 'PIEZAS': leer(PIEZAS / 'README.md'),
         'NOMBRES_PIEZAS': ', '.join(piezas_disponibles()), 'ESTILO': o_nada(leer(ESTILO)),
         'ESCENAS': json.dumps(escenas, ensure_ascii=False, indent=1),
-        'COMENTARIOS': '\n'.join(f'- {f}' for f in frases) or '(none)'})
+        'COMENTARIOS': '\n'.join(f'- {f}' for f in comentarios) or '(none)'})
 
 
-def aplicar_edicion(g, ed, visual_actual, idea, frases, modelo, llm=claude):
-    """Guion nuevo desde el borrador: la voz del propietario manda; una escena cuyo guion visual
+def aplicar_edicion(g, ed, visual_actual, idea, comentarios, modelo, llm=claude):
+    """Guion nuevo desde el borrador: la voz y los cortes del propietario mandan; una escena cuyo guion visual
     no cambió conserva su pieza, salvo que haya comentarios nuevos (entonces el modelo puede revisarla)."""
-    fuente = list(g['escenas']) + [g['cta']]
+    _, ge = a_pistas(g)
+    textos = [f['texto'] for f in ed['frases']]
+    escenas = ed['escenas']
+    oye = voz_de_escenas(textos, escenas)
     plan = []
-    for k, e in enumerate(ed['escenas']):
-        o = fuente[e['de']] if e['de'] is not None and e['de'] < len(fuente) else None
+    for k, e in enumerate(escenas):
+        o = ge[e['de']] if es_entero(e.get('de')) and e['de'] < len(ge) else None
         antes = (o.get('visual') or (visual_actual[e['de']] if e['de'] < len(visual_actual) else '')) if o else None
         propio = bool(e['visual']) and e['visual'] != antes      # el propietario escribió o cambió lo que se ve
-        plan.append({'indice': k, 'voz': e['voz'], 'visual': e['visual'], 'cta': bool(e.get('cta')),
-                     'cambiar': not e.get('cta') and (o is None or propio or bool(frases)),
+        plan.append({'indice': k, 'voz': oye[k], 'visual': e['visual'], 'cta': bool(e.get('cta')),
+                     'cambiar': not e.get('cta') and (o is None or propio or bool(comentarios)),
                      'actual': {x: o[x] for x in ('pieza', 'datos') if x in o} if o else None,
-                     'propio': propio or bool(o and o.get('visual') and e['visual'] == o.get('visual')), 'o': o})
+                     'guardar': propio or bool(o and o.get('visual') and e['visual'] == o.get('visual')),
+                     'o': o, 'frase': e['frase'], 'palabra': e['palabra']})
     nuevas = {}
-    pedir = [{k: p[k] for k in ('indice', 'voz', 'visual', 'actual', 'cambiar')} for p in plan if not p['cta']]
     if any(p['cambiar'] for p in plan):
-        r = extraer_json(llm(prompt_edicion(idea, pedir, frases), modelo))
-        nuevas = {x['indice']: x for x in (r.get('escenas') or []) if isinstance(x, dict) and isinstance(x.get('indice'), int)}
-    escenas, cta = [], None
+        pedir = [{x: p[x] for x in ('indice', 'voz', 'visual', 'actual', 'cambiar')} for p in plan if not p['cta']]
+        r = extraer_json(llm(prompt_edicion(idea, pedir, comentarios), modelo))
+        nuevas = {x['indice']: x for x in (r.get('escenas') or []) if isinstance(x, dict) and es_entero(x.get('indice'))}
+    salida, cta = [], None
+    voz_cta = next((f['texto'] for f in ed['frases'] if f.get('cta')), CTA_VOZ)
     for p in plan:
         if p['cta']:
-            cta = {'voz': p['voz'], 'pieza': 'cta', 'datos': (p['o'] or CTA).get('datos') or CTA['datos']}
+            cta = {'voz': voz_cta, 'pieza': 'cta', 'datos': ((p['o'] or {}).get('datos') or CTA['datos'])}
             continue
         n = nuevas.get(p['indice']) if p['cambiar'] else None
-        base = n if n and n.get('pieza') else (p['actual'] or {'pieza': 'texto', 'datos': {'texto': p['visual'] or p['voz']}})
-        s = {'voz': p['voz'], 'pieza': base['pieza'], 'datos': base.get('datos') or {}}
-        if p['propio'] and p['visual']:
+        base = n if n and n.get('pieza') else (p['actual'] or {'pieza': 'texto', 'datos': {'texto': (p['visual'] or p['voz']).upper()}})
+        s = {'frase': p['frase'], 'palabra': p['palabra'], 'pieza': base['pieza'], 'datos': base.get('datos') or {}}
+        if p['guardar'] and p['visual']:
             s['visual'] = p['visual']
-        escenas.append(s)
-    return validar_guion({'escenas': escenas, 'cta': cta or CTA, **{k: g[k] for k in ('voz', 'velocidad', 'subtitulos') if k in g}},
-                         g['id'], cta_fija=False)
+        salida.append(s)
+    nuevo = {'frases': [f['texto'] for f in ed['frases'] if not f.get('cta')], 'escenas': salida,
+             'cta': cta or {**CTA, 'voz': voz_cta},
+             **{k: g[k] for k in ('voz', 'velocidad', 'subtitulos', 'modelo') if k in g}}
+    if es_entero(ed.get('velocidad')):
+        nuevo['velocidad'] = f'+{ed["velocidad"]}%'
+    return validar_guion(nuevo, g['id'], cta_fija=False)
 
 
-def rehacer_boceto(vid, modelo='sonnet', llm=claude, render=render_boceto):
-    """Rehace un boceto: con borrador, desde la edición; sin él, con los comentarios nuevos."""
+def rehacer_boceto(vid, modelo=None, llm=claude, render=render_boceto):
+    """Rehace un boceto: con borrador, desde la edición; sin él, con los comentarios nuevos.
+    Lo rehace el mismo modelo que escribió el guion (para comparar modelos)."""
     fecha, idea = buscar_idea(vid)
     borrador = ruta_edicion('boceto', vid)
-    ed = leer_json(borrador)
+    ed = leer_borrador('boceto', vid)
+    gp = carpeta(fecha) / 'guiones' / f'{vid}.json'
+    g = leer_json(gp) or {}
+    modelo = modelo or g.get('modelo') or MODELOS['sonnet']
     if not ed:
         if not hacer_bocetos(fecha, modelo, solo=vid, llm=llm, render=render, hilos=1):
             raise ValueError('nada que rehacer (sin cambios ni comentarios nuevos) o falló: mira la consola')
         return
-    gp = carpeta(fecha) / 'guiones' / f'{vid}.json'
     destino = VIDEOS / 'bocetos' / fecha
-    g = json.loads(gp.read_text(encoding='utf-8'))
     visual = leer(destino / f'{vid}.txt')
-    frases = [texto_frase(d, visual) for d in leer_decisiones() if d['id'] == vid and d['etapa'] == 'boceto'
-              and d['veredicto'] == 'ajustar' and momento(d['fecha']) > gp.stat().st_mtime]
-    nuevo = aplicar_edicion(g, ed, leer_txt_video(visual)[1], idea, frases, modelo, llm)
+    comentarios = [texto_frase(d, visual) for d in leer_decisiones() if d['id'] == vid and d['etapa'] == 'boceto'
+                   and d['veredicto'] == 'ajustar' and momento(d['fecha']) > gp.stat().st_mtime]
+    nuevo = aplicar_edicion(g, ed, [x for _, x in leer_txt_video(visual)[1]], idea, comentarios, modelo, llm)
     shutil.copy2(gp, gp.with_name(f'{vid}.anterior.json'))
     escribir_json(gp, nuevo)
     borrador.unlink(missing_ok=True)
     return render(gp, destino, vid)
 
 
-def hacer_final(vid, modelo='opus'):
+def hacer_final(vid, modelo=MODELO_FINAL):
     """Produce el final desde la app: Claude Code sin supervisión con el encargo de preparar_final."""
     fecha, _ = buscar_idea(vid)
     encargo = preparar_final(vid)
@@ -985,7 +1189,12 @@ def preparar_final(vid):
     visual = {e: leer(v.with_suffix('.txt')) if (v := buscar_video(e, vid)) else '' for e in ('bocetos', 'finales')}
     frases = [f'- [{d["etapa"]} {d["veredicto"]}] {texto_frase(d, visual["finales" if d["etapa"] == "final" else "bocetos"])}'
               for d in decisiones if d.get('frase')]
-    editado = leer_json(carpeta(fecha) / 'finales' / f'{vid}.edicion.json')
+    editado = leer_borrador('final', vid)
+    if editado:     # legible: la voz y, por escena, lo que se ve y lo que se oye mientras
+        oye = voz_de_escenas([f['texto'] for f in editado['frases']], editado['escenas'])
+        editado = {'voz': [f['texto'] for f in editado['frases']],
+                   **({'velocidad': f'{1 + editado["velocidad"] / 100:.1f}x'} if es_entero(editado.get('velocidad')) else {}),
+                   'escenas': [{'se_ve': e['visual'] or '(decide tú)', 'se_oye': o} for e, o in zip(editado['escenas'], oye)]}
     previo = ultimo_final_aprobado(vid)
     previo_mp4 = buscar_video('finales', previo['id']) if previo else None
     boceto = buscar_video('bocetos', vid)
@@ -993,9 +1202,14 @@ def preparar_final(vid):
         f'# Encargo de final — {vid}', '',
         f'Producir el video final de `{vid}` con esfuerzo alto. Guardar en '
         f'`{VIDEOS / "finales" / fecha / (vid + ".mp4")}` y al lado `{vid}.txt` con el mismo formato que el .txt del boceto: '
-        f'primera línea `{vid} · <segundos> s`, luego `GUION VISUAL` con una línea numerada por escena («1. …»), '
-        'una línea vacía y `VOZ` con una línea por escena «[ 2.24s] frase» (el segundo en que empieza). '
-        'La página de revisión lee ese .txt para mostrar y editar las escenas.',
+        f'primera línea `{vid} · <segundos> s`, luego `GUION VISUAL` con una línea por escena «1. [ 0.10s] lo que se ve» '
+        '(el segundo en que empieza la escena), una línea vacía y `VOZ` con una línea por frase «[ 2.24s] frase» '
+        '(el segundo en que empieza). Escenas y frases van por separado: una escena puede cubrir media frase o varias. '
+        'La página de revisión lee ese .txt para mostrar y editar el video.', '',
+        '## Duración (regla fija del propietario)',
+        '- Lo más corto posible: cada escena dura lo que necesita su voz, sin silencios ni planos que se alarguen; cortes pegados a la voz.',
+        '- Voz a 1,15–1,2x.',
+        '- Si el boceto o el guion editado ya recortan algo, eso es el máximo: el final nunca dura más.', '',
         'Reglas: AGENTS.md del repo (revisión con contador de frames, caso en learning/cases/, no inventar).', '',
         '## Regla principal', 'Superar al último final aprobado'
         + (f' (`{previo["id"]}`, {previo_mp4 or "mp4 no encontrado"}): verlo antes de empezar y mejorar ritmo, hook y acabado.'
@@ -1004,7 +1218,7 @@ def preparar_final(vid):
         '## Guion aprobado', f'Boceto: {boceto or "no encontrado"}', '```json',
         leer(gp).strip() or '(sin guion)', '```', '',
         *(['## Guion editado por el propietario (manda: su voz palabra por palabra y lo que pide ver en cada escena)',
-            '```json', json.dumps(editado['escenas'], ensure_ascii=False, indent=1), '```', ''] if editado else []),
+            '```json', json.dumps(editado, ensure_ascii=False, indent=1), '```', ''] if editado else []),
         '## Frases del propietario (opinión, no ley)', '\n'.join(frases) or '(ninguna)', '',
         f'## Receta `{idea.get("receta") or "nueva"}`', receta(idea.get('receta', '')).strip() or '(aún no hay receta)', '',
         '## Estilo (ESTILO-REFERENCIAS)', leer(ESTILO).strip()]
@@ -1057,6 +1271,50 @@ def publicar(fecha, modelo, llm=claude):
     print(f'{n} finales copiados a {destino}')
 
 
+def comparar_modelos():
+    """{modelo: cuentas} con lo que eligió el propietario: ideas que siguen y bocetos aprobados."""
+    decisiones = leer_decisiones()
+    ult = ultimas(decisiones)
+    ajustes = {}
+    for d in decisiones:
+        if d['etapa'] == 'boceto' and d['veredicto'] == 'ajustar':
+            ajustes[d['id']] = ajustes.get(d['id'], 0) + 1
+    filas = {}
+    for f in lotes():
+        for i in leer_lote(f)['ideas']:
+            v = (ult.get((i['id'], 'idea')) or {}).get('veredicto')
+            if i.get('modelo'):
+                r = filas.setdefault(i['modelo'], dict.fromkeys(
+                    ('ideas', 'juzgadas', 'siguen', 'bocetos', 'juzgados', 'aprobados', 'a_la_primera', 'ajustes'), 0))
+                r['ideas'] += 1
+                r['juzgadas'] += v is not None
+                r['siguen'] += v in ('seguir', 'ajustar')
+            g = leer_json(carpeta(f) / 'guiones' / f'{i["id"]}.json')
+            if g and g.get('modelo'):
+                r = filas.setdefault(g['modelo'], dict.fromkeys(
+                    ('ideas', 'juzgadas', 'siguen', 'bocetos', 'juzgados', 'aprobados', 'a_la_primera', 'ajustes'), 0))
+                b = (ult.get((i['id'], 'boceto')) or {}).get('veredicto')
+                r['bocetos'] += 1
+                r['juzgados'] += b is not None
+                r['aprobados'] += b == 'aprobar'
+                r['a_la_primera'] += b == 'aprobar' and not ajustes.get(i['id'])
+                r['ajustes'] += ajustes.get(i['id'], 0)
+    return filas
+
+
+def imprimir_modelos():
+    filas = comparar_modelos()
+    if not filas:
+        print('Aún no hay ideas ni guiones con modelo (empieza con el próximo lote).')
+        return
+    pc = lambda a, b: f'{100 * a / b:.0f} %' if b else '—'  # noqa: E731
+    print(f'{"modelo":<20}{"ideas":>6}{"siguen":>8}{"bocetos":>8}{"aprob.":>8}{"1.ª":>6}{"ajustes/b":>10}')
+    for m, r in sorted(filas.items()):
+        print(f'{m:<20}{r["ideas"]:>6}{pc(r["siguen"], r["juzgadas"]):>8}{r["bocetos"]:>8}{pc(r["aprobados"], r["juzgados"]):>8}'
+              f'{pc(r["a_la_primera"], r["juzgados"]):>6}{(r["ajustes"] / r["bocetos"] if r["bocetos"] else 0):>10.1f}')
+    print('siguen = ideas que no descartó / juzgadas · aprob. = bocetos aprobados / juzgados · 1.ª = aprobados sin ningún ajuste')
+
+
 def estado():
     ult = ultimas(leer_decisiones())
     print(f'{"lote":<22}{"ideas":>6}{"basura":>7}{"siguen":>7}{"sin":>5}{"guion":>6}{"boceto":>7}{"b.ok":>5}{"b.aj":>5}{"final":>6}{"f.ok":>5}{"pub":>5}')
@@ -1096,13 +1354,13 @@ def videos_de(etapa, fecha, ult):
         hecho = mp4.stat().st_mtime      # un comentario anterior al video ya está aplicado: sus segundos eran de otra versión
         for x in notas.get(vid, []):
             x['aplicada'] = momento(x['fecha']) < hecho
-        escenas, dur = escenas_video(nombre, vid, mp4)
         try:
-            borrador = leer_json(ruta_edicion(nombre, vid))
+            pistas = pistas_video(nombre, vid, mp4)
+            borrador = leer_borrador(nombre, vid)
         except SystemExit:
-            borrador = None
+            pistas, borrador = pistas_video('final', vid, mp4), None
         salida.append({'id': vid, 'video': f'/videos/{etapa}/{fecha}/{vid}.mp4?v={int(mp4.stat().st_mtime)}',
-                       'guion': leer(mp4.with_suffix('.txt')), 'escenas': escenas, 'duracion': dur, 'edicion': borrador,
+                       'guion': leer(mp4.with_suffix('.txt')), **pistas, 'edicion': borrador,
                        'concepto': idea.get('concepto', ''), 'hook_idea': idea.get('hook_idea', ''),
                        'decision': ult.get((vid, nombre)), 'notas': notas.get(vid, [])})
     return salida
@@ -1212,7 +1470,7 @@ class Revision(BaseHTTPRequestHandler):
                 if not RE_ID.match(vid):
                     raise ValueError('id no válido')
                 if self.path == '/api/edicion':
-                    return self.responder(200, {'edicion': guardar_edicion(etapa, vid, cuerpo.get('escenas'))})
+                    return self.responder(200, {'edicion': guardar_edicion(etapa, vid, cuerpo.get('borrador'))})
                 return self.responder(200, lanzar(etapa, vid))
             except (ValueError, SystemExit) as e:
                 return self.responder(400, {'error': str(e)})
@@ -1250,7 +1508,7 @@ def main(argv=None):
     o = sub.add_parser('ideas', help='lote de ideas del día')
     o.add_argument('--fecha', default=hoy())
     o.add_argument('--n', type=int, default=20)
-    o.add_argument('--modelo', default='opus')
+    o.add_argument('--modelo', default=COMPARAR, help='comparar (los tres, a ciegas), fable, opus, sonnet o un id')
     o.add_argument('--sin-jueces', action='store_true')
     o.add_argument('--sin-revisor', action='store_true', help='no pasar las ideas por el revisor de la cadena')
     o = sub.add_parser('revisar', help='página local de revisión')
@@ -1259,13 +1517,14 @@ def main(argv=None):
     o = sub.add_parser('bocetos', help='guion + boceto de cada idea que sigue')
     o.add_argument('--fecha')
     o.add_argument('--solo')
-    o.add_argument('--modelo', default='sonnet')
+    o.add_argument('--modelo', default=COMPARAR, help='comparar (uno de los tres por idea), fable, opus, sonnet o un id')
     o = sub.add_parser('final', help='prepara el encargo del final')
     o.add_argument('id')
     o = sub.add_parser('publicar', help='copia los finales aprobados con su caption')
     o.add_argument('--fecha', default=hoy())
     o.add_argument('--modelo', default='sonnet')
     sub.add_parser('estado', help='conteo por etapa y lote')
+    sub.add_parser('modelos', help='qué modelo elige el propietario (ideas que siguen, bocetos aprobados)')
     a = ap.parse_args(argv)
 
     if a.orden == 'ideas':
@@ -1285,6 +1544,8 @@ def main(argv=None):
         preparar_final(a.id)
     elif a.orden == 'publicar':
         publicar(comprobar_fecha(a.fecha), a.modelo)
+    elif a.orden == 'modelos':
+        imprimir_modelos()
     else:
         estado()
 

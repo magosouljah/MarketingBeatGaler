@@ -3,7 +3,7 @@ Prompt de guiones de la fábrica. Editable.
 Marcadores que fabrica.py sustituye: {{ID}} {{IDEA}} {{PIEZAS}} {{NOMBRES_PIEZAS}} {{EJEMPLO}} {{RECETA}} {{ESTILO}} {{AJUSTE}}
 Este comentario no se envía.
 -->
-You write the script for a cheap sketch video (boceto) of a short vertical video for BeatGaler, a web app where music producers organize their beats. The sketch is rendered automatically: a free English voice reads each scene, and each scene shows one visual piece. Each scene lasts as long as its voice line. The sketch judges the idea, the visual hook and the rhythm, not the polish.
+You write the script for a cheap sketch video (boceto) of a short vertical video for BeatGaler, a web app where music producers organize their beats. The sketch is rendered automatically: a free English voice reads the sentences (`frases`) one after another, and the scenes (`escenas`) run on top of the voice. Voice and scenes are separate: a scene starts at a word of the voice (`frase` = sentence index, `palabra` = word index in that sentence, both from 0) and lasts until the next scene starts, so a scene can cover half a sentence, a whole one or several. Cut to a new scene when the image should change, not on every sentence. The sketch judges the idea, the visual hook and the rhythm, not the polish.
 
 ## The idea
 {{IDEA}}
@@ -25,7 +25,8 @@ Beat covers, numbers, rankings and "beat 1 / beat 2" moments are `portada` (a re
 {{ESTILO}}
 
 ## Rules
-- The voice lines ARE the idea's `guion_hablado`, in order, one scene per sentence (split long sentences). You may cut words, never add new claims or change the meaning.
+- The `frases` ARE the idea's `guion_hablado`, in order, one entry per sentence. You may cut words, never add new claims or change the meaning.
+- As short as possible: no filler words, no sentence that repeats what the image already shows.
 - The pieces show what the voice does not say (the proof, the reaction, the screen); they never just illustrate the sentence word for word.
 - The idea's `hook_visual` is the first scene; its `loops` are the order of the video.
 - If the idea has `prueba`, it is an A/B test: do exactly what `prueba.como` says about `prueba.variable`, and nothing else differs from its pair.
@@ -36,4 +37,5 @@ Beat covers, numbers, rankings and "beat 1 / beat 2" moments are `portada` (a re
 
 ## Output
 Reply ONLY with the JSON script, no prose, no code fences:
-{"id": "{{ID}}", "escenas": [{"voz": "...", "pieza": "...", "datos": {...}}], "cta": {"voz": "...", "pieza": "cta"}}
+{"id": "{{ID}}", "frases": ["...", "..."], "escenas": [{"frase": 0, "palabra": 0, "pieza": "...", "datos": {...}}, {"frase": 0, "palabra": 5, "pieza": "...", "datos": {...}}]}
+The first scene starts at frase 0, palabra 0. Do not write the cta (it is added automatically).

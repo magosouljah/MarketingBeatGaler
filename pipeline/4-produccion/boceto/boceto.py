@@ -54,7 +54,16 @@ def describir(e):
         return 'Portada a pantalla completa' + (f" con «{d['texto']}»" if d.get('texto') else '') + (f" y el tag {d['tag']}" if d.get('tag') else '')
     if pz == 'cta':
         return 'COMMENT GALER' + (f" + {d['extra']}" if d.get('extra') else '')
-    return 'Palabras grandes: ' + (d.get('texto') or e.get('texto') or e['voz']).upper()
+    return 'Palabras grandes: ' + (d.get('texto') or e.get('texto') or e.get('voz') or '').upper()
+
+
+def texto_guion(vid, duracion, escenas, voces, beat=''):
+    """El .txt junto al mp4: guion visual (escena: segundo en que empieza) y voz (frase: segundo).
+    Los finales usan el mismo formato; la página de revisión lo lee."""
+    texto = [f'{vid} · {duracion:.1f} s' + (f' · beat: {beat}' if beat else ''), '', 'GUION VISUAL']
+    texto += [f'{i + 1}. [{e["ini"]:5.2f}s] {describir(e)}' for i, e in enumerate(escenas)]
+    texto += ['', 'VOZ'] + [f'[{f["ini"]:5.2f}s] {f["texto"] or "(silencio)"}' for f in voces]
+    return '\n'.join(texto) + '\n'
 
 
 def ejecutar(cmd, **kw):
@@ -64,17 +73,46 @@ def ejecutar(cmd, **kw):
     return r
 
 
-def preparar(guion, trabajo):
-    escenas = list(guion['escenas'])
+def a_pistas(guion):
+    """Guion → (frases, escenas) con la voz y las escenas por separado.
+    Formato nuevo: `frases` (texto o {"texto": "", "segundos": n} = silencio) y escenas con `frase`/`palabra`
+    (empiezan en esa palabra). Formato antiguo: cada escena trae su `voz` (una frase por escena)."""
+    if isinstance(guion.get('frases'), list):
+        frases = [f if isinstance(f, dict) else {'texto': str(f)} for f in guion['frases']]
+        escenas = [dict(e) for e in guion['escenas']]
+    else:
+        frases, escenas = [], []
+        for e in guion['escenas']:
+            frases.append({'texto': e.get('voz') or '', **({'segundos': e['segundos']} if e.get('segundos') else {})})
+            escenas.append({**e, 'frase': len(frases) - 1, 'palabra': 0})
     if guion.get('cta'):
-        escenas.append(guion['cta'])
-    t, salida = INICIO, []
-    for i, e in enumerate(escenas):
+        frases.append({'texto': guion['cta'].get('voz') or ''})
+        escenas.append({**guion['cta'], 'pieza': guion['cta'].get('pieza', 'cta'), 'frase': len(frases) - 1, 'palabra': 0})
+    return frases, escenas
+
+
+def preparar(guion, trabajo):
+    """Voz frase a frase (con el instante de cada palabra) y escenas que empiezan en una palabra."""
+    frases, crudas = a_pistas(guion)
+    t, voces = INICIO, []
+    for i, f in enumerate(frases):
         mp3 = trabajo / f'voz_{i}.mp3'
-        if str(e.get('voz') or '').strip():
-            seg, palabras = voz.sintetizar(e['voz'], mp3, guion.get('voz', voz.VOZ), guion.get('velocidad', voz.VELOCIDAD))
-        else:                                      # escena muda: solo imagen
-            seg, palabras, mp3 = float(e.get('segundos') or MUDA), [], None
+        if str(f.get('texto') or '').strip():
+            seg, palabras = voz.sintetizar(f['texto'], mp3, guion.get('voz', voz.VOZ), guion.get('velocidad', voz.VELOCIDAD))
+        else:                                      # silencio: solo imagen
+            seg, palabras, mp3 = float(f.get('segundos') or MUDA), [], None
+        voces.append({'texto': f.get('texto') or '', 'ini': round(t, 3), 'fin': round(t + seg, 3), 'mp3': mp3.name if mp3 else None,
+                      'palabras': [{'texto': p['texto'], 'ini': round(t + p['ini'], 3), 'fin': round(t + p['fin'], 3)} for p in palabras]})
+        t += seg + PAUSA
+    duracion = round(t + COLA, 3)
+
+    def instante(e):
+        f = voces[min(max(int(e.get('frase') or 0), 0), len(voces) - 1)]
+        k = int(e.get('palabra') or 0)
+        return f['palabras'][k]['ini'] if 0 < k < len(f['palabras']) else f['ini']
+
+    salida = []
+    for i, e in enumerate(crudas):
         datos = dict(e.get('datos') or {})
         for clave in ('archivo', 'avatar'):          # imágenes (B-roll) que la pieza necesita
             if datos.get(clave):
@@ -83,18 +121,23 @@ def preparar(guion, trabajo):
                 (trabajo / 'assets' / 'broll').mkdir(parents=True, exist_ok=True)
                 shutil.copy(origen, trabajo / destino)
                 datos[clave] = destino
-        salida.append({'ini': round(t, 3), 'voz': e.get('voz') or '', 'texto': e.get('texto', ''),
-                       'pieza': e.get('pieza', 'cta' if e is guion.get('cta') else 'texto'),
-                       'datos': datos or None, 'palabras': palabras, 'mp3': mp3.name if mp3 else None})
-        t += seg + PAUSA
+        salida.append({'ini': 0.0 if not salida else round(instante(e), 3), 'texto': e.get('texto', ''),
+                       'pieza': e.get('pieza') or 'texto', 'datos': datos or None, 'visual': e.get('visual', ''),
+                       'frase': e.get('frase', 0), 'palabra': e.get('palabra', 0)})
+    salida.sort(key=lambda s: s['ini'])
+    todas = [p for f in voces for p in f['palabras']]
     for a, b in zip(salida, salida[1:] + [None]):
-        a['dur'] = round((b['ini'] if b else t + COLA) - a['ini'], 3)
-    return salida, round(t + COLA, 3)
+        a['dur'] = round((b['ini'] if b else duracion) - a['ini'], 3)
+        fin = a['ini'] + a['dur']
+        a['palabras'] = [{'texto': p['texto'], 'ini': round(p['ini'] - a['ini'], 3), 'fin': round(p['fin'] - a['ini'], 3)}
+                         for p in todas if a['ini'] <= p['ini'] < fin]
+        a['voz'] = ' '.join(p['texto'] for p in a['palabras'])
+    return salida, voces, duracion
 
 
-def mezclar(trabajo, escenas, duracion, beat, destino):
+def mezclar(trabajo, voces, duracion, beat, destino):
     entradas, filtros = [], []
-    escenas = [e for e in escenas if e['mp3']]      # las mudas no suenan
+    escenas = [e for e in voces if e['mp3']]      # los silencios no suenan
     for k, e in enumerate(escenas):
         entradas += ['-i', str(trabajo / e['mp3'])]
         ms = int(e['ini'] * 1000)
@@ -126,11 +169,11 @@ def main():
     shutil.copytree(PIEZAS, trabajo / 'piezas')
     shutil.copytree(PORTADAS, trabajo / 'assets' / 'covers')
 
-    escenas, duracion = preparar(guion, trabajo)
+    escenas, voces, duracion = preparar(guion, trabajo)
     portadas = [f'assets/covers/cover-{n}.jpg' for n in PORTADAS_LIBRES if (PORTADAS / f'cover-{n}.jpg').exists()]
     datos = {'duracion': duracion, 'semilla': a.semilla or 0, 'portadas': portadas,
              'subtitulos': guion.get('subtitulos', True),
-             'escenas': [{k: v for k, v in e.items() if k != 'mp3'} for e in escenas]}
+             'escenas': escenas}
     (trabajo / 'boceto.js').write_text('window.BOCETO = ' + json.dumps(datos, ensure_ascii=False) + ';\n', encoding='utf-8')
     html = trabajo / 'index.html'
     scripts = '\n'.join(f'    <script src="piezas/{p.name}"></script>' for p in sorted(PIEZAS.glob('*.js')))
@@ -141,7 +184,7 @@ def main():
     ejecutar([npx, '--yes', HYPERFRAMES, 'render', '--fps', '15', '-o', 'video.mp4', '--quiet'], cwd=trabajo, env=env)
 
     beat = beats.elegir(a.semilla)
-    mezclar(trabajo, escenas, duracion, beat, trabajo / 'audio.m4a')
+    mezclar(trabajo, voces, duracion, beat, trabajo / 'audio.m4a')
 
     dia = a.salida / dt.date.today().isoformat()
     dia.mkdir(parents=True, exist_ok=True)
@@ -149,10 +192,12 @@ def main():
     ejecutar(['ffmpeg', '-v', 'error', '-y', '-i', str(trabajo / 'video.mp4'), '-i', str(trabajo / 'audio.m4a'),
               '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'copy', '-shortest',
               '-movflags', '+faststart', str(final)])
-    texto = [f'{vid} · {duracion:.1f} s · beat: {Path(beat["ruta"]).name}', '', 'GUION VISUAL']
-    texto += [f'{i + 1}. {describir(e)}' for i, e in enumerate(escenas)]
-    texto += ['', 'VOZ'] + [f'[{e["ini"]:5.2f}s] {e["voz"] or "(sin voz)"}' for e in escenas]
-    final.with_suffix('.txt').write_text('\n'.join(texto) + '\n', encoding='utf-8')
+    final.with_suffix('.txt').write_text(texto_guion(vid, duracion, escenas, voces, Path(beat['ruta']).name), encoding='utf-8')
+    tiempos = {'duracion': duracion,
+               'frases': [{k: f[k] for k in ('texto', 'ini', 'fin', 'palabras')} for f in voces],
+               'escenas': [{'ini': e['ini'], 'fin': round(e['ini'] + e['dur'], 3), 'frase': e['frase'], 'palabra': e['palabra'],
+                            'visual': describir(e)} for e in escenas]}
+    final.with_name(f'{vid}.tiempos.json').write_text(json.dumps(tiempos, ensure_ascii=False), encoding='utf-8')
     print(final)
 
 

@@ -72,53 +72,134 @@ function seg(t) {
   return `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 }
 
-// ---------- editor de escenas ----------
-// Cada escena tiene un color del arcoíris (rojo = hook … violeta = cierre), el mismo en la lista y en la línea de tiempo.
+// ---------- editor: escenas y voz por separado ----------
+// La voz es una lista de frases; cada escena empieza en una palabra de la voz (frase, palabra) y dura hasta la siguiente.
+// Colores del arcoíris (rojo = hook … violeta = cierre), los mismos en los bloques y en la línea de tiempo.
+const VELOCIDADES = [0, 10, 20, 30, 40];
+const palabrasDe = (t) => String(t || '').trim().split(/\s+/).filter(Boolean);
+const clave = (f, w) => f * 10000 + w;
+
 function color(k, n) {
   return `hsl(${Math.round(n > 1 ? (k * 280) / (n - 1) : 0)} 78% 56%)`;
 }
 
-function borrador(v) {   // copia de trabajo: el borrador guardado o las escenas del video
+function borrador(v) {   // copia de trabajo: el borrador guardado o el video tal como está
   if (!estado.borradores[v.id]) {
-    estado.borradores[v.id] = v.edicion
-      ? v.edicion.escenas.map((e) => ({ ...e }))
-      : v.escenas.map((e, k) => ({ voz: e.voz, visual: e.visual, de: k, cta: e.cta }));
+    const ed = v.edicion;
+    const ultima = v.frases.length - 1;
+    estado.borradores[v.id] = ed ? {
+      frases: ed.frases.map((f) => ({ ...f })), escenas: ed.escenas.map((e) => ({ ...e })), velocidad: ed.velocidad ?? null,
+    } : {
+      frases: v.frases.map((f, k) => ({ texto: f.texto, de: k, ...(v.escenas.some((e) => e.cta) && k === ultima ? { cta: true } : {}) })),
+      escenas: v.escenas.map((e, k) => ({ visual: e.visual, frase: e.frase, palabra: e.palabra, de: k, ...(e.cta ? { cta: true } : {}) })),
+      velocidad: null,
+    };
   }
   return estado.borradores[v.id];
 }
 
-function filaEscena(v, e, k) {
-  const n = v.escenas.length;
-  const hecha = e.de != null && v.escenas[e.de];
-  const c = hecha ? color(e.de, n) : '#5b5f67';
-  const t = hecha && hecha.ini != null ? seg(hecha.ini) : 'nueva';
-  return `<div class="esc ${hecha ? '' : 'nueva'}" data-k="${k}" style="--c:${c}">
-      <button class="num" data-ir="${hecha ? hecha.ini : ''}" title="Ir a esta escena">${k + 1}<small>${t}</small></button>
-      <textarea data-campo="voz" rows="1" placeholder="(sin voz: solo imagen)">${esc(e.voz)}</textarea>
-      <textarea data-campo="visual" rows="1" placeholder="(vacío: la IA decide qué se ve)">${esc(e.visual)}</textarea>
-      ${e.cta ? '<span class="fijo" title="El cierre no se borra">cierre</span>' : `<button class="borrar" data-borrar="${k}" title="Borrar escena">✕</button>`}
-    </div>${e.cta ? '' : `<button class="mas" data-mas="${k}" title="Añadir escena aquí">+</button>`}`;
+function ordenar(b) {   // como el servidor: por palabra de arranque, sin repetidas, la primera desde el inicio
+  const unicas = new Map();
+  for (const e of b.escenas) {
+    if (!(e.frase >= 0 && e.frase < b.frases.length)) continue;
+    const n = palabrasDe(b.frases[e.frase].texto).length;
+    e.palabra = Math.max(0, Math.min(e.palabra || 0, Math.max(n - 1, 0)));
+    unicas.set(clave(e.frase, e.palabra), e);
+  }
+  b.escenas = [...unicas.entries()].sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+  if (b.escenas.length) Object.assign(b.escenas[0], { frase: 0, palabra: 0 });
 }
 
-function listaEscenas(v) {
+function oye(b) {   // palabras que suenan durante cada escena
+  const todas = b.frases.flatMap((f, fi) => palabrasDe(f.texto).map((p, wi) => ({ f: fi, w: wi, p })));
+  return b.escenas.map((e, k) => {
+    const sig = b.escenas[k + 1];
+    const desde = clave(e.frase, e.palabra), hasta = sig ? clave(sig.frase, sig.palabra) : Infinity;
+    return todas.filter((x) => clave(x.f, x.w) >= desde && clave(x.f, x.w) < hasta);
+  });
+}
+
+function trozo(v, f) {   // [inicio, fin) de las palabras originales que conserva la frase del borrador, o null si se reescribió
+  if (f.de == null || !v.frases[f.de]) return null;
+  const orig = palabrasDe(v.frases[f.de].texto), hoy = palabrasDe(f.texto);
+  for (let s = 0; s + hoy.length <= orig.length; s++) {
+    if (hoy.every((p, k) => p === orig[s + k])) return [s, s + hoy.length];
+  }
+  return null;
+}
+
+function colorEscena(v, e) {
+  return e.de != null && v.escenas[e.de] ? color(e.de, v.escenas.length) : '#5b5f67';
+}
+
+function filaEscena(v, e, k, sonido) {
+  const hecha = e.de != null && v.escenas[e.de];
+  const palabras = sonido.map((x) => `<span class="pal" data-f="${x.f}" data-w="${x.w}">${esc(x.p)}</span>`).join(' ');
+  return `<div class="esc ${hecha ? '' : 'nueva'}" data-k="${k}" style="--c:${colorEscena(v, e)}">
+      <button class="num" data-ir="${hecha && hecha.ini != null ? hecha.ini : ''}" title="Ir a esta escena">${k + 1}<small>${hecha && hecha.ini != null ? seg(hecha.ini) : 'nueva'}</small></button>
+      <div class="cuerpo"><textarea data-campo="visual" rows="1" placeholder="(vacío: la IA decide qué se ve)">${esc(e.visual)}</textarea>
+        <div class="oye" title="Clic en una palabra: nueva escena desde ahí">${palabras || '<i>sin voz</i>'}</div></div>
+      ${e.cta ? '<span class="fijo" title="El cierre no se borra">cierre</span>' : `<button class="borrar" data-borrar-escena="${k}" title="Borrar escena (su tiempo pasa a la anterior)">✕</button>`}
+    </div>`;
+}
+
+function filaFrase(v, b, f, k) {
+  const hecha = f.de != null && v.frases[f.de];
+  const cubren = b.escenas.filter((e, j) => {
+    const sig = b.escenas[j + 1];
+    return clave(e.frase, e.palabra) < clave(k + 1, 0) && (!sig || clave(sig.frase, sig.palabra) > clave(k, 0));
+  });
+  return `<div class="fra" data-k="${k}">
+      <button class="num" data-ir="${hecha && hecha.ini != null ? hecha.ini : ''}" title="Ir a esta frase">${k + 1}<small>${hecha && hecha.ini != null ? seg(hecha.ini) : 'nueva'}</small></button>
+      <span class="chips">${cubren.map((e) => `<i style="background:${colorEscena(v, e)}"></i>`).join('')}</span>
+      <textarea data-campo="texto" rows="1" placeholder="(vacía = se borra)">${esc(f.texto)}</textarea>
+      ${f.cta ? '<span class="fijo" title="El cierre no se borra">cierre</span>' : `<button class="borrar" data-borrar-frase="${k}" title="Borrar frase">✕</button>`}
+    </div>${f.cta ? '' : `<button class="mas" data-mas-frase="${k}" title="Añadir frase aquí">+</button>`}`;
+}
+
+function bloques(v) {
   const b = borrador(v);
-  return `<div class="esc cab"><span></span><span>Voz</span><span>Guion visual</span><span></span></div>
-    <button class="mas" data-mas="-1" title="Añadir escena al principio">+</button>
-    ${b.map((e, k) => filaEscena(v, e, k)).join('')}`;
+  ordenar(b);
+  const sonido = oye(b);
+  const vel = b.velocidad ?? 10;
+  return `<section class="bloque-e"><h3>Escenas <small>clic en una palabra = nueva escena desde ahí</small></h3>
+      ${b.escenas.map((e, k) => filaEscena(v, e, k, sonido[k])).join('')}</section>
+    <section class="bloque-v"><h3>Voz <label>velocidad <select data-velocidad>${VELOCIDADES.map((x) => `<option value="${x}" ${x === vel ? 'selected' : ''}>${(1 + x / 100).toFixed(1)}x</option>`).join('')}</select></label></h3>
+      <button class="mas" data-mas-frase="-1" title="Añadir frase al principio">+</button>
+      ${b.frases.map((f, k) => filaFrase(v, b, f, k)).join('')}</section>`;
 }
 
 function lineaTiempo(v) {
-  const dur = v.duracion || (v.escenas.length && v.escenas[v.escenas.length - 1].fin) || 0;
+  const dur = v.duracion || (v.frases.length && v.frases[v.frases.length - 1].fin) || 0;
   if (!dur) return '';
   const pc = (s) => `${Math.max(0, Math.min(100, (s / dur) * 100))}%`;
   const n = v.escenas.length;
-  const bloques = v.escenas.map((e, k) => e.ini == null ? '' : `<div class="bloque" data-k="${k}" style="left:${pc(e.ini)};width:calc(${pc((e.fin ?? dur) - e.ini)} - 2px);background:${color(k, n)}" title="${esc(e.voz)}"><span>${k + 1}</span></div>`).join('');
+  const b = borrador(v);
+  const carrilE = v.escenas.map((e, k) => e.ini == null ? '' : `<div class="bloque" data-k="${k}" style="left:${pc(e.ini)};width:calc(${pc((e.fin ?? dur) - e.ini)} - 2px);background:${color(k, n)}" title="${esc(e.visual)}">${k ? `<i class="borde" data-borde="${k}" title="Arrastra: mover el corte"></i>` : ''}<span>${k + 1}</span></div>`).join('');
+  const carrilV = v.frases.map((f, k) => {
+    if (f.ini == null) return '';
+    const d = b.frases.find((x) => x.de === k);
+    const fin = f.fin ?? dur;
+    let tapas = '', clase = '';
+    if (!d) tapas = `<b class="tapa" style="left:0;width:100%"></b>`;
+    else if (d.texto !== f.texto) {
+      const r = trozo(v, d);
+      if (r && f.palabras && f.palabras.length === palabrasDe(f.texto).length) {
+        const a = r[0] ? f.palabras[r[0]].ini : f.ini, z = r[1] < f.palabras.length ? f.palabras[r[1] - 1].fin : fin;
+        const rel = (t) => `${((t - f.ini) / (fin - f.ini)) * 100}%`;
+        tapas = `<b class="tapa" style="left:0;width:${rel(a)}"></b><b class="tapa" style="left:${rel(z)};right:0"></b>`;
+      } else clase = 'reescrita';
+    }
+    const asas = f.palabras && f.palabras.length ? `<i class="asa izq" data-asa="izq" data-k="${k}"></i><i class="asa der" data-asa="der" data-k="${k}"></i>` : '';
+    return `<div class="frase-b ${clase}" data-k="${k}" style="left:${pc(f.ini)};width:calc(${pc(fin - f.ini)} - 2px)" title="${esc(f.texto)}">${tapas}${asas}<span>${esc(f.texto)}</span></div>`;
+  }).join('');
   const pines = (v.notas || []).filter((x) => x.momento && x.veredicto === 'ajustar' && !x.aplicada).map((x) =>
     `<div class="banda" style="left:${pc(x.momento.desde)};width:${pc(Math.max(0.15, x.momento.hasta - x.momento.desde))}"></div>
      <button class="pin" data-desde="${x.momento.desde}" data-hasta="${x.momento.hasta}" style="left:${pc(x.momento.desde)}" title="${esc(seg(x.momento.desde) + ' · ' + x.frase)}"></button>`).join('');
   const regla = Array.from({ length: Math.floor(dur / 5) + 1 }, (_, k) => `<span style="left:${pc(k * 5)}">${k * 5}s</span>`).join('');
   return `<div class="linea" data-dur="${dur}"><div class="regla">${regla}</div><div class="pistas">${pines}</div>
-    <div class="bloques">${bloques}</div><div class="seleccion" hidden></div><div class="cabezal"></div></div>`;
+    <div class="carril-e">${carrilE}</div><div class="carril-v">${carrilV}</div>
+    <div class="seleccion" hidden></div><div class="guia" hidden></div><div class="cabezal"></div></div>`;
 }
 
 function notas(v) {
@@ -134,7 +215,7 @@ function notas(v) {
 
 function marcaTexto(id) {
   const m = estado.marca && estado.marca.id === id ? estado.marca : null;
-  if (!m) return 'Arrastra en la línea de tiempo para elegir un tramo · c comenta (sin tramo: el segundo actual)';
+  if (!m) return 'Línea de tiempo: clic = ir · arrastrar = elegir tramo (c lo comenta) · bordes de una frase = recortarla · borde de una escena = mover el corte';
   return `Tramo: ${m.desde != null ? seg(m.desde) : '…'} – ${m.hasta != null ? seg(m.hasta) : '…'}`;
 }
 
@@ -144,7 +225,7 @@ function trabajo(v) {
 
 function estadoTrabajo(v) {
   const tr = trabajo(v);
-  if (tr && tr.estado === 'haciendo') return `<span class="etiqueta v2">${estado.pestana === 'finales' || tr.final ? 'haciendo…' : 'rehaciendo…'} desde ${esc(tr.desde.slice(11, 16))}</span>`;
+  if (tr && tr.estado === 'haciendo') return `<span class="etiqueta v2">${estado.pestana === 'finales' ? 'haciendo…' : 'rehaciendo…'} desde ${esc(tr.desde.slice(11, 16))}</span>`;
   if (tr && tr.estado === 'error') return `<span class="etiqueta ajustar" title="${esc(tr.error)}">falló: ${esc(tr.error.slice(0, 80))}</span>`;
   return '';
 }
@@ -158,7 +239,7 @@ function tarjetaVideo(v) {
       ${boceto && fin && fin.estado !== 'hecho' ? `<span class="etiqueta ${fin.estado === 'error' ? 'ajustar' : 'v2'}" title="${esc(fin.error || '')}">final: ${fin.estado === 'error' ? 'falló' : 'haciendo…'}</span>` : ''}</div>
     <div class="concepto">${esc(v.concepto)}</div>
     <div class="editor"><video src="${v.video}" controls preload="metadata" playsinline></video>
-      <div class="escenas">${listaEscenas(v)}</div></div>
+      <div class="bloques">${bloques(v)}</div></div>
     ${lineaTiempo(v)}
     ${notas(v)}
     <div class="marca" data-marca="${v.id}">${marcaTexto(v.id)}</div>
@@ -171,19 +252,85 @@ function tarjetaVideo(v) {
   </article>`;
 }
 
+// ---------- cambios del borrador ----------
+function datosDe(id) {
+  return elementos().find((x) => x.id === id);
+}
+
+function repintar(t) {   // bloques y línea de tiempo de una tarjeta, tras un cambio
+  const v = datosDe(t.dataset.id);
+  t.querySelector('.bloques').innerHTML = bloques(v);
+  const linea = t.querySelector('.linea');
+  if (linea) linea.outerHTML = lineaTiempo(v);
+  t.querySelectorAll('.bloques textarea').forEach(crecer);
+  t.dataset.activa = '';
+}
+
+function cambio(t, f) {   // aplica f al borrador, ordena, repinta y guarda
+  const b = borrador(datosDe(t.dataset.id));
+  f(b);
+  ordenar(b);
+  repintar(t);
+  guardarPronto(t.dataset.id);
+}
+
+function quitarFrase(b, k) {   // sus escenas pasan al principio de la frase siguiente
+  b.frases.splice(k, 1);
+  for (const e of b.escenas) {
+    if (e.frase === k) e.palabra = 0;
+    else if (e.frase > k) e.frase -= 1;
+  }
+}
+
+function meterFrase(b, k) {   // frase nueva detrás de k
+  b.frases.splice(k + 1, 0, { texto: '', de: null });
+  for (const e of b.escenas) if (e.frase > k) e.frase += 1;
+}
+
+function recortarFrase(v, b, k, lado, t) {   // asa de la frase k del video: quita palabras del principio o del final
+  const f = v.frases[k];
+  const i = b.frases.findIndex((x) => x.de === k);
+  if (i < 0) return;
+  const r = trozo(v, b.frases[i]);
+  if (!r || !f.palabras || f.palabras.length !== palabrasDe(f.texto).length) { alert('Esta frase ya se reescribió: recórtala editando el texto.'); return; }
+  const orig = palabrasDe(f.texto);
+  const corte = f.palabras.filter((p) => (p.ini + p.fin) / 2 < t).length;
+  let [s, e] = r;
+  if (lado === 'izq') s = Math.min(Math.max(0, corte), e - 1);
+  else e = Math.max(Math.min(orig.length, corte), s + 1);
+  const mueve = s - r[0];
+  b.frases[i].texto = orig.slice(s, e).join(' ');
+  for (const x of b.escenas) if (x.frase === i) x.palabra = Math.max(0, Math.min(x.palabra - mueve, e - s - 1));
+}
+
+function moverCorte(v, b, k, t) {   // borde de la escena k del video: empieza en la palabra más cercana a t
+  const esc_ = b.escenas.find((x) => x.de === k);
+  if (!esc_) return;
+  let mejor = null;
+  v.frases.forEach((f, fi) => (f.palabras || []).forEach((p, wi) => {
+    if (!mejor || Math.abs(p.ini - t) < Math.abs(mejor.t - t)) mejor = { fi, wi, t: p.ini };
+  }));
+  if (!mejor) return;
+  const i = b.frases.findIndex((x) => x.de === mejor.fi);
+  const r = i >= 0 ? trozo(v, b.frases[i]) : null;
+  if (!r || mejor.wi < r[0] || mejor.wi >= r[1]) { alert('Esa palabra ya no está en la voz editada.'); return; }
+  esc_.frase = i;
+  esc_.palabra = mejor.wi - r[0];
+}
+
 let guardando = {};
 function guardarPronto(id) {
   clearTimeout(guardando[id]);
   guardando[id] = setTimeout(() => guardarEdicion(id), 600);
 }
 
-async function guardarEdicion(id, escenas) {
+async function guardarEdicion(id, borradorNuevo) {
   clearTimeout(guardando[id]);
   delete guardando[id];
-  const v = elementos().find((x) => x.id === id);
+  const v = datosDe(id);
   const r = await fetch('/api/edicion', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id, etapa: ETAPA[estado.pestana], escenas: escenas === undefined ? estado.borradores[id] : escenas }),
+    body: JSON.stringify({ id, etapa: ETAPA[estado.pestana], borrador: borradorNuevo === undefined ? estado.borradores[id] : borradorNuevo }),
   });
   if (!r.ok) { alert((await r.json()).error); return false; }
   v.edicion = (await r.json()).edicion;
@@ -195,12 +342,6 @@ async function guardarEdicion(id, escenas) {
   return true;
 }
 
-function repintarEscenas(t, id) {
-  const v = elementos().find((x) => x.id === id);
-  t.querySelector('.escenas').innerHTML = listaEscenas(v);
-  t.querySelectorAll('.escenas textarea').forEach(crecer);
-}
-
 function crecer(ta) {
   ta.style.height = 'auto';
   ta.style.height = ta.scrollHeight + 2 + 'px';
@@ -209,7 +350,7 @@ function crecer(ta) {
 async function rehacer(t, etapa) {
   const id = t.dataset.id;
   if (guardando[id] && !(await guardarEdicion(id))) return;
-  if (etapa === 'final' && !confirm(`Hacer el final de ${id}: Claude trabaja solo y puede tardar un buen rato. ¿Seguir?`)) return;
+  if (etapa === 'final' && !confirm(`Hacer el final de ${id} con Fable 5.2: Claude trabaja solo y puede tardar un buen rato. ¿Seguir?`)) return;
   const r = await fetch('/api/rehacer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, etapa }) });
   if (!r.ok) { alert((await r.json()).error); return; }
   estado.datos.trabajos = { ...(estado.datos.trabajos || {}), [`${etapa}:${id}`]: await r.json() };
@@ -239,10 +380,10 @@ function vigilar() {   // mientras algo se rehace, consulta cada 4 s; al termina
   }, 4000);
 }
 
-// línea de tiempo: clic = ir a ese segundo; arrastrar = elegir tramo para comentar
+// ---------- línea de tiempo: ir, elegir tramo, recortar frases, mover cortes ----------
 function segundoEn(linea, x) {
   const r = linea.getBoundingClientRect();
-  return Math.round(Math.max(0, Math.min(1, (x - r.left) / r.width)) * +linea.dataset.dur * 10) / 10;
+  return Math.round(Math.max(0, Math.min(1, (x - r.left) / r.width)) * +linea.dataset.dur * 100) / 100;
 }
 
 function pintarSeleccion(linea, a, b) {
@@ -254,6 +395,12 @@ function pintarSeleccion(linea, a, b) {
   s.style.width = (Math.abs(b - a) / dur) * 100 + '%';
 }
 
+function pintarGuia(linea, t) {
+  const g = linea.querySelector('.guia');
+  g.hidden = t == null;
+  if (t != null) g.style.left = (t / +linea.dataset.dur) * 100 + '%';
+}
+
 let arrastre = null;
 document.addEventListener('mousedown', (e) => {
   if (!(e.target instanceof Element)) return;
@@ -262,39 +409,53 @@ document.addEventListener('mousedown', (e) => {
   e.preventDefault();
   const t = linea.closest('.tarjeta');
   enfocar(tarjetas().indexOf(t), false);
-  arrastre = { linea, t, x: e.clientX, a: segundoEn(linea, e.clientX) };
+  const asa = e.target.closest('[data-asa]');
+  const borde = e.target.closest('[data-borde]');
+  arrastre = { linea, t, x: e.clientX, a: segundoEn(linea, e.clientX),
+    asa: asa ? { lado: asa.dataset.asa, k: +asa.dataset.k } : null, borde: borde ? +borde.dataset.borde : null };
 });
 document.addEventListener('mousemove', (e) => {
   if (!arrastre || Math.abs(e.clientX - arrastre.x) < 4) return;
   arrastre.movido = true;
-  pintarSeleccion(arrastre.linea, arrastre.a, segundoEn(arrastre.linea, e.clientX));
+  const s = segundoEn(arrastre.linea, e.clientX);
+  if (arrastre.asa || arrastre.borde != null) pintarGuia(arrastre.linea, s);
+  else pintarSeleccion(arrastre.linea, arrastre.a, s);
 });
 document.addEventListener('mouseup', (e) => {
   if (!arrastre) return;
-  const { linea, t, a, movido } = arrastre;
+  const { linea, t, a, movido, asa, borde } = arrastre;
   arrastre = null;
   const b = segundoEn(linea, e.clientX);
-  const v = t.querySelector('video');
-  if (!movido) { v.currentTime = a; return; }
+  const video = t.querySelector('video');
+  pintarGuia(linea, null);
+  if (!movido) { video.currentTime = a; return; }
+  const v = datosDe(t.dataset.id);
+  if (asa) return cambio(t, (bo) => recortarFrase(v, bo, asa.k, asa.lado, b));
+  if (borde != null) return cambio(t, (bo) => moverCorte(v, bo, borde, b));
   estado.marca = { id: t.dataset.id, desde: Math.min(a, b), hasta: Math.max(a, b) };
-  v.currentTime = estado.marca.desde;
+  video.currentTime = estado.marca.desde;
   t.querySelector('.marca').textContent = marcaTexto(t.dataset.id) + ' · c para comentarlo';
 });
 
-function seguirCabezal() {   // cabezal y escena activa del video que suena
-  const v = document.querySelector('.tarjeta.foco video');
-  if (v) {
-    const t = v.closest('.tarjeta');
+function seguirCabezal() {   // cabezal, escena y frase activas del video que suena
+  const video = document.querySelector('.tarjeta.foco video');
+  if (video) {
+    const t = video.closest('.tarjeta');
     const linea = t.querySelector('.linea');
-    if (linea) t.querySelector('.cabezal').style.left = (v.currentTime / +linea.dataset.dur) * 100 + '%';
-    const datos = elementos().find((x) => x.id === t.dataset.id);
-    if (datos) {
-      const k = datos.escenas.findIndex((e) => e.ini != null && v.currentTime >= e.ini && v.currentTime < (e.fin ?? Infinity));
-      if (t.dataset.activa !== String(k)) {
-        t.dataset.activa = k;
-        t.querySelectorAll('.bloque').forEach((b) => b.classList.toggle('activa', +b.dataset.k === k));
-        const b = borrador(datos);
-        t.querySelectorAll('.esc[data-k]').forEach((f) => f.classList.toggle('activa', b[+f.dataset.k] && b[+f.dataset.k].de === k));
+    if (linea) t.querySelector('.cabezal').style.left = (video.currentTime / +linea.dataset.dur) * 100 + '%';
+    const v = datosDe(t.dataset.id);
+    if (v) {
+      const ahora = video.currentTime;
+      const ke = v.escenas.findIndex((x) => x.ini != null && ahora >= x.ini && ahora < (x.fin ?? Infinity));
+      const kf = v.frases.findIndex((x, j) => x.ini != null && ahora >= x.ini && ahora < (v.frases[j + 1] ? v.frases[j + 1].ini : Infinity));
+      const marca = ke + ':' + kf;
+      if (t.dataset.activa !== marca) {
+        t.dataset.activa = marca;
+        const b = borrador(v);
+        t.querySelectorAll('.bloque').forEach((x) => x.classList.toggle('activa', +x.dataset.k === ke));
+        t.querySelectorAll('.frase-b').forEach((x) => x.classList.toggle('activa', +x.dataset.k === kf));
+        t.querySelectorAll('.esc[data-k]').forEach((x) => x.classList.toggle('activa', b.escenas[+x.dataset.k] && b.escenas[+x.dataset.k].de === ke));
+        t.querySelectorAll('.fra[data-k]').forEach((x) => x.classList.toggle('activa', b.frases[+x.dataset.k] && b.frases[+x.dataset.k].de === kf));
       }
     }
   }
@@ -311,7 +472,7 @@ function pintar() {
   $('#lista').innerHTML = lista.length
     ? lista.map(estado.pestana === 'ideas' ? tarjetaIdea : tarjetaVideo).join('')
     : `<div class="vacio">Nada en ${esc(estado.pestana)} para ${esc(estado.fecha)}.</div>`;
-  document.querySelectorAll('.escenas textarea').forEach(crecer);
+  document.querySelectorAll('.bloques textarea').forEach(crecer);
   enfocar(Math.min(estado.foco, lista.length - 1), false);
   vigilar();
 }
@@ -443,23 +604,32 @@ $('#lista').addEventListener('click', (e) => {
   if (re) return rehacer(t, re.dataset.rehacer);
   const id = t.dataset.id;
   if (e.target.closest('[data-descartar-cambios]')) {
-    if (!confirm('¿Tirar los cambios sin rehacer y volver al guion del video?')) return;
-    delete estado.borradores[id];
-    guardarEdicion(id, null).then((ok) => { if (ok) { delete estado.borradores[id]; repintarEscenas(t, id); } });
+    if (!confirm('¿Tirar los cambios sin rehacer y volver al video tal como está?')) return;
+    guardarEdicion(id, null).then((ok) => { if (ok) { delete estado.borradores[id]; repintar(t); } });
     return;
   }
-  const borrar = e.target.closest('[data-borrar]');
-  const mas = e.target.closest('[data-mas]');
-  if (borrar || mas) {
-    const b = estado.borradores[id];
-    if (borrar) b.splice(+borrar.dataset.borrar, 1);
-    else b.splice(+mas.dataset.mas + 1, 0, { voz: '', visual: '', de: null });
-    repintarEscenas(t, id);
-    if (mas) t.querySelector(`.esc[data-k="${+mas.dataset.mas + 1}"] textarea`).focus();
-    if (borrar) guardarEdicion(id);
+  const pal = e.target.closest('.pal[data-f]');
+  if (pal) {   // nueva escena desde esa palabra
+    const f = +pal.dataset.f, w = +pal.dataset.w;
+    const b = borrador(datosDe(id));
+    if (b.escenas.some((x) => x.frase === f && x.palabra === w)) return;
+    cambio(t, (bo) => bo.escenas.push({ visual: '', frase: f, palabra: w, de: null }));
+    const k = borrador(datosDe(id)).escenas.findIndex((x) => x.frase === f && x.palabra === w);
+    t.querySelector(`.esc[data-k="${k}"] textarea`)?.focus();
     return;
   }
-  if (e.target.closest('.escenas')) return;
+  const borraE = e.target.closest('[data-borrar-escena]');
+  if (borraE) return cambio(t, (bo) => bo.escenas.splice(+borraE.dataset.borrarEscena, 1));
+  const borraF = e.target.closest('[data-borrar-frase]');
+  if (borraF) return cambio(t, (bo) => quitarFrase(bo, +borraF.dataset.borrarFrase));
+  const mas = e.target.closest('[data-mas-frase]');
+  if (mas) {
+    const k = +mas.dataset.masFrase;
+    cambio(t, (bo) => meterFrase(bo, k));
+    t.querySelector(`.fra[data-k="${k + 1}"] textarea`)?.focus();
+    return;
+  }
+  if (e.target.closest('.bloques')) return;
   const b = e.target.closest('[data-accion]');
   if (b) decidir(b.dataset.accion, b.dataset.motivo || '');
 });
@@ -467,21 +637,33 @@ $('#lista').addEventListener('input', (e) => {
   const ta = e.target.closest('textarea[data-campo]');
   if (!ta) return;
   const t = ta.closest('.tarjeta');
-  const k = +ta.closest('.esc').dataset.k;
-  estado.borradores[t.dataset.id][k][ta.dataset.campo] = ta.value;
+  const b = borrador(datosDe(t.dataset.id));
+  const fila = ta.closest('[data-k]');
+  (ta.dataset.campo === 'visual' ? b.escenas : b.frases)[+fila.dataset.k][ta.dataset.campo] = ta.value;
+  if (ta.dataset.campo === 'texto') t.dataset.sucio = '1';   // la voz cambió: al salir se repintan las escenas
   crecer(ta);
   guardarPronto(t.dataset.id);
 });
-$('#lista').addEventListener('focusout', (e) => {   // voz y guion visual vacíos = escena borrada
-  const fila = e.target.closest('.esc[data-k]');
+$('#lista').addEventListener('change', (e) => {
+  const sel = e.target.closest('select[data-velocidad]');
+  if (!sel) return;
+  const t = sel.closest('.tarjeta');
+  borrador(datosDe(t.dataset.id)).velocidad = +sel.value;
+  guardarPronto(t.dataset.id);
+});
+$('#lista').addEventListener('focusout', (e) => {   // al salir de una frase: vacía = borrada; y se repintan las escenas que la oyen
+  const fila = e.target.closest('.fra[data-k], .esc[data-k]');
   if (!fila || fila.contains(e.relatedTarget)) return;
   const t = fila.closest('.tarjeta');
-  const b = estado.borradores[t.dataset.id];
+  if (fila.classList.contains('esc') || !t.dataset.sucio) return;
+  delete t.dataset.sucio;
   const k = +fila.dataset.k;
-  if (b && b[k] && !b[k].cta && !b[k].voz.trim() && !b[k].visual.trim()) {
-    b.splice(k, 1);
-    repintarEscenas(t, t.dataset.id);
-    guardarEdicion(t.dataset.id);
+  let quitada = false;
+  const sig = e.relatedTarget && t.contains(e.relatedTarget) && e.relatedTarget.closest('[data-k]');
+  cambio(t, (b) => { if (b.frases[k] && !b.frases[k].cta && !b.frases[k].texto.trim()) { quitarFrase(b, k); quitada = true; } });
+  if (sig && e.relatedTarget.matches('textarea')) {   // devolver el foco a donde iba (repintar lo quitó)
+    const ks = +sig.dataset.k - (quitada && sig.classList.contains('fra') && +sig.dataset.k > k ? 1 : 0);
+    t.querySelector(`.${sig.classList.contains('fra') ? 'fra' : 'esc'}[data-k="${ks}"] textarea`)?.focus();
   }
 });
 document.addEventListener('keydown', (e) => {

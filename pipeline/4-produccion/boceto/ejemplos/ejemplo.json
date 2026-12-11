@@ -1,16 +1,21 @@
 {
-  "id": "EJEMPLO-002",
+  "id": "EJEMPLO-003",
+  "frases": [
+    "An artist hits you up.",
+    "He needs a dark trap beat. Right now.",
+    "And you spend twenty minutes digging through hundreds of files.",
+    "Hundreds.",
+    "Or you tap trap, tap dark, and they are all there."
+  ],
   "escenas": [
-    {"voz": "An artist hits you up. He needs a dark trap beat. Right now.", "pieza": "chat",
+    {"frase": 0, "palabra": 0, "pieza": "chat",
      "datos": {"nombre": "noirvelle", "mensajes": [
        {"de": "ellos", "texto": "yo you got beats?", "palabra": "artist"},
        {"de": "yo", "texto": "what u need?", "palabra": "needs"},
        {"de": "ellos", "texto": "something **dark**, trap. **ASAP**", "palabra": "dark"}]}},
-    {"voz": "And you spend twenty minutes digging through hundreds of files.", "pieza": "finder",
-     "datos": {"titulo": "Beats", "items": 847}},
-    {"voz": "Hundreds.", "pieza": "texto", "datos": {"texto": "HUNDREDS"}},
-    {"voz": "Or you tap trap, tap dark, and they are all there.", "pieza": "gallery",
-     "datos": {"filtrar": ["trap", "dark"], "seleccionar": 3}}
+    {"frase": 2, "palabra": 0, "pieza": "finder", "datos": {"titulo": "Beats", "items": 847}},
+    {"frase": 2, "palabra": 7, "pieza": "texto", "datos": {"texto": "HUNDREDS"}},
+    {"frase": 4, "palabra": 0, "pieza": "gallery", "datos": {"filtrar": ["trap", "dark"], "seleccionar": 3}}
   ],
-  "cta": {"voz": "Comment galer and I'll send you the link.", "pieza": "cta"}
+  "cta": {"voz": "Comment galer and I'll send you a code. It's free until 2027.", "pieza": "cta", "datos": {"extra": "FREE UNTIL 2027"}}
 }

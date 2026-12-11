@@ -9,17 +9,22 @@ La fábrica es la capa de operación. Los seis bloques de `pipeline/` siguen gua
 ## Uso diario
 
 ```bash
-python fabrica/fabrica.py ideas            # lote de 20 ideas de hoy, sacadas de los reels de Research (Claude por CLI, suscripción) [--fecha F] [--n 20] [--modelo opus]
+python fabrica/fabrica.py ideas            # lote de 20 ideas de hoy, sacadas de los reels de Research (Claude por CLI, suscripción) [--fecha F] [--n 20] [--modelo comparar|fable|opus|sonnet]
 python fabrica/fabrica.py revisar          # abre la página local de revisión (ideas, bocetos, finales) [--puerto 5170]
-python fabrica/fabrica.py bocetos          # guion + boceto de cada idea que siguió (y rehace los «ajustar») [--fecha F] [--solo ID] [--modelo sonnet]
+python fabrica/fabrica.py bocetos          # guion + boceto de cada idea que siguió (y rehace los «ajustar») [--fecha F] [--solo ID] [--modelo comparar|fable|opus|sonnet]
 python fabrica/fabrica.py publicar         # copia los finales aprobados a la carpeta del día con su texto [--fecha F]
 python fabrica/fabrica.py estado           # cuántas ideas hay en cada etapa
+python fabrica/fabrica.py modelos          # qué modelo lo hace mejor (ideas que siguieron, bocetos aprobados, a la primera, ajustes)
 python -m unittest discover -s fabrica/pruebas   # pruebas (sin llamar a Claude ni renderizar)
 ```
 
-Los finales se hacen desde la página: «Hacer final» (en un boceto aprobado) o «Rehacer final» lanza Claude Code sin supervisión (`claude -p`, Opus) con el encargo de `fabrica.py final <id>` (`datos/lotes/F/finales/<id>.md`; registro en `<id>.log`). La versión anterior del mp4 pasa a `finales/F/anteriores/`.
+Los finales se hacen desde la página: «Hacer final» (en un boceto aprobado) o «Rehacer final» lanza Claude Code sin supervisión (`claude -p`, Fable 5.2) con el encargo de `fabrica.py final <id>` (`datos/lotes/F/finales/<id>.md`; registro en `<id>.log`). La versión anterior del mp4 pasa a `finales/F/anteriores/`.
 
-**Editor de escenas** (bocetos y finales): cada escena es una fila con su voz y su guion visual, editables ahí mismo, con un color del arcoíris (rojo = hook … violeta = cierre) que se repite en la línea de tiempo. Escena con voz y guion visual vacíos = borrada; `+` añade una (guion visual vacío = lo decide la IA; voz vacía = escena muda de 1,5 s). Los cambios se guardan solos como borrador (`guiones/<id>.edicion.json` o `finales/<id>.edicion.json`) hasta pulsar «Rehacer» (`r`): en el boceto la voz del propietario manda palabra por palabra y solo pasan por el modelo ([`prompts/edicion.md`](prompts/edicion.md)) las escenas cuyo guion visual cambió o es nuevo (o todas, si hay comentarios nuevos); el guion anterior queda en `<id>.anterior.json`. En la línea de tiempo: clic = ir, arrastrar = elegir tramo, `c` = comentarlo; los comentarios pendientes salen como pines y los ya aplicados se apagan.
+**Modelos a ciegas.** Por defecto (`--modelo comparar`) las ideas se reparten entre Fable 5.2, Opus 5.5 y Sonnet 5.5 (7/7/6; pares A/B 2/1/1), cada uno revisa las suyas y el lote se baraja; el guion de cada idea lo escribe un modelo por turno, y sus ajustes, el mismo. La página no dice quién hizo qué; `fabrica.py modelos` lo cuenta con lo que elige el propietario. Los finales, siempre Fable 5.2.
+
+**Editor** (bocetos y finales), dos bloques: **Escenas** (lo que se ve) y **Voz** (lo que se dice), porque una escena no es una frase. Cada escena empieza en una palabra de la voz (clic en la palabra = cortar ahí) y dura hasta la siguiente; su color del arcoíris (rojo = hook … violeta = cierre) se repite en la voz y en la línea de tiempo. Guion visual y frases editables ahí mismo; `✕` borra, `+` añade (guion visual vacío = lo decide la IA). Velocidad de la voz 1,0–1,4x. En la línea de tiempo (carriles de escenas y de voz): clic = ir, arrastrar = elegir tramo y `c` = comentarlo, arrastrar el borde de una frase = recortarla (lo recortado sale rayado), arrastrar un corte entre escenas = moverlo; los comentarios pendientes salen como pines y los aplicados se apagan. Los cambios se guardan solos como borrador (`guiones/<id>.edicion.json` o `finales/<id>.edicion.json`) hasta pulsar «Rehacer» (`r`): en el boceto la voz y los recortes del propietario mandan y solo pasan por el modelo ([`prompts/edicion.md`](prompts/edicion.md)) las escenas cuyo guion visual cambió o que son nuevas (o todas, si hay comentarios nuevos); el guion anterior queda en `<id>.anterior.json`. Recortar palabra a palabra necesita `<id>.tiempos.json` (lo escribe el boceto desde el 2026-12-10).
+
+**Duración (regla fija):** lo más corto posible; el final corta cada escena pegada a la voz, la voz va a 1,15–1,2x y los recortes del propietario son el máximo.
 
 Cierre fijo de todos los videos (`CTA` en `fabrica.py`): «Comment galer and I'll send you a code. It's free until 2027.» (el propietario da los códigos en los comentarios).
 
@@ -75,13 +80,19 @@ Una línea por decisión del propietario; la última por `(id, etapa)` manda.
 
 ### Guion — `datos/lotes/AAAA-MM-DD/guiones/<id>.json`
 
-Formato de [`../pipeline/4-produccion/boceto/`](../pipeline/4-produccion/boceto/README.md) (escenas con `voz`, `pieza`, `datos`, más `cta`). `id` = id de la idea. Opcionales que deja el editor: `visual` (lo que el propietario pidió ver) y, en una escena sin voz, `segundos`.
+Voz y escenas por separado (formato del [boceto](../pipeline/4-produccion/boceto/README.md)):
+
+```json
+{"id": "I-…", "frases": ["texto", {"texto": "", "segundos": 1.5}], "escenas": [{"frase": 0, "palabra": 0, "pieza": "…", "datos": {}, "visual": "…"}], "cta": {…}, "velocidad": "+20%", "modelo": "opus"}
+```
+
+Una escena empieza en la palabra `palabra` de la frase `frase` y dura hasta la siguiente; la primera, en (0, 0). Opcionales: `visual` (lo que el propietario pidió ver), `velocidad`, `modelo` (quién la escribió). El formato viejo (cada escena con su `voz`) se sigue leyendo.
 
 ### Videos
 
 | etapa | ruta |
 | --- | --- |
-| boceto | `E:\777\marketing-videos\bocetos\AAAA-MM-DD\<id>.mp4` + `<id>.txt` (guion visual) |
+| boceto | `E:\777\marketing-videos\bocetos\AAAA-MM-DD\<id>.mp4` + `<id>.txt` (guion visual y `VOZ` con segundos) + `<id>.tiempos.json` (inicio y fin de cada frase, palabra y escena) |
 | final | `E:\777\marketing-videos\finales\<fecha del lote>\<id>.mp4` + `<id>.txt` (mismo formato que el del boceto: `GUION VISUAL` numerado y `VOZ` con segundos) |
 | publicar | `E:\777\marketing-videos\publicar\AAAA-MM-DD\<id>.mp4` + `<id>.caption.txt` |
 

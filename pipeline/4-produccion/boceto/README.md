@@ -23,9 +23,9 @@ Deja el boceto en `E:\777\marketing-videos\bocetos\<fecha>\<id>.mp4`, con un `.t
 
 ## Guion (JSON)
 
-Ver [ejemplos/ejemplo.json](ejemplos/ejemplo.json). Cada escena: `voz` (lo que se dice), `pieza` y `datos` (ver la [biblioteca](../piezas/README.md)). Sin `pieza`, la escena muestra su `texto` (o la frase) con palabras que golpean. `cta` es la escena final. Opcionales: `voz`, `velocidad` (`+10%`), `subtitulos` (`true`).
+Ver [ejemplos/ejemplo.json](ejemplos/ejemplo.json). La voz y las escenas van por separado: `frases` (lo que se dice; `{"texto": "", "segundos": 1.5}` = silencio) y `escenas`, cada una con `frase` y `palabra` (dónde empieza: la escena dura hasta la siguiente; la primera, en (0, 0)), `pieza` y `datos` (ver la [biblioteca](../piezas/README.md)). Sin `pieza`, la escena muestra su `texto` (o lo que se dice en ella) con palabras que golpean. `cta` es la escena final. Opcionales: `voz`, `velocidad` (`+10%`), `subtitulos` (`true`). El formato viejo (escenas con su propia `voz`) se sigue leyendo.
 
-Cada escena dura lo que tarda su frase más una pausa corta; el video entero sale de la voz.
+El video entero sale de la voz. Además del `.txt` (guion visual numerado y `VOZ` con segundos) deja `<id>.tiempos.json`: inicio y fin de cada frase, palabra y escena.
 
 ## Archivos
 
