@@ -105,7 +105,10 @@
   .frase-b.reescrita { outline:1px dashed var(--aviso); }
   .frase-b { cursor:grab; }
   .frase-b.nueva { outline:1px dashed var(--foco); }
-  .bloque.nueva { opacity:.6; }
+  .bloque.nueva { outline:2px dashed #ffffffaa; outline-offset:-3px; }
+  .acciones-esc { display:flex; flex-direction:column; gap:2px; }
+  .partir { background:none; border:0; color:var(--suave); cursor:pointer; font-size:14px; padding:2px 4px; }
+  .partir:hover { color:var(--texto); }
   .regla .total { right:0; left:auto !important; transform:none; color:var(--foco); font-weight:600; }
   .fin-b { position:absolute; top:18px; bottom:0; width:2px; background:var(--aviso); pointer-events:none; }
   .seleccion { position:absolute; top:14px; bottom:0; background:#6aa6ff33; border:1px solid var(--foco); border-radius:4px; pointer-events:none; }

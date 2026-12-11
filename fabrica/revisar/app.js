@@ -162,7 +162,8 @@ function ordenar(v, b) {   // como boceto.py: escenas por el segundo en que empi
   const orden = b.escenas.map((e, i) => ({ e, i, t: instante(voz, e) })).sort((x, y) => x.t - y.t || x.i - y.i);
   const quedan = [];
   for (const x of orden) {
-    if (quedan.length && x.t < quedan[quedan.length - 1].t + 0.1) quedan[quedan.length - 1] = x;   // gana la última
+    const prev = quedan[quedan.length - 1];
+    if (prev && x.t < prev.t + 0.1) { if (prev.e.de == null && x.e.de != null) quedan[quedan.length - 1] = x; }   // casi juntas: queda la que ya existía
     else quedan.push(x);
   }
   b.escenas = quedan.map((x) => x.e);
@@ -174,19 +175,19 @@ function oye(b, m) {   // palabras que suenan durante cada escena
   return m.escenas.map((e, k) => todas.filter((x) => (k === 0 || x.t >= e.ini - 1e-6) && (k === m.escenas.length - 1 || x.t < e.fin - 1e-6)));
 }
 
-function colorEscena(v, e) {
-  return e.de != null && v.escenas[e.de] ? color(e.de, v.escenas.length) : '#5b5f67';
+function colorEscena(b, e) {   // arcoíris por posición en el borrador: se recalcula al añadir, partir o borrar escenas
+  return color(b.escenas.indexOf(e), b.escenas.length);
 }
 
 function filaEscena(v, e, k, sonido, m) {
   const hecha = e.de != null && v.escenas[e.de];
   const ini = m.escenas[k].ini;
   const palabras = sonido.map((x) => `<span class="pal" data-f="${x.f}" data-w="${x.w}">${esc(x.p)}</span>`).join(' ');
-  return `<div class="esc ${hecha ? '' : 'nueva'}" data-k="${k}" style="--c:${colorEscena(v, e)}">
+  return `<div class="esc ${hecha ? '' : 'nueva'}" data-k="${k}" style="--c:${colorEscena(borrador(v), e)}">
       <button class="num" data-ir="${ini}" title="Ir a esta escena">${k + 1}<small>${seg(ini)} · ${(m.escenas[k].fin - ini).toFixed(1)}s</small></button>
       <div class="cuerpo"><textarea data-campo="visual" rows="1" placeholder="(vacío: la IA decide qué se ve)">${esc(e.visual)}</textarea>
         <div class="oye" title="Clic en una palabra: nueva escena desde ahí">${palabras || '<i>sin voz</i>'}</div></div>
-      ${e.cta ? '<span class="fijo" title="El cierre no se borra">cierre</span>' : `<button class="borrar" data-borrar-escena="${k}" title="Borrar escena (su tiempo pasa a la anterior)">✕</button>`}
+      ${e.cta ? '<span class="fijo" title="El cierre no se borra">cierre</span>' : `<span class="acciones-esc"><button class="partir" data-partir="${k}" title="Partir en dos: en el cabezal si está dentro de la escena; si no, a la mitad">✂</button><button class="borrar" data-borrar-escena="${k}" title="Borrar escena (su tiempo pasa a la anterior)">✕</button></span>`}
     </div>`;
 }
 
@@ -195,7 +196,7 @@ function filaFrase(v, b, f, k, m) {
   const cubren = b.escenas.filter((e, j) => m.escenas[j].ini < x.fin && m.escenas[j].fin > x.ini);
   return `<div class="fra" data-k="${k}">
       <button class="num" data-ir="${x.ini}" title="Ir a esta frase">${k + 1}<small>${seg(x.ini)}</small></button>
-      <span class="chips">${cubren.map((e) => `<i style="background:${colorEscena(v, e)}"></i>`).join('')}</span>
+      <span class="chips">${cubren.map((e) => `<i style="background:${colorEscena(b, e)}"></i>`).join('')}</span>
       <textarea data-campo="texto" rows="1" placeholder="(vacía = se borra)">${esc(f.texto)}</textarea>
       ${f.cta ? '<span class="fijo" title="El cierre no se borra">cierre</span>' : `<button class="borrar" data-borrar-frase="${k}" title="Borrar frase">✕</button>`}
     </div>${f.cta ? '' : `<button class="mas" data-mas-frase="${k}" title="Añadir frase aquí">+</button>`}`;
@@ -221,7 +222,7 @@ function lineaTiempo(v, b = borrador(v), escala = null) {   // dibuja el borrado
   const pc = (s) => `${Math.max(0, Math.min(100, (s / dur) * 100))}%`;
   const carrilE = b.escenas.map((e, k) => {
     const x = m.escenas[k];
-    return `<div class="bloque ${e.de != null && v.escenas[e.de] ? '' : 'nueva'}" data-k="${k}" data-de="${e.de ?? ''}" style="left:${pc(x.ini)};width:calc(${pc(x.fin - x.ini)} - 2px);background:${colorEscena(v, e)}" title="${esc(e.visual)}">${k ? `<i class="borde" data-corte="${k}" title="Arrastra: recortar o alargar la escena anterior (lo de después se corre; el audio no se corta) · con Alt: solo mover el corte"></i>` : ''}<span>${k + 1}</span></div>`;
+    return `<div class="bloque ${e.de != null && v.escenas[e.de] ? '' : 'nueva'}" data-k="${k}" data-de="${e.de ?? ''}" style="left:${pc(x.ini)};width:calc(${pc(x.fin - x.ini)} - 2px);background:${colorEscena(b, e)}" title="${esc(e.visual)}">${k ? `<i class="borde" data-corte="${k}" title="Arrastra: recortar o alargar la escena anterior (lo de después se corre; el audio no se corta) · con Alt: solo mover el corte"></i>` : ''}<span>${k + 1}</span></div>`;
   }).join('');
   const carrilV = b.frases.map((f, k) => {
     const x = m.voz[k];
@@ -552,6 +553,16 @@ function recortarEscena(v, b, k, s, soloCorte) {   // corte entre las escenas k-
   anclar(v, b, b.escenas[k], s);
 }
 
+function partirEscena(v, b, k, s) {   // escena k en dos: la nueva (vacía: la IA decide qué se ve) empieza en s
+  const x = medir(v, b).escenas[k];
+  if (x.fin - x.ini < 0.4) return false;
+  if (!(s > x.ini + 0.2 && s < x.fin - 0.2)) s = (x.ini + x.fin) / 2;
+  const nueva = { visual: '', frase: 0, palabra: 0, desfase: 0, de: null };
+  anclar(v, b, nueva, s);
+  b.escenas.splice(k + 1, 0, nueva);
+  return nueva;
+}
+
 function arrastrar(v, b, ar, s) {
   if (ar.frase != null) moverFrase(v, b, ar.frase, s - ar.a);
   else recortarEscena(v, b, ar.corte, s, ar.alt);
@@ -874,11 +885,24 @@ $('#lista').addEventListener('click', (e) => {
   const pal = e.target.closest('.pal[data-f]');
   if (pal) {   // nueva escena desde esa palabra
     const f = +pal.dataset.f, w = +pal.dataset.w;
-    const b = borrador(datosDe(id));
-    if (b.escenas.some((x) => x.frase === f && x.palabra === w)) return;
-    cambio(t, (bo) => bo.escenas.push({ visual: '', frase: f, palabra: w, desfase: 0, de: null }));
-    const k = borrador(datosDe(id)).escenas.findIndex((x) => x.frase === f && x.palabra === w);
+    const v = datosDe(id), b = borrador(v), m = medir(v, b);
+    const s = m.voz[f].palabras[w];
+    let k = m.escenas.findIndex((x) => Math.abs(x.ini - s) < 0.1);   // ya empieza una ahí: se va a esa
+    if (k < 0) {
+      const nueva = { visual: '', frase: f, palabra: w, desfase: 0, de: null };
+      cambio(t, (bo) => bo.escenas.push(nueva));
+      k = borrador(v).escenas.indexOf(nueva);
+    }
     t.querySelector(`.esc[data-k="${k}"] textarea`)?.focus();
+    return;
+  }
+  const parte = e.target.closest('[data-partir]');
+  if (parte) {
+    const v = datosDe(id);
+    let nueva = null;
+    cambio(t, (bo) => { nueva = partirEscena(v, bo, +parte.dataset.partir, reproductor(t).currentTime); });
+    if (!nueva) { alert('Esa escena es demasiado corta para partirla.'); return; }
+    t.querySelector(`.esc[data-k="${borrador(v).escenas.indexOf(nueva)}"] textarea`)?.focus();
     return;
   }
   const borraE = e.target.closest('[data-borrar-escena]');
